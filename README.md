@@ -262,7 +262,7 @@ Reference data (policies, notices, calendar events, offices, facilities) carries
 | Prior typed slots (intents, horizon, density…) | Student IDs, cookies, auth headers |
 | Today's date and a static instruction | Database records of any kind |
 
-- **Authentication:** Better Auth email/password sessions. On a demo host the general sign-up endpoint returns 404; the one-click example sign-in keeps their passwords on the server. Optional demo visitor sign-up (`DEMO_SIGNUP=true`) creates only a student with a private copy of an example student's records, limited per address and in total, and removed nightly; the session token is set as an HttpOnly cookie only.
+- **Authentication:** Better Auth email/password sessions. Only the three example students have passwords; the one-click sign-in keeps them on the server. On a hosted demo no account can be created. In a local clone, "Create your own demo account" (`DEMO_SIGNUP=true`, loopback only) makes a student with a private copy of an example student's records, limited per address and in total; the session token is set as an HttpOnly cookie only.
 - **Authorization:** every student page and API requires active student membership; queries are owner-scoped; cross-student access is blocked and tested.
 - **Requests:** CSRF origin and `sec-fetch-site` checks on mutations; sign-in limits; per-account and per-address model limits; 5 wrong passwords lock an account for 15 minutes.
 - **Hostile input:** `v=`/`s=` view slots are zod-validated with unknown keys rejected, so a forged link cannot add steps or owners. XSS in requests is escaped.
@@ -353,13 +353,17 @@ npm run infra:up           # Postgres 17 and Redis 7.4 on loopback
 npm run db:generate
 npm run db:migrate
 npm run db:seed
-npm run portal:provision   # example students; credentials go to git-ignored .local/personas.json
+npm run portal:provision   # Aarav, Ananya and Kabir; credentials go to git-ignored .local/personas.json
 npm run portal:seed-work
 node node_modules/tsx/dist/cli.mjs scripts/seed-result-components.ts
 npm run dev
 ```
 
-Open <http://127.0.0.1:3000>. Set `DEMO_SIGN_IN=true` in `.env` (and restart) to get one-click buttons for the three example students on the sign-in page. Without it, sign in with the emails and passwords that `portal:provision` wrote to `.local/personas.json`. Your clone has its own database and its own generated passwords; nothing is shared with the hosted demo.
+Open <http://127.0.0.1:3000>. The sign-in page offers two ways in (both on by default in a new `.env`):
+- **One click as an example student:** Aarav, Ananya or Kabir, the only provisioned accounts (`DEMO_SIGN_IN=true`).
+- **Create your own demo account:** enter a name, email and password and pick which of the three to start from; you get a private copy of that student's attendance, marks, fees and tasks to change freely (`DEMO_SIGNUP=true`). `npm run demo:reset` deletes these accounts.
+
+Both work only on a loopback address. Your clone has its own database and its own generated passwords; nothing is shared with the hosted demo. To turn the AI interpreter on, add a Groq key as `LLM_API_KEY` and set `LLM_ENABLED=true`; without it everything runs on the rules.
 
 Before a presentation:
 
@@ -431,16 +435,16 @@ All settings live in `.env` (see `.env.example`). Never commit it.
 | `LLM_API_KEY`, `LLM_API_KEYS` | One key plus up to seven more for failover |
 | `LLM_REQUESTS_PER_MINUTE`, `LLM_REQUESTS_PER_DAY` | Site-wide provider budget |
 | `AI_PER_ACCOUNT_MINUTE`, `AI_PER_ACCOUNT_DAY`, `AI_PER_IP_MINUTE`, `AI_PER_IP_DAY` | Per-visitor model limits (defaults 5, 40, 10, 80; per-address ones need `AUTH_TRUSTED_IP_HEADER`) |
-| `DEMO_SIGN_IN` | One-click example sign-in (local, or a restricted demo host) |
+| `DEMO_SIGN_IN` | One-click example sign-in (local, or a restricted demo host); on by default in a new `.env` |
 | `DEMO_ACCOUNTS` | Hosted demo only: the JSON of `.local/hosted-personas.json`, read by the server for one-click sign-in |
 | `DEMO_SEED_REMOTE` | Set to `true` for a single command to let the demo scripts write to the hosted demo database |
 | `DEMO_DATE` | Fix the academic date (YYYY-MM-DD) so the example term never goes stale |
 | `DEMO_HOST` | Allow a public HTTPS origin with the general sign-up refused |
-| `DEMO_SIGNUP` | Demo visitor sign-up at `/signup`, starting from a copy of an example student (demo host or loopback only); `DEMO_SIGNUP_PER_IP_HOUR`, `DEMO_SIGNUP_MAX` |
+| `DEMO_SIGNUP` | "Create your own demo account" at `/signup`, starting from a copy of an example student (loopback only, never on a hosted demo); `DEMO_SIGNUP_PER_IP_HOUR`, `DEMO_SIGNUP_MAX` |
 
 ## 13. Hosting a restricted demo
 
-A public link for evaluators, with no cloning. The three example students (Aarav, Ananya, Kabir) are the only ready accounts and sign in with one click. An evaluator can also create their own account and pick which of the three situations to start from; they get a private copy of that student's records. The AI interpreter is on, behind per-visitor limits. A nightly job deletes visitor accounts and puts the three students back to their seeded state. Prepared and tested locally; not deployed yet.
+A public link for evaluators, with no cloning. It offers only the three example students (Aarav, Ananya, Kabir), signed in with one click; nobody can create an account there. The AI interpreter is on, behind rate limits. A nightly job puts the three students back to their seeded state. Prepared and tested locally; not deployed yet.
 
 ### Free stack
 
@@ -450,14 +454,14 @@ A public link for evaluators, with no cloning. The three example students (Aarav
 | Database | [Neon](https://neon.tech) PostgreSQL | Records; 0.5 GB is plenty |
 | Cache | [Upstash](https://upstash.com) Redis | Plan cache, memory, limits (the app still works if it is unreachable) |
 | AI | [Groq](https://console.groq.com) API key (free tier) | Interprets requests the rules are unsure about |
-| Nightly reset | GitHub Actions (`.github/workflows/demo-reset.yml`) | Deletes visitor accounts, removes what visitors added and re-seeds the example students |
+| Nightly reset | GitHub Actions (`.github/workflows/demo-reset.yml`) | Removes what visitors added and re-seeds the example students |
 
 What the code enforces on a demo host (`DEMO_HOST=true`):
 - `AUTH_BASE_URL` may be a public origin, but only over `https:`.
 - `/api/auth/sign-up/email` returns 404, and only sign-in, sign-out and the session are reachable under `/api/auth`.
 - Only the three students can sign in. The teaching staff exist as records (they teach the class groups and post updates) with no password.
-- With `DEMO_SIGNUP=true`, `/signup` creates a visitor account. The visitor picks Aarav's, Ananya's or Kabir's situation and gets their own student in that class with a private copy of that student's attendance marks, marks, results, fees, seeded tasks and placement entries. Nobody else sees it. Limits: 3 sign-ups per address per hour (`DEMO_SIGNUP_PER_IP_HOUR`), 200 visitor accounts in total (`DEMO_SIGNUP_MAX`); emails are not verified.
-- AI limits, all in PostgreSQL: the site-wide provider budget (`LLM_REQUESTS_PER_MINUTE`/`_PER_DAY`, 10 and 300 in `render.yaml`), then per account 5 a minute and 40 a day, and per address 10 a minute and 80 a day (`AI_PER_*`). Over any limit the rules answer instead; nothing fails.
+- Creating an account is refused: `/signup` and `/api/demo-sign-up` answer 404 on a demo host whatever `DEMO_SIGNUP` says (that option is for a local clone).
+- AI limits, all in PostgreSQL: the site-wide provider budget (`LLM_REQUESTS_PER_MINUTE`/`_PER_DAY`, 10 and 300 in `render.yaml`), then per address 10 a minute and 80 a day (`AI_PER_IP_*`, from the client address Render forwards). Because everyone shares the three accounts, `render.yaml` sets the per-account caps equal to the site budget. Over any limit the rules answer instead; nothing fails.
 - With `DEMO_SIGN_IN=true` the sign-in page shows the three example students. The browser sends only which student; the server signs in with the password from `DEMO_ACCOUNTS`, and only for requests from its own origin.
 - The demo scripts write to a non-local database only when `DEMO_SEED_REMOTE=true` is set, and never in production mode.
 
@@ -488,15 +492,14 @@ What the code enforces on a demo host (`DEMO_HOST=true`):
 ### Things to know
 
 - The free Render service sleeps after 15 minutes without visits; the next visit takes about a minute to wake it.
-- Everyone using the one-click buttons shares those three accounts, so they see each other's tasks, uploads and requests until the nightly reset. An evaluator who wants a clean copy creates their own account. Uploads are limited to PDF and DOCX and are always downloaded, never opened inline.
-- Visitor accounts and everything in them are deleted every night, so say so to evaluators.
+- Everyone shares the three accounts, so visitors see each other's tasks, uploads and requests until the nightly reset. Uploads are limited to PDF and DOCX and are always downloaded, never opened inline.
 - If the Groq key is missing or the budget runs out, every scripted request still works on the rules; the dot on the search bar shows the AI state.
 - GitHub pauses scheduled workflows after 60 days without repository activity; re-enable it from the Actions tab.
 - Keep the demonstration disclosure visible: the footer's "About this demo" and the "Demo date" label.
 
 ### Alternative: your own server
 
-The same app runs on one Linux VM with Postgres and Redis from `compose.yaml`, `next start` under systemd (`deploy/campusmorph.service.example`) and Caddy for HTTPS (`deploy/Caddyfile.example`). Clone the repository, run `npm ci --include=optional` and `npm run env:setup`, set `AUTH_BASE_URL=https://<your-domain>`, `DEMO_HOST=true`, `DEMO_SIGN_IN=true`, `DEMO_SIGNUP=true`, `LLM_ENABLED=true` with `LLM_API_KEY`, `DEMO_DATE` and `AUTH_TRUSTED_IP_HEADER=x-forwarded-for` in `.env`, then follow [Run it locally](#11-run-it-locally) from `infra:up` and `npm run build`. Because the database is local there, no `DEMO_SEED_REMOTE` or `DEMO_ACCOUNTS` is needed.
+The same app runs on one Linux VM with Postgres and Redis from `compose.yaml`, `next start` under systemd (`deploy/campusmorph.service.example`) and Caddy for HTTPS (`deploy/Caddyfile.example`). Clone the repository, run `npm ci --include=optional` and `npm run env:setup`, set `AUTH_BASE_URL=https://<your-domain>`, `DEMO_HOST=true`, `DEMO_SIGN_IN=true`, `LLM_ENABLED=true` with `LLM_API_KEY`, `DEMO_DATE` and `AUTH_TRUSTED_IP_HEADER=x-forwarded-for` in `.env`, then follow [Run it locally](#11-run-it-locally) from `infra:up` and `npm run build`. Because the database is local there, no `DEMO_SEED_REMOTE` or `DEMO_ACCOUNTS` is needed.
 
 ## 14. Project structure
 

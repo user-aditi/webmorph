@@ -21,7 +21,7 @@ export default async function SignUpPage() {
         <h1>Your own <em>student</em>, to try freely.</h1>
         <p>Pick a situation to start from. You get a private copy of that student’s attendance, marks, fees and tasks: change anything, and nobody else sees it.</p>
       </div>
-      <small style={{ color: "#77746d", position: "relative" }}>Demonstration university · sample records · demo accounts are removed every night.</small>
+      <small style={{ color: "#77746d", position: "relative" }}>Demonstration university · sample records · demo accounts are removed when the demo is reset.</small>
     </section>
     <div className="login-frame">
       <section className="login-card" aria-labelledby="signup-title">

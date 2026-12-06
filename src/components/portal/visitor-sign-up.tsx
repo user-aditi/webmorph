@@ -6,7 +6,7 @@ type Story = { key: string; name: string; story: string };
 const messages: Record<string, string> = {
   EMAIL_TAKEN: "That email already has an account. Sign in instead, or use another email.",
   TOO_MANY: "Too many accounts were created from this connection. Try again in an hour.",
-  FULL: "The demo has reached its visitor limit for today. Use one of the example students instead.",
+  FULL: "The demo has reached its visitor limit. Use one of the example students instead.",
   INVALID_INPUT: "Check the fields: a name, a valid email and a password of at least 12 characters.",
 };
 

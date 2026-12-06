@@ -1,17 +1,17 @@
 import { randomInt } from "node:crypto";
 import type { Prisma } from "../generated/prisma/client";
 import personaFixture from "../../fixtures/university/personas.json";
-import { getAuth, isDemoHost, isLoopbackOrigin } from "./auth";
+import { getAuth, isLoopbackOrigin } from "./auth";
 import { getDatabase } from "./database";
 import { demoStudents } from "./demo-sign-in";
 import { hashed, hourWindow, limitFromEnv, reserveWindows } from "./rate-windows";
 
 /**
- * Visitor accounts for the demonstration (DEMO_SIGNUP=true). A visitor creates an account and picks one of the three
+ * Visitor accounts for a local demonstration, such as a judge's clone (DEMO_SIGNUP=true, loopback origin only). A visitor creates an account and picks one of the three
  * example students' situations; the new student joins that student's class groups and gets a private copy of that
  * student's own records (attendance marks, marks, results, fees, seeded tasks and placement entries). Nothing is
  * shared back: the example students and other visitors never see it. `npm run demo:reset` removes every visitor.
- * Only on a restricted demo host (HTTPS) or a loopback origin; never alongside real accounts.
+ * Never on a hosted demo: the public link offers only the three example students (W-075).
  */
 export const VISITOR_ACTOR = "demo-sign-up";
 export type StoryKey = (typeof demoStudents)[number]["key"];
@@ -19,7 +19,7 @@ export const storyKeys = demoStudents.map((s) => s.key) as [StoryKey, ...StoryKe
 
 export function visitorSignUpEnabled() {
   if (process.env.DEMO_SIGNUP !== "true") return false;
-  return isLoopbackOrigin() || isDemoHost();
+  return isLoopbackOrigin();
 }
 
 export class VisitorError extends Error {

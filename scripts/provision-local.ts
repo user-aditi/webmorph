@@ -8,7 +8,7 @@ import { hashPassword } from "better-auth/crypto";
 import personaFixture from "../fixtures/university/personas.json";
 import institutionFixture from "../fixtures/university/institution.json";
 import { institutionFixtureSchema, personaFixtureSchema, validateUniversityFixtures } from "../src/contracts/university";
-import { getAuth, getAuthOrigin, isDemoHost } from "../src/services/auth";
+import { getAuth, getAuthOrigin } from "../src/services/auth";
 import { getDatabase } from "../src/services/database";
 import { getServerEnv } from "../src/services/env";
 import { assertBrowserTestDatabase } from "./e2e-environment";
@@ -48,9 +48,10 @@ async function main() {
   const summary = { created: 0, passwordsReset: 0, membershipsChanged: 0, unknownPasswords: [] as string[] };
   for (const persona of fixture.personas) {
     let user = await db.user.findUnique({ where: { email: persona.email } });
-    // A demo host signs in only the three example students. Everyone else in the fixture (teaching staff, who teach the
-    // groups and post updates, and the extra student used by access tests) stays as a record with no password.
-    const recordOnly = (hostedSeed() || isDemoHost()) && !demoStudents.some((d) => d.key === persona.key);
+    // Only the three example students can sign in. Everyone else in the fixture (teaching staff, who teach the groups and
+    // post updates, and the extra student used by access tests) stays as a record with no password. The browser-test
+    // database keeps their passwords for the negative access tests.
+    const recordOnly = process.env.WEBMORPH_E2E !== "1" && !demoStudents.some((d) => d.key === persona.key);
     if (recordOnly) {
       if (!user) { user = await db.user.create({ data: { id: randomUUID(), name: persona.name, email: persona.email } }); summary.created++; }
       await db.account.deleteMany({ where: { userId: user.id, providerId: "credential" } });
@@ -103,7 +104,7 @@ async function main() {
   }
   fs.mkdirSync(path.dirname(credentialsPath), { recursive: true });
   fs.writeFileSync(credentialsPath, JSON.stringify(credentials, null, 2) + "\n", { mode: 0o600 });
-  console.log(`Provisioned ${fixture.personas.length} example people${hostedSeed() || isDemoHost() ? " (demo host: only the students can sign in)" : ""}: ${summary.created} accounts created, ${summary.passwordsReset} passwords reset, ${summary.membershipsChanged} memberships changed.`);
+  console.log(`Provisioned ${fixture.personas.length} example people${process.env.WEBMORPH_E2E === "1" ? "" : " (only Aarav, Ananya and Kabir can sign in)"}: ${summary.created} accounts created, ${summary.passwordsReset} passwords reset, ${summary.membershipsChanged} memberships changed.`);
   console.log(`Local sign-in details are in ${path.relative(process.cwd(), credentialsPath)} (git-ignored). Passwords are not printed.`);
   if (summary.unknownPasswords.length) console.log(`No stored password for: ${summary.unknownPasswords.join(", ")}. Run with --reset-passwords to issue new ones.`);
   await db.$disconnect();

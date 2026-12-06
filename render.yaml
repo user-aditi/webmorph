@@ -32,24 +32,23 @@ services:
         value: "2026-12-03"
       - key: AUTH_TRUSTED_IP_HEADER
         value: x-forwarded-for
-      - key: DEMO_SIGNUP # visitors may create their own account from a copy of an example student; removed nightly
-        value: "true"
       - key: LLM_ENABLED
         value: "true"
       - key: LLM_API_KEY # a Groq key; never commit it
         sync: false
       - key: LLM_API_KEYS # optional extra Groq keys, comma separated, used in turn
         sync: false
-      # Site-wide provider budget, then per-visitor caps (per account, and per address via AUTH_TRUSTED_IP_HEADER).
+      # Site-wide provider budget, then per-visitor caps. Everyone shares the three example accounts here, so the
+      # per-account caps equal the site budget and the per-address caps (AUTH_TRUSTED_IP_HEADER) do the limiting.
       # A request over any limit is answered by the rules instead.
       - key: LLM_REQUESTS_PER_MINUTE
         value: "10"
       - key: LLM_REQUESTS_PER_DAY
         value: "300"
       - key: AI_PER_ACCOUNT_MINUTE
-        value: "5"
+        value: "10"
       - key: AI_PER_ACCOUNT_DAY
-        value: "40"
+        value: "300"
       - key: AI_PER_IP_MINUTE
         value: "10"
       - key: AI_PER_IP_DAY

@@ -48,7 +48,7 @@ describe("client address", () => {
 
 describe("visitor sign-up", () => {
   it("offers the three example situations", () => expect(storyKeys).toEqual(["aarav", "ananya", "kabir"]));
-  it("is off unless DEMO_SIGNUP=true, and only on loopback or a restricted demo host", () => {
+  it("is off unless DEMO_SIGNUP=true, and only on a loopback origin, never on a hosted demo", () => {
     vi.stubEnv("AUTH_BASE_URL", "http://127.0.0.1:3000");
     expect(visitorSignUpEnabled()).toBe(false);
     vi.stubEnv("DEMO_SIGNUP", "true");
@@ -56,7 +56,7 @@ describe("visitor sign-up", () => {
     vi.stubEnv("AUTH_BASE_URL", "https://demo.example.org");
     expect(visitorSignUpEnabled()).toBe(false);
     vi.stubEnv("DEMO_HOST", "true");
-    expect(visitorSignUpEnabled()).toBe(true);
+    expect(visitorSignUpEnabled()).toBe(false);
   });
   it("answers 404 when off, and refuses another origin and unknown stories when on", async () => {
     vi.stubEnv("AUTH_BASE_URL", "http://127.0.0.1:3000");
