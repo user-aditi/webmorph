@@ -26,7 +26,7 @@ export default async function SignUpPage() {
     <div className="login-frame">
       <section className="login-card" aria-labelledby="signup-title">
         <div><p className="eyebrow">Demo account</p><h2 id="signup-title">Create an account.</h2></div>
-        <VisitorSignUp stories={demoStudents.map((d) => ({ ...d }))}/>
+        <VisitorSignUp next="/portal/student" stories={demoStudents.map((d) => ({ ...d }))}/>
         <div className="login-help"><p>Already have one, or want a ready example student? <Link className="text-link" href="/login">Sign in</Link></p></div>
       </section>
     </div>

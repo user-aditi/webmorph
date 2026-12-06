@@ -3,6 +3,7 @@ const model = vi.hoisted(() => ({ next: null as unknown, ready: true }));
 vi.mock("../src/services/redis", () => ({ withRedis: async (_fn: unknown, fallback: unknown) => fallback }));
 vi.mock("../src/services/student-llm", () => ({ studentLlmConfig: () => ({ ready: model.ready }), IntentProviderError: class extends Error { category = "other"; } }));
 vi.mock("../src/morph/server/llm", () => ({ interpretWithModel: async () => model.next }));
+vi.mock("../src/services/ai-quota", () => ({ reserveAiQuota: async () => true }));
 import { CLARIFY_BELOW, candidatesFrom, resolveIntent } from "../src/morph/server/resolve";
 import { detect } from "../src/morph/detect";
 

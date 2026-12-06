@@ -172,7 +172,8 @@ try {
     stats.contentRetired += (await tx.personProfile.updateMany({ where: { institutionId, id: { notIn: site.people.map((p) => p.id) }, ...retire }, data: { status: "retired" } })).count;
     stats.contentRetired += (await tx.facility.updateMany({ where: { institutionId, id: { notIn: site.facilities.map((f) => f.id) }, ...retire }, data: { status: "retired" } })).count;
     stats.contentRetired += (await tx.programmeAdmission.updateMany({ where: { institutionId, id: { notIn: site.admissions.map((a) => a.id) }, ...retire }, data: { status: "retired" } })).count;
-  }, { timeout: 120_000, maxWait: 10_000 });
+  // A hosted demo database is a network round trip per row, so it gets far longer than a local one.
+  }, { timeout: process.env.DEMO_SEED_REMOTE === "true" ? 1_800_000 : 120_000, maxWait: 10_000 });
   const prerequisites = courses.reduce((n, c) => n + c.prerequisites.length, 0);
   console.log(`Seeded demo catalogue (${data.courses.length} courses, ${data.exams.length} exams).`);
   console.log(`Seeded ${university.institution.name}: ${university.schools.length} schools, ${university.departments.length} departments, ${university.programmes.length} programmes, ${curricula.length} regulations, ${university.terms.length} terms, ${university.cohorts.length} intakes, ${sections.length} sections, ${rooms.length} rooms.`);

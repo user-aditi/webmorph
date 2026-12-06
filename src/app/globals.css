@@ -1714,7 +1714,7 @@ input[type="file"]::file-selector-button:hover { border-color: var(--ink-2); }
 .login-signup { font-size: .9rem; margin: 0; }
 .story-choice { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
 .story-choice legend { font-size: .86rem; font-weight: 600; margin-bottom: 6px; }
-.story-option { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; }
+.story-choice .story-option { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; }
 .story-option:has(input:checked) { border-color: var(--signal); }
 .story-option input { margin-top: 3px; accent-color: var(--signal); }
 .story-option span { display: grid; gap: 2px; }

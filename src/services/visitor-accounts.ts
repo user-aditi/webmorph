@@ -81,9 +81,9 @@ async function copyStory(tx: Prisma.TransactionClient, source: Source, userId: s
   const records = await tx.studentSubjectRecord.findMany({ where: { studentMembershipId: S } });
   await tx.studentSubjectRecord.createMany({ data: records.map((r) => ({ studentMembershipId: T, offeringId: r.offeringId, marks: r.marks as Prisma.InputJsonValue, origin: r.origin })) });
   const results = await tx.studentResult.findMany({ where: { studentMembershipId: S } });
-  await tx.studentResult.createMany({ data: results.map(({ id: _id, studentMembershipId: _s, ...r }) => ({ ...r, id: `${T}-${r.offeringId}-${r.attempt}`, studentMembershipId: T })) });
+  await tx.studentResult.createMany({ data: results.map((r) => ({ id: `${T}-${r.offeringId}-${r.attempt}`, studentMembershipId: T, offeringId: r.offeringId, marks: r.marks, maximum: r.maximum, credits: r.credits, attempt: r.attempt, status: r.status, releasedOn: r.releasedOn, policyVersion: r.policyVersion, origin: r.origin })) });
   const fees = await tx.studentFeeLine.findMany({ where: { studentMembershipId: S, origin: "project_authored" } });
-  await tx.studentFeeLine.createMany({ data: fees.map(({ id, studentMembershipId: _s, ...f }) => ({ ...f, id: id.startsWith(S) ? T + id.slice(S.length) : `${T}-${id}`, studentMembershipId: T })) });
+  await tx.studentFeeLine.createMany({ data: fees.map((f) => ({ id: f.id.startsWith(S) ? T + f.id.slice(S.length) : `${T}-${f.id}`, studentMembershipId: T, termId: f.termId, termName: f.termName, head: f.head, amountPaise: f.amountPaise, paidPaise: f.paidPaise, dueOn: f.dueOn, paidOn: f.paidOn, reference: f.reference, origin: f.origin })) });
   const files = await tx.studentFile.findMany({ where: { studentMembershipId: S, kind: "assignment" } });
   await tx.studentFile.createMany({ data: files.filter((f) => seededFile.test(f.filename)).map((f) => ({ studentMembershipId: T, kind: f.kind, recordKey: f.recordKey, filename: f.filename, mime: f.mime, size: f.size, bytes: f.bytes })) });
   const tasks = await tx.task.findMany({ where: { ownerId: source.user.id, creationKey: { startsWith: "demo-seed-" } } });

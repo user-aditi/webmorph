@@ -11,7 +11,7 @@ const messages: Record<string, string> = {
 };
 
 /** Demonstration sign-up: the visitor's own account, starting from a copy of one example student's situation. */
-export function VisitorSignUp({ stories }: { stories: Story[] }) {
+export function VisitorSignUp({ stories, next }: { stories: Story[]; next: string }) {
   const hydrated = useHydrated();
   const [error, setError] = useState(""), [busy, setBusy] = useState(false), [visible, setVisible] = useState(false);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -25,7 +25,7 @@ export function VisitorSignUp({ stories }: { stories: Story[] }) {
         setError(messages[code] ?? "Sign-up is unavailable right now. Try again shortly."); return;
       }
       window.dispatchEvent(new Event("webmorph:session-change"));
-      window.location.assign("/portal/student");
+      window.location.assign(next); // full navigation so every server check runs with the new session
     } catch { setError("Sign-up is unavailable right now. Try again shortly."); }
     finally { setBusy(false); }
   }

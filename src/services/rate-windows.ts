@@ -26,7 +26,10 @@ export async function reserveWindows(windows: Window[]): Promise<boolean> {
   const db = getDatabase();
   for (const w of windows) {
     try { await db.rateLimit.upsert({ where: { key: w.key }, create: { id: randomUUID(), key: w.key, count: 0, lastRequest: w.window }, update: {} }); }
-    catch (e) { if (!(typeof e === "object" && e !== null && "code" in e && e.code === "P2002")) throw e; }
+    catch (e) {
+      // Another request created the row first (unique key): fine, as long as the row now exists.
+      if (!(typeof e === "object" && e !== null && "code" in e && e.code === "P2002") || !await db.rateLimit.findUnique({ where: { key: w.key }, select: { id: true } })) throw e;
+    }
   }
   try {
     await db.$transaction(async (tx) => {

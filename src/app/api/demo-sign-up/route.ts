@@ -18,8 +18,10 @@ export async function POST(request: Request) {
     requireOrigin(request);
     const body = input.parse(await readJson(request));
     if (body.email.endsWith("@example.invalid")) throw new VisitorError("EMAIL_TAKEN", 409); // the example people's domain
-    const response = await createVisitor({ ...body, ip: clientIp(request.headers), headers: request.headers });
-    response.headers.set("Cache-Control", "private, no-store");
+    const signedIn = await createVisitor({ ...body, ip: clientIp(request.headers), headers: request.headers });
+    // Keep only the session cookie (HttpOnly); the session token never goes into a body that page scripts can read.
+    const response = Response.json({ ok: true }, { headers: { "Cache-Control": "private, no-store" } });
+    for (const cookie of signedIn.headers.getSetCookie()) response.headers.append("Set-Cookie", cookie);
     return response;
   } catch (error) {
     if (error instanceof VisitorError) return Response.json({ error: { code: error.code } }, { status: error.status, headers: { "Cache-Control": "private, no-store" } });
