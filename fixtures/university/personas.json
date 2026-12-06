@@ -1,0 +1,41 @@
+{
+  "origin": "project_authored",
+  "note": "Invented example identities for local/test provisioning only. Passwords are generated locally and never stored here.",
+  "personas": [
+    { "key": "aarav", "name": "Aarav Sharma", "email": "aarav.sharma@example.invalid",
+      "memberships": [{ "role": "student", "universityNumber": "25BCS0014", "title": "B.Tech CSE student", "cohortId": "wmu-btech-cse-2025", "departmentId": "wmu-cse", "grants": [] }] },
+    { "key": "ananya", "name": "Ananya Iyer", "email": "ananya.iyer@example.invalid",
+      "memberships": [{ "role": "student", "universityNumber": "24BEC0027", "title": "B.Tech ECE student", "cohortId": "wmu-btech-ece-2024", "departmentId": "wmu-ece", "grants": [] }] },
+    { "key": "kabir", "name": "Kabir Mehta", "email": "kabir.mehta@example.invalid",
+      "memberships": [{ "role": "student", "universityNumber": "25BBA0009", "title": "BBA student", "cohortId": "wmu-bba-2025", "departmentId": "wmu-mgt", "grants": [] }] },
+    { "key": "meera", "name": "Dr. Meera Rao", "email": "meera.rao@example.invalid",
+      "memberships": [
+        { "role": "faculty", "universityNumber": "FAC-CSE-007", "title": "Associate Professor", "departmentId": "wmu-cse", "grants": [] },
+        { "role": "staff", "universityNumber": "STF-CSE-007", "title": "Department leave reviewer", "departmentId": "wmu-cse", "grants": [{ "capability": "services.review", "departmentId": "wmu-cse" }] }
+      ] },
+    { "key": "rohan", "name": "Dr. Rohan Kulkarni", "email": "rohan.kulkarni@example.invalid",
+      "memberships": [{ "role": "faculty", "universityNumber": "FAC-CSE-012", "title": "Assistant Professor", "departmentId": "wmu-cse", "grants": [] }] },
+    { "key": "kavita", "name": "Dr. Kavita Menon", "email": "kavita.menon@example.invalid",
+      "memberships": [{ "role": "faculty", "universityNumber": "FAC-SH-004", "title": "Associate Professor", "departmentId": "wmu-sh", "grants": [] }] },
+    { "key": "arjun", "name": "Dr. Arjun Bhat", "email": "arjun.bhat@example.invalid",
+      "memberships": [{ "role": "faculty", "universityNumber": "FAC-ECE-003", "title": "Professor", "departmentId": "wmu-ece", "grants": [] }] },
+    { "key": "lakshmi", "name": "Dr. Lakshmi Narayanan", "email": "lakshmi.narayanan@example.invalid",
+      "memberships": [{ "role": "faculty", "universityNumber": "FAC-ECE-009", "title": "Assistant Professor", "departmentId": "wmu-ece", "grants": [] }] },
+    { "key": "sameer", "name": "Prof. Sameer Kapoor", "email": "sameer.kapoor@example.invalid",
+      "memberships": [{ "role": "faculty", "universityNumber": "FAC-MGT-005", "title": "Associate Professor", "departmentId": "wmu-mgt", "grants": [] }] },
+    { "key": "ritu", "name": "Dr. Ritu Agarwal", "email": "ritu.agarwal@example.invalid",
+      "memberships": [{ "role": "faculty", "universityNumber": "FAC-MGT-011", "title": "Assistant Professor", "departmentId": "wmu-mgt", "grants": [] }] },
+    { "key": "imran", "name": "Dr. Imran Qureshi", "email": "imran.qureshi@example.invalid",
+      "memberships": [{ "role": "faculty", "universityNumber": "FAC-ME-006", "title": "Associate Professor", "departmentId": "wmu-me", "grants": [] }] },
+    { "key": "priya", "name": "Priya Nair", "email": "priya.nair@example.invalid",
+      "memberships": [{ "role": "staff", "universityNumber": "STF-SS-003", "title": "Student Services Officer", "departmentId": null, "grants": [{ "capability": "services.review", "departmentId": null }] }] },
+    { "key": "sandeep", "name": "Sandeep Joshi", "email": "sandeep.joshi@example.invalid",
+      "memberships": [{ "role": "staff", "universityNumber": "STF-AO-001", "title": "Assistant Registrar (Academics)", "departmentId": null, "grants": [{ "capability": "academic.setup", "departmentId": null }, { "capability": "content.publish", "departmentId": null }] }] },
+    { "key": "farah", "name": "Farah Khan", "email": "farah.khan@example.invalid",
+      "memberships": [{ "role": "staff", "universityNumber": "STF-AC-002", "title": "Accounts Officer", "departmentId": null, "grants": [{ "capability": "accounts.manage", "departmentId": null }] }] },
+    { "key": "vikram", "name": "Vikram Desai", "email": "vikram.desai@example.invalid",
+      "memberships": [{ "role": "admin", "universityNumber": "ADM-001", "title": "Portal Administrator", "departmentId": null, "grants": [{ "capability": "memberships.read", "departmentId": null }, { "capability": "academic.setup", "departmentId": null }] }] },
+    { "key": "neha", "name": "Neha Pillai", "email": "neha.pillai@example.invalid",
+      "memberships": [{ "role": "student", "status": "suspended", "universityNumber": "25BCS0041", "title": "B.Tech CSE student", "cohortId": "wmu-btech-cse-2025", "departmentId": "wmu-cse", "grants": [] }] }
+  ]
+}

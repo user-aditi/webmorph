@@ -1,0 +1,706 @@
+{
+ "origin": "project_authored",
+ "note": "Policies and procedures of the demonstration university. Rules are written for this project and are not copied from, or approved by, any real institution or regulator. Published revisions are never edited: a change needs a new version.",
+ "policies": [
+  {
+   "slug": "attendance",
+   "title": "Attendance policy",
+   "kind": "policy",
+   "office": "AO",
+   "appliesTo": "All students on taught undergraduate and postgraduate programmes",
+   "summary": "How attendance is recorded, the minimum attendance needed to sit the end-semester examination, and when a shortfall can be condoned.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2023-07-01",
+     "approvedBy": "Academic Council",
+     "approvedOn": "2023-05-26",
+     "note": "First version of the policy.",
+     "sections": [
+      {
+       "h": "Purpose",
+       "p": [
+        "Regular attendance is part of every taught course. This policy sets the minimum attendance a student needs before sitting the end-semester examination of a course."
+       ]
+      },
+      {
+       "h": "Minimum attendance",
+       "p": [
+        "A student must attend at least 75 percent of the sessions held in each course during the semester.",
+        "A student with attendance between 65 and 75 percent may apply to the head of department for condonation on medical grounds, supported by a certificate from a registered medical practitioner."
+       ]
+      },
+      {
+       "h": "How attendance is counted",
+       "p": [
+        "Attendance is counted from all sessions held, including those that were rescheduled. The course teacher records attendance at every session."
+       ]
+      },
+      {
+       "h": "Shortfall",
+       "p": [
+        "A student who does not meet the requirement after any condonation is not permitted to sit the end-semester examination of that course and must register for the course again."
+       ]
+      }
+     ]
+    },
+    {
+     "version": 2,
+     "effective": "2026-07-01",
+     "approvedBy": "Academic Council",
+     "approvedOn": "2026-05-22",
+     "note": "Attendance is now counted only from finalised, non-cancelled sessions. Approved leave and university duty are excluded from the count. Condonation grounds now include family bereavement.",
+     "sections": [
+      {
+       "h": "Purpose",
+       "p": [
+        "Regular attendance is part of every taught course. This policy sets the minimum attendance a student needs before sitting the end-semester examination of a course, and how attendance is counted."
+       ]
+      },
+      {
+       "h": "Minimum attendance",
+       "p": [
+        "A student must attend at least 75 percent of the counted sessions in each course during the semester.",
+        "A student with attendance between 65 and 75 percent may apply to the head of department for condonation on documented medical grounds or following a bereavement in the immediate family. Applications are made within seven days of returning to classes."
+       ]
+      },
+      {
+       "h": "How attendance is counted",
+       "p": [
+        "Only sessions that the course teacher has finalised are counted. Cancelled sessions are not counted.",
+        "Sessions missed on leave approved under the student leave procedure, or while representing the university on duty, are excluded from both the sessions attended and the sessions held."
+       ]
+      },
+      {
+       "h": "Checking your attendance",
+       "p": [
+        "Students can see their attendance for each course in the portal. A student who believes a mark is wrong should raise it with the course teacher within seven days of the session."
+       ]
+      },
+      {
+       "h": "Shortfall",
+       "p": [
+        "A student who does not meet the requirement after any condonation is not permitted to sit the end-semester examination of that course and must register for the course again in a later semester."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "examination-and-assessment-regulations",
+   "title": "Examination and assessment regulations",
+   "kind": "policy",
+   "office": "EC",
+   "appliesTo": "All students and examiners on taught programmes",
+   "summary": "How courses are assessed, the weight of continuous and end-semester assessment, pass requirements and supplementary examinations.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2023-07-01",
+     "approvedBy": "Academic Council",
+     "approvedOn": "2023-05-26",
+     "note": "First version of the regulations.",
+     "sections": [
+      {
+       "h": "Components of assessment",
+       "p": [
+        "Each theory course is assessed through continuous internal assessment worth 40 marks and an end-semester examination worth 60 marks. Laboratory courses are assessed continuously, with a final practical examination worth 40 of the 100 marks."
+       ]
+      },
+      {
+       "h": "Passing a course",
+       "p": [
+        "To pass a theory course a student must score at least 40 percent in the end-semester examination and at least 40 percent overall.",
+        "A student who fails a course may take the supplementary examination held before the next semester begins. Continuous assessment marks are carried forward."
+       ]
+      },
+      {
+       "h": "Conduct of examinations",
+       "p": [
+        "Students must carry their university identity card to every examination. Entry is not permitted more than 30 minutes after the start of the paper.",
+        "Phones, smart watches and other communication devices are not permitted in the examination hall."
+       ]
+      },
+      {
+       "h": "Results and review",
+       "p": [
+        "Results are published by the Examination Cell. A student may apply for a review of an end-semester answer script within ten days of the results."
+       ]
+      }
+     ]
+    },
+    {
+     "version": 2,
+     "effective": "2027-01-04",
+     "approvedBy": "Academic Council",
+     "approvedOn": "2026-11-20",
+     "note": "From the even semester 2026–27, continuous assessment has two tests and an assignment component with fixed weights, and supplementary results replace the end-semester mark only when higher.",
+     "sections": [
+      {
+       "h": "Components of assessment",
+       "p": [
+        "Each theory course is assessed through continuous internal assessment worth 40 marks and an end-semester examination worth 60 marks.",
+        "Continuous assessment consists of two tests of 15 marks each and assignments or quizzes worth 10 marks. Laboratory courses are assessed continuously, with a final practical examination worth 40 of the 100 marks."
+       ]
+      },
+      {
+       "h": "Passing a course",
+       "p": [
+        "To pass a theory course a student must score at least 40 percent in the end-semester examination and at least 40 percent overall.",
+        "A student who fails a course may take the supplementary examination held before the next semester begins. Continuous assessment marks are carried forward, and the higher of the two end-semester marks is used."
+       ]
+      },
+      {
+       "h": "Conduct of examinations",
+       "p": [
+        "Students must carry their university identity card to every examination. Entry is not permitted more than 30 minutes after the start of the paper.",
+        "Phones, smart watches and other communication devices are not permitted in the examination hall."
+       ]
+      },
+      {
+       "h": "Results and review",
+       "p": [
+        "Results are published by the Examination Cell. A student may see the evaluated answer script and apply for a review within ten days of the results."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "grading-and-credits",
+   "title": "Grading and credit system",
+   "kind": "policy",
+   "office": "EC",
+   "appliesTo": "All students on taught programmes",
+   "summary": "Letter grades, grade points and how semester and cumulative grade point averages are calculated.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2023-07-01",
+     "approvedBy": "Academic Council",
+     "approvedOn": "2023-05-26",
+     "note": "First version of the grading system.",
+     "sections": [
+      {
+       "h": "Letter grades",
+       "p": [
+        "Each course is awarded a letter grade with a grade point: O (outstanding) 10, A+ (excellent) 9, A (very good) 8, B+ (good) 7, B (above average) 6, C (average) 5, P (pass) 4 and F (fail) 0.",
+        "A student who is not permitted to sit the end-semester examination is awarded the grade F for that course."
+       ]
+      },
+      {
+       "h": "Semester grade point average",
+       "p": [
+        "The semester grade point average (SGPA) is the sum of credits multiplied by grade points for the courses of the semester, divided by the total credits of those courses. Courses with the grade F count towards the credits but earn no grade points."
+       ]
+      },
+      {
+       "h": "Cumulative grade point average",
+       "p": [
+        "The cumulative grade point average (CGPA) is calculated in the same way over all courses taken so far. When a failed course is later passed, only the passing grade is used.",
+        "SGPA and CGPA are rounded to two decimal places."
+       ]
+      }
+     ]
+    },
+    {
+     "version": 2,
+     "effective": "2027-07-01",
+     "status": "draft",
+     "note": "Proposed conversion of CGPA to an equivalent percentage.",
+     "sections": [
+      {
+       "h": "Percentage equivalent",
+       "p": [
+        "Proposed draft text: a formula for converting the CGPA to an equivalent percentage, still under discussion and not in force."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "academic-integrity",
+   "title": "Academic integrity policy",
+   "kind": "policy",
+   "office": "AO",
+   "appliesTo": "All students, and staff who assess student work",
+   "summary": "What counts as academic misconduct in coursework and examinations, how a concern is reviewed, and the outcomes that may follow.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2024-01-01",
+     "approvedBy": "Academic Council",
+     "approvedOn": "2023-11-24",
+     "note": "First version of the policy.",
+     "sections": [
+      {
+       "h": "Principles",
+       "p": [
+        "Work submitted for assessment must be the student's own, and the ideas and words of others must be acknowledged.",
+        "Students may use software tools, including writing and coding assistants, only as each course allows. The course plan states what is permitted."
+       ]
+      },
+      {
+       "h": "Misconduct",
+       "p": [
+        "Academic misconduct includes copying from another student, submitting work written by someone else, presenting sources without acknowledgement, using unpermitted material in an examination, and falsifying data or attendance."
+       ]
+      },
+      {
+       "h": "Reviewing a concern",
+       "p": [
+        "The course teacher discusses the concern with the student first. If it is not resolved, the head of department refers it to a review panel of three faculty members, and the student may respond in writing and in person before a decision is made."
+       ]
+      },
+      {
+       "h": "Outcomes",
+       "p": [
+        "Depending on seriousness and any earlier findings, the panel may require the work to be resubmitted, award zero for the component, or award the grade F for the course. The student may appeal to the Dean within ten days of the decision."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "anti-ragging",
+   "title": "Anti-ragging policy",
+   "kind": "policy",
+   "office": "SA",
+   "appliesTo": "All students, staff and visitors on campus, in hostels and on university transport",
+   "summary": "Ragging in any form is prohibited. How to report it, how reports are handled and the support available.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2023-07-01",
+     "approvedBy": "Board of Management",
+     "approvedOn": "2023-06-09",
+     "note": "First version of the policy.",
+     "sections": [
+      {
+       "h": "Statement",
+       "p": [
+        "The university does not tolerate ragging. Ragging means any act by a student or group that causes, or is likely to cause, physical or psychological harm, fear or humiliation to another student."
+       ]
+      },
+      {
+       "h": "Reporting",
+       "p": [
+        "Any person may report ragging to a warden, a faculty mentor or the Office of Student Affairs, in person or in writing. A report may be made confidentially, and the person reporting will not be identified to those involved without consent."
+       ]
+      },
+      {
+       "h": "Handling a report",
+       "p": [
+        "The Office of Student Affairs acknowledges a report within one working day and a standing committee of faculty and student representatives reviews it. The safety of the student concerned is addressed first."
+       ]
+      },
+      {
+       "h": "Consequences",
+       "p": [
+        "Depending on seriousness, a student found responsible may be warned, suspended from classes or the hostel, or expelled. Matters that may be offences are referred to the appropriate authorities."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "student-leave",
+   "title": "Student leave procedure",
+   "kind": "procedure",
+   "office": "AO",
+   "appliesTo": "All students on taught programmes",
+   "summary": "How to apply for leave from classes, who approves it, and how approved leave affects attendance.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2026-07-01",
+     "approvedBy": "Dean of Academic Affairs",
+     "approvedOn": "2026-06-12",
+     "note": "First version, introduced with revision 2 of the attendance policy.",
+     "sections": [
+      {
+       "h": "Applying",
+       "p": [
+        "Apply for planned leave at least three working days in advance. Leave for illness or an emergency may be applied for within seven days of returning, with supporting documents."
+       ]
+      },
+      {
+       "h": "Approval",
+       "p": [
+        "The faculty mentor approves leave of up to three days. Longer leave needs the head of department's approval. The student is told the decision in writing."
+       ]
+      },
+      {
+       "h": "Effect on attendance",
+       "p": [
+        "Sessions missed on approved leave are excluded from the attendance count under the attendance policy. Approved leave does not excuse a student from an examination or an assessment deadline; those are rescheduled only under the examination regulations."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "transcripts-and-certificates",
+   "title": "Transcript and certificate requests",
+   "kind": "procedure",
+   "office": "REG",
+   "appliesTo": "Current students and graduates",
+   "summary": "How to request a transcript, a bonafide certificate or a duplicate grade card, and how long each takes.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2024-07-01",
+     "approvedBy": "Registrar",
+     "approvedOn": "2024-06-14",
+     "note": "First version of the procedure.",
+     "sections": [
+      {
+       "h": "What you can request",
+       "p": [
+        "Current students may request a bonafide certificate or a duplicate grade card. Current students and graduates may request an official transcript of all semesters completed."
+       ]
+      },
+      {
+       "h": "How to request",
+       "p": [
+        "Submit a request at the Office of the Registrar with your university number and a copy of your identity document. Graduates may authorise another person in writing to collect documents."
+       ]
+      },
+      {
+       "h": "Processing time",
+       "p": [
+        "A bonafide certificate is issued within two working days. A transcript or duplicate grade card is issued within ten working days after the request is complete."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "library-rules",
+   "title": "Library rules",
+   "kind": "policy",
+   "office": "LIB",
+   "appliesTo": "All students, faculty and staff using the Central Library",
+   "summary": "Membership, borrowing limits, loan periods, renewals and conduct in the Central Library.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2023-07-01",
+     "approvedBy": "Library Committee",
+     "approvedOn": "2023-06-02",
+     "note": "First version of the rules.",
+     "sections": [
+      {
+       "h": "Membership",
+       "p": [
+        "Every student, faculty member and staff member is a member of the Central Library from the day their university account is issued. The university identity card is the library card."
+       ]
+      },
+      {
+       "h": "Borrowing",
+       "p": [
+        "Undergraduate students may borrow four books for 14 days. Postgraduate and doctoral students may borrow six books for 21 days. Faculty may borrow ten books for one semester.",
+        "A loan may be renewed twice unless another member has reserved the book. Reference books and current journals are for use in the library only."
+       ]
+      },
+      {
+       "h": "Conduct",
+       "p": [
+        "The reading halls are quiet areas. Food is not allowed, and phones must be silent."
+       ]
+      }
+     ]
+    },
+    {
+     "version": 2,
+     "effective": "2025-07-01",
+     "approvedBy": "Library Committee",
+     "approvedOn": "2025-06-06",
+     "note": "Undergraduate loan period extended to 21 days, and renewals may be made in the portal.",
+     "sections": [
+      {
+       "h": "Membership",
+       "p": [
+        "Every student, faculty member and staff member is a member of the Central Library from the day their university account is issued. The university identity card is the library card."
+       ]
+      },
+      {
+       "h": "Borrowing",
+       "p": [
+        "Undergraduate students may borrow four books for 21 days. Postgraduate and doctoral students may borrow six books for 21 days. Faculty may borrow ten books for one semester.",
+        "A loan may be renewed twice, at the counter or in the portal, unless another member has reserved the book. Reference books and current journals are for use in the library only."
+       ]
+      },
+      {
+       "h": "Conduct",
+       "p": [
+        "The reading halls are quiet areas. Food is not allowed, and phones must be silent. The group study rooms may be booked at the counter for up to two hours."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "laptop-loan-scheme",
+   "title": "Laptop loan scheme",
+   "kind": "policy",
+   "office": "LIB",
+   "appliesTo": "Undergraduate students",
+   "summary": "Short-term loans of library laptops for coursework.",
+   "status": "retired",
+   "retired": {
+    "on": "2025-06-30",
+    "note": "Withdrawn after the computer laboratories extended their opening hours. No new loans are made."
+   },
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2023-07-01",
+     "approvedBy": "Library Committee",
+     "approvedOn": "2023-06-02",
+     "note": "First version of the scheme.",
+     "sections": [
+      {
+       "h": "Loans",
+       "p": [
+        "Undergraduate students could borrow a library laptop for up to three days for coursework, one loan at a time, by booking at the circulation counter."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "scholarships-and-fee-concessions",
+   "title": "Scholarships and fee concessions",
+   "kind": "policy",
+   "office": "ACC",
+   "appliesTo": "All students on taught undergraduate and postgraduate programmes",
+   "summary": "The merit scholarships, need-based concessions and external scholarships available, who qualifies and how to apply.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2026-07-01",
+     "approvedBy": "Academic Council",
+     "approvedOn": "2026-06-12",
+     "note": "First version of the policy.",
+     "sections": [
+      {
+       "h": "Merit scholarship",
+       "p": [
+        "Students in the top 5 percent of their programme by SGPA in the previous semester receive a merit scholarship of 25 percent of that semester's tuition fee. A student must have no backlogs and no disciplinary record to qualify.",
+        "Merit scholarships are awarded automatically after results are declared. No application is needed; the concession appears on the next fee statement."
+       ]
+      },
+      {
+       "h": "Need-based fee concession",
+       "p": [
+        "A student whose family income is below 6 lakh rupees a year may apply for a concession of up to 50 percent of the tuition fee. Applications open for the first four weeks of each semester.",
+        "Apply through the Accounts Section with an income certificate issued in the current financial year. Concessions are reviewed each semester and are not carried forward automatically."
+       ]
+      },
+      {
+       "h": "Sports and cultural scholarship",
+       "p": [
+        "Students who represent the university at state or national level may receive a concession of 15 percent of the tuition fee for the following semester, on the recommendation of the Office of Student Affairs."
+       ]
+      },
+      {
+       "h": "External and government scholarships",
+       "p": [
+        "Students may also hold government or private scholarships. The Accounts Section issues the bonafide certificate and fee statement these schemes usually ask for; request a bonafide certificate through Service requests.",
+        "A university concession and an external scholarship may be held together, but the total support cannot exceed the tuition fee."
+       ]
+      },
+      {
+       "h": "How to apply",
+       "p": [
+        "Collect the application form from the Accounts Section or ask at the help desk, attach the required documents and submit it within the application window. Decisions are communicated within three weeks."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "fee-payment-and-refunds",
+   "title": "Fee payment, late fees and refunds",
+   "kind": "policy",
+   "office": "ACC",
+   "appliesTo": "All students",
+   "summary": "When semester fees are due, the late fee, payment by instalment and when fees are refunded.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2026-07-01",
+     "approvedBy": "Academic Council",
+     "approvedOn": "2026-06-12",
+     "note": "First version of the policy.",
+     "sections": [
+      {
+       "h": "Due dates",
+       "p": [
+        "Semester fees are due by the date shown on the fee statement, normally within three weeks of the start of the semester."
+       ]
+      },
+      {
+       "h": "Late fee",
+       "p": [
+        "A late fee of 50 rupees per day, up to a maximum of 2,500 rupees, applies after the due date. Students with fees outstanding 30 days after the due date may not receive their hall ticket for the end-semester examination until the balance is cleared."
+       ]
+      },
+      {
+       "h": "Instalments",
+       "p": [
+        "A student may request to pay the tuition fee in two instalments. The request must be made to the Accounts Section before the due date; the second instalment is due within eight weeks."
+       ]
+      },
+      {
+       "h": "Refunds",
+       "p": [
+        "A student who withdraws before classes begin receives the full tuition fee minus a processing charge of 1,000 rupees. Withdrawal within the first four weeks refunds 50 percent of the tuition fee. No refund is made after four weeks. Examination and library fees are not refundable once the semester begins."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "hostel-and-residence",
+   "title": "Hostel and residence rules",
+   "kind": "policy",
+   "office": "SA",
+   "appliesTo": "Students living in university hostels",
+   "summary": "Hostel allotment, timings, guests, leave from the hostel and conduct in residence.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2026-07-01",
+     "approvedBy": "Academic Council",
+     "approvedOn": "2026-06-12",
+     "note": "First version of the policy.",
+     "sections": [
+      {
+       "h": "Allotment",
+       "p": [
+        "Hostel rooms are allotted each academic year by the Office of Student Affairs. First-year students are given priority. Applications open in June."
+       ]
+      },
+      {
+       "h": "Timings",
+       "p": [
+        "Hostel gates close at 10:00 pm. Students returning later must record their entry with the warden on duty."
+       ]
+      },
+      {
+       "h": "Leaving the hostel",
+       "p": [
+        "Students leaving the hostel overnight must inform the warden in advance. Absence from the hostel does not excuse absence from classes; apply for academic leave separately."
+       ]
+      },
+      {
+       "h": "Guests and conduct",
+       "p": [
+        "Day visitors are allowed in common areas between 9:00 am and 7:00 pm. Overnight guests are not permitted. Cooking appliances, alcohol and smoking are not allowed in rooms."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "student-grievance-redressal",
+   "title": "Student grievance redressal",
+   "kind": "procedure",
+   "office": "REG",
+   "appliesTo": "All students",
+   "summary": "How to raise a complaint about academic, administrative or campus matters, and how it is handled.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2026-07-01",
+     "approvedBy": "Academic Council",
+     "approvedOn": "2026-06-12",
+     "note": "First version of the policy.",
+     "sections": [
+      {
+       "h": "Raising a grievance",
+       "p": [
+        "Talk first to the person or office concerned; most issues are settled there. If it is not resolved, write to the Office of the Registrar describing the issue, the people involved and what you have already tried."
+       ]
+      },
+      {
+       "h": "How it is handled",
+       "p": [
+        "The Registrar acknowledges a grievance within three working days and refers it to the appropriate committee. A decision is communicated in writing within 21 days."
+       ]
+      },
+      {
+       "h": "Appeal",
+       "p": [
+        "A student who is not satisfied with the decision may appeal to the Student Grievance Committee within 15 days. The committee's decision is final within the university."
+       ]
+      },
+      {
+       "h": "Confidentiality",
+       "p": [
+        "Grievances are handled confidentially. No student will be penalised for raising a grievance in good faith. Complaints of ragging follow the anti-ragging policy."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "placement-policy",
+   "title": "Campus placement policy",
+   "kind": "policy",
+   "office": "TPO",
+   "appliesTo": "Students registered with the Training and Placement Office",
+   "summary": "Who can take part in campus placements, the one-offer rule and conduct during recruitment.",
+   "revisions": [
+    {
+     "version": 1,
+     "effective": "2026-07-01",
+     "approvedBy": "Academic Council",
+     "approvedOn": "2026-06-12",
+     "note": "First version of the policy.",
+     "sections": [
+      {
+       "h": "Registration",
+       "p": [
+        "Students in the pre-final and final year register with the Training and Placement Office at the start of the academic year. Only registered students may apply to companies that visit campus."
+       ]
+      },
+      {
+       "h": "Eligibility",
+       "p": [
+        "Each company sets its own criteria, usually a minimum CGPA, the programmes it recruits from and the number of backlogs allowed. A student must meet every criterion on the date of application."
+       ]
+      },
+      {
+       "h": "One-offer rule",
+       "p": [
+        "A student who accepts a full-time offer leaves the placement process, except for companies offering at least 1.5 times the accepted package. Internship offers do not count towards this rule."
+       ]
+      },
+      {
+       "h": "Conduct",
+       "p": [
+        "Students must attend every stage they have applied for. Missing a scheduled test or interview without informing the Training and Placement Office may lead to suspension from the next two recruitment drives."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

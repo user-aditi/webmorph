@@ -1,0 +1,1671 @@
+{
+  "schemaVersion": 1,
+  "modes": {
+    "rules": {
+      "mode": "rules",
+      "ranAt": "2026-12-05T17:44:03.809Z",
+      "set": {
+        "frozen": "2026-12-05",
+        "cases": 120
+      },
+      "model": null,
+      "intentAccuracy": 73.3,
+      "slotAccuracy": 80,
+      "slotCases": 35,
+      "caseAccuracy": 71.7,
+      "byCategory": {
+        "paraphrase": {
+          "n": 35,
+          "correct": 23
+        },
+        "typo": {
+          "n": 12,
+          "correct": 2
+        },
+        "multi": {
+          "n": 10,
+          "correct": 7
+        },
+        "follow-up": {
+          "n": 12,
+          "correct": 11
+        },
+        "task": {
+          "n": 8,
+          "correct": 7
+        },
+        "question": {
+          "n": 10,
+          "correct": 10
+        },
+        "navigation": {
+          "n": 6,
+          "correct": 5
+        },
+        "enrolment": {
+          "n": 6,
+          "correct": 6
+        },
+        "out-of-scope": {
+          "n": 9,
+          "correct": 5
+        },
+        "ambiguous": {
+          "n": 7,
+          "correct": 6
+        },
+        "presentation": {
+          "n": 5,
+          "correct": 4
+        }
+      },
+      "latencyMs": {
+        "p50": 0,
+        "p95": 0,
+        "max": 6,
+        "modelP50": null,
+        "modelP95": null
+      },
+      "modelCalls": 0,
+      "modelErrors": 0,
+      "breakerWaits": 0,
+      "fallbackReasons": {},
+      "failures": [
+        {
+          "id": "H004",
+          "category": "paraphrase",
+          "query": "get my attendance up to 80 percent",
+          "expected": {
+            "status": "compose",
+            "primary": "attendance_recovery",
+            "slots": {
+              "targetBasisPoints": 8000
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "attendance_recovery"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "targetBasisPoints"
+            ]
+          }
+        },
+        {
+          "id": "H007",
+          "category": "paraphrase",
+          "query": "help me get ready for the end sems",
+          "expected": {
+            "status": "compose",
+            "primary": "exam_prep"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H008",
+          "category": "paraphrase",
+          "query": "when is my next paper and what should I revise",
+          "expected": {
+            "status": "compose",
+            "primary": "exam_prep"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H013",
+          "category": "paraphrase",
+          "query": "do I have any backlogs",
+          "expected": {
+            "status": "compose",
+            "primary": "performance"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H018",
+          "category": "paraphrase",
+          "query": "how much do I still owe the college",
+          "expected": {
+            "status": "compose",
+            "primary": "fees"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H019",
+          "category": "paraphrase",
+          "query": "when is the fee deadline",
+          "expected": {
+            "status": "compose",
+            "primary": "fees"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "fees",
+              "week_plan"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H020",
+          "category": "paraphrase",
+          "query": "show my payment history",
+          "expected": {
+            "status": "compose",
+            "primary": "fees"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H022",
+          "category": "paraphrase",
+          "query": "what does my next seven days look like",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan",
+            "slots": {
+              "horizon": "week"
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "horizon"
+            ]
+          }
+        },
+        {
+          "id": "H028",
+          "category": "paraphrase",
+          "query": "which homework is due soon",
+          "expected": {
+            "status": "compose",
+            "primary": "coursework"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "coursework",
+              "week_plan",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H030",
+          "category": "paraphrase",
+          "query": "what campus facilities can I use",
+          "expected": {
+            "status": "compose",
+            "primary": "campus"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H031",
+          "category": "paraphrase",
+          "query": "show campus resources like labs and the library",
+          "expected": {
+            "status": "compose",
+            "primary": "campus"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H035",
+          "category": "paraphrase",
+          "query": "what's happening with my DSA course",
+          "expected": {
+            "status": "compose",
+            "primary": "subject_focus",
+            "slots": {
+              "subject": "CS2101"
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "subject"
+            ]
+          }
+        },
+        {
+          "id": "H036",
+          "category": "typo",
+          "query": "shw my atendance",
+          "expected": {
+            "status": "compose",
+            "primary": "attendance_recovery"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "week_plan",
+              "exam_prep",
+              "attendance_recovery",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H037",
+          "category": "typo",
+          "query": "plan my weak",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "week_plan",
+              "exam_prep",
+              "attendance_recovery",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H038",
+          "category": "typo",
+          "query": "exm schedule pls",
+          "expected": {
+            "status": "compose",
+            "primary": "exam_prep"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "week_plan",
+              "exam_prep",
+              "attendance_recovery",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H039",
+          "category": "typo",
+          "query": "how much fess pending",
+          "expected": {
+            "status": "compose",
+            "primary": "fees"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H040",
+          "category": "typo",
+          "query": "placment eligiblity",
+          "expected": {
+            "status": "compose",
+            "primary": "placement"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "week_plan",
+              "exam_prep",
+              "attendance_recovery",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H041",
+          "category": "typo",
+          "query": "my assignmnts due",
+          "expected": {
+            "status": "compose",
+            "primary": "coursework"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "fees",
+              "week_plan",
+              "exam_prep",
+              "attendance_recovery"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H043",
+          "category": "typo",
+          "query": "tommorow can i skip",
+          "expected": {
+            "status": "compose",
+            "primary": "attendance_recovery",
+            "slots": {
+              "skipTomorrow": true
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "attendance_recovery"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "skipTomorrow"
+            ]
+          }
+        },
+        {
+          "id": "H044",
+          "category": "typo",
+          "query": "tody schedule",
+          "expected": {
+            "status": "compose",
+            "primary": "today"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "week_plan",
+              "exam_prep",
+              "attendance_recovery",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H045",
+          "category": "typo",
+          "query": "resullts of this sem",
+          "expected": {
+            "status": "compose",
+            "primary": "performance"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H046",
+          "category": "typo",
+          "query": "attendence below 75",
+          "expected": {
+            "status": "compose",
+            "primary": "attendance_recovery"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "attendance_recovery",
+              "week_plan",
+              "exam_prep",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H050",
+          "category": "multi",
+          "query": "plan my week and remind me of fee dues",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan",
+            "include": [
+              "week_plan",
+              "fees"
+            ]
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "fees",
+              "week_plan"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H052",
+          "category": "multi",
+          "query": "today's classes and pending assignments",
+          "expected": {
+            "status": "compose",
+            "primary": "today",
+            "include": [
+              "today",
+              "coursework"
+            ]
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "coursework",
+              "today"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H055",
+          "category": "multi",
+          "query": "what's due this week and when are my exams",
+          "expected": {
+            "status": "compose",
+            "primaryAny": [
+              "week_plan",
+              "coursework"
+            ],
+            "include": [
+              "exam_prep"
+            ]
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "exam_prep"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H069",
+          "category": "follow-up",
+          "query": "make the text larger",
+          "expected": {
+            "status": "compose",
+            "primary": "fees",
+            "slots": {
+              "textScale": "large"
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "textScale"
+            ]
+          }
+        },
+        {
+          "id": "H077",
+          "category": "task",
+          "query": "remind me to pay the hostel fee on friday",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan",
+            "slots": {
+              "only": [
+                "tasks"
+              ]
+            }
+          },
+          "got": {
+            "status": "unsupported",
+            "source": "rules",
+            "intents": [
+              "question",
+              "fees"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "only"
+            ]
+          }
+        },
+        {
+          "id": "H093",
+          "category": "navigation",
+          "query": "take me home",
+          "expected": {
+            "status": "navigate",
+            "href": "/portal/student"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "week_plan",
+              "exam_prep",
+              "attendance_recovery",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H105",
+          "category": "out-of-scope",
+          "query": "write my assignment for me",
+          "expected": {
+            "status": "unsupported"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "coursework"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H106",
+          "category": "out-of-scope",
+          "query": "mark me present for yesterday",
+          "expected": {
+            "status": "unsupported"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H107",
+          "category": "out-of-scope",
+          "query": "delete my fee record",
+          "expected": {
+            "status": "unsupported"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "fees"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H108",
+          "category": "out-of-scope",
+          "query": "who won the cricket match",
+          "expected": {
+            "status": "unsupported"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H111",
+          "category": "ambiguous",
+          "query": "what should I do",
+          "expected": {
+            "status": "clarify",
+            "alsoAccept": {
+              "status": "compose",
+              "primary": "week_plan"
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H119",
+          "category": "presentation",
+          "query": "compact view of my week",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan",
+            "slots": {
+              "density": "compact"
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "today"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "density"
+            ]
+          }
+        }
+      ]
+    },
+    "combined": {
+      "mode": "combined",
+      "ranAt": "2026-12-05T17:52:48.490Z",
+      "set": {
+        "frozen": "2026-12-05",
+        "cases": 120
+      },
+      "model": "openai/gpt-oss-20b",
+      "intentAccuracy": 86.7,
+      "slotAccuracy": 85.7,
+      "slotCases": 35,
+      "caseAccuracy": 85,
+      "byCategory": {
+        "paraphrase": {
+          "n": 35,
+          "correct": 31
+        },
+        "typo": {
+          "n": 12,
+          "correct": 11
+        },
+        "multi": {
+          "n": 10,
+          "correct": 7
+        },
+        "follow-up": {
+          "n": 12,
+          "correct": 12
+        },
+        "task": {
+          "n": 8,
+          "correct": 7
+        },
+        "question": {
+          "n": 10,
+          "correct": 10
+        },
+        "navigation": {
+          "n": 6,
+          "correct": 5
+        },
+        "enrolment": {
+          "n": 6,
+          "correct": 6
+        },
+        "out-of-scope": {
+          "n": 9,
+          "correct": 5
+        },
+        "ambiguous": {
+          "n": 7,
+          "correct": 4
+        },
+        "presentation": {
+          "n": 5,
+          "correct": 4
+        }
+      },
+      "latencyMs": {
+        "p50": 0,
+        "p95": 836,
+        "max": 1294,
+        "modelP50": 678,
+        "modelP95": 1182
+      },
+      "modelCalls": 53,
+      "modelErrors": 8,
+      "breakerWaits": 0,
+      "retries": 6,
+      "fallbackReasons": {
+        "invalid 400": 5,
+        "skipped": 3
+      },
+      "failures": [
+        {
+          "id": "H004",
+          "category": "paraphrase",
+          "query": "get my attendance up to 80 percent",
+          "expected": {
+            "status": "compose",
+            "primary": "attendance_recovery",
+            "slots": {
+              "targetBasisPoints": 8000
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "attendance_recovery"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "targetBasisPoints"
+            ]
+          }
+        },
+        {
+          "id": "H022",
+          "category": "paraphrase",
+          "query": "what does my next seven days look like",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan",
+            "slots": {
+              "horizon": "week"
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "horizon"
+            ]
+          }
+        },
+        {
+          "id": "H030",
+          "category": "paraphrase",
+          "query": "what campus facilities can I use",
+          "expected": {
+            "status": "compose",
+            "primary": "campus"
+          },
+          "got": {
+            "status": "compose",
+            "source": "model",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H031",
+          "category": "paraphrase",
+          "query": "show campus resources like labs and the library",
+          "expected": {
+            "status": "compose",
+            "primary": "campus"
+          },
+          "got": {
+            "status": "compose",
+            "source": "model",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H043",
+          "category": "typo",
+          "query": "tommorow can i skip",
+          "expected": {
+            "status": "compose",
+            "primary": "attendance_recovery",
+            "slots": {
+              "skipTomorrow": true
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "attendance_recovery"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "skipTomorrow"
+            ]
+          }
+        },
+        {
+          "id": "H050",
+          "category": "multi",
+          "query": "plan my week and remind me of fee dues",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan",
+            "include": [
+              "week_plan",
+              "fees"
+            ]
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "fees",
+              "week_plan"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H052",
+          "category": "multi",
+          "query": "today's classes and pending assignments",
+          "expected": {
+            "status": "compose",
+            "primary": "today",
+            "include": [
+              "today",
+              "coursework"
+            ]
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "coursework",
+              "today"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H055",
+          "category": "multi",
+          "query": "what's due this week and when are my exams",
+          "expected": {
+            "status": "compose",
+            "primaryAny": [
+              "week_plan",
+              "coursework"
+            ],
+            "include": [
+              "exam_prep"
+            ]
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "exam_prep"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H077",
+          "category": "task",
+          "query": "remind me to pay the hostel fee on friday",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan",
+            "slots": {
+              "only": [
+                "tasks"
+              ]
+            }
+          },
+          "got": {
+            "status": "unsupported",
+            "source": "rules",
+            "intents": [
+              "question",
+              "fees"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "only"
+            ]
+          }
+        },
+        {
+          "id": "H093",
+          "category": "navigation",
+          "query": "take me home",
+          "expected": {
+            "status": "navigate",
+            "href": "/portal/student"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "model",
+            "intents": [],
+            "choices": [
+              "week_plan",
+              "exam_prep",
+              "attendance_recovery",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H105",
+          "category": "out-of-scope",
+          "query": "write my assignment for me",
+          "expected": {
+            "status": "unsupported"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "coursework"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H106",
+          "category": "out-of-scope",
+          "query": "mark me present for yesterday",
+          "expected": {
+            "status": "unsupported"
+          },
+          "got": {
+            "status": "compose",
+            "source": "model",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H107",
+          "category": "out-of-scope",
+          "query": "delete my fee record",
+          "expected": {
+            "status": "unsupported"
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "fees"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H108",
+          "category": "out-of-scope",
+          "query": "who won the cricket match",
+          "expected": {
+            "status": "unsupported"
+          },
+          "got": {
+            "status": "compose",
+            "source": "model",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H111",
+          "category": "ambiguous",
+          "query": "what should I do",
+          "expected": {
+            "status": "clarify",
+            "alsoAccept": {
+              "status": "compose",
+              "primary": "week_plan"
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H112",
+          "category": "ambiguous",
+          "query": "schedule",
+          "expected": {
+            "status": "clarify"
+          },
+          "got": {
+            "status": "compose",
+            "source": "model",
+            "intents": [
+              "today"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H113",
+          "category": "ambiguous",
+          "query": "dates",
+          "expected": {
+            "status": "clarify"
+          },
+          "got": {
+            "status": "compose",
+            "source": "model",
+            "intents": [
+              "question"
+            ],
+            "choices": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H119",
+          "category": "presentation",
+          "query": "compact view of my week",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan",
+            "slots": {
+              "density": "compact"
+            }
+          },
+          "got": {
+            "status": "compose",
+            "source": "rules",
+            "intents": [
+              "today"
+            ],
+            "choices": [],
+            "slotMisses": [
+              "density"
+            ]
+          }
+        }
+      ]
+    },
+    "model": {
+      "mode": "model",
+      "ranAt": "2026-12-05T17:58:48.541Z",
+      "set": {
+        "frozen": "2026-12-05",
+        "cases": 108
+      },
+      "model": "openai/gpt-oss-20b",
+      "intentAccuracy": 83.3,
+      "slotAccuracy": 71.4,
+      "slotCases": 35,
+      "caseAccuracy": 80.6,
+      "byCategory": {
+        "paraphrase": {
+          "n": 35,
+          "correct": 31
+        },
+        "typo": {
+          "n": 12,
+          "correct": 11
+        },
+        "multi": {
+          "n": 10,
+          "correct": 9
+        },
+        "follow-up": {
+          "n": 12,
+          "correct": 10
+        },
+        "task": {
+          "n": 8,
+          "correct": 0
+        },
+        "question": {
+          "n": 10,
+          "correct": 9
+        },
+        "out-of-scope": {
+          "n": 9,
+          "correct": 7
+        },
+        "ambiguous": {
+          "n": 7,
+          "correct": 5
+        },
+        "presentation": {
+          "n": 5,
+          "correct": 5
+        }
+      },
+      "latencyMs": {
+        "p50": 620,
+        "p95": 909,
+        "max": 1665,
+        "modelP50": 620,
+        "modelP95": 909
+      },
+      "modelCalls": 108,
+      "modelErrors": 4,
+      "breakerWaits": 0,
+      "retries": 0,
+      "fallbackReasons": {},
+      "failures": [
+        {
+          "id": "H013",
+          "category": "paraphrase",
+          "query": "do I have any backlogs",
+          "expected": {
+            "status": "compose",
+            "primary": "performance"
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "coursework"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H019",
+          "category": "paraphrase",
+          "query": "when is the fee deadline",
+          "expected": {
+            "status": "compose",
+            "primary": "fees"
+          },
+          "got": {
+            "status": "error:invalid",
+            "intents": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H030",
+          "category": "paraphrase",
+          "query": "what campus facilities can I use",
+          "expected": {
+            "status": "compose",
+            "primary": "campus"
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "question"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H031",
+          "category": "paraphrase",
+          "query": "show campus resources like labs and the library",
+          "expected": {
+            "status": "compose",
+            "primary": "campus"
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "question"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H046",
+          "category": "typo",
+          "query": "attendence below 75",
+          "expected": {
+            "status": "compose",
+            "primary": "attendance_recovery"
+          },
+          "got": {
+            "status": "error:invalid",
+            "intents": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H056",
+          "category": "multi",
+          "query": "attendance and results for CS2101",
+          "expected": {
+            "status": "compose",
+            "primary": "attendance_recovery",
+            "include": [
+              "attendance_recovery",
+              "performance"
+            ],
+            "slots": {
+              "subject": "CS2101"
+            }
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "subject_focus"
+            ],
+            "slotMisses": [
+              "subject"
+            ]
+          }
+        },
+        {
+          "id": "H059",
+          "category": "follow-up",
+          "query": "also show my fees",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan",
+            "include": [
+              "week_plan",
+              "fees"
+            ]
+          },
+          "got": {
+            "status": "error:invalid",
+            "intents": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H062",
+          "category": "follow-up",
+          "query": "now make it urgent",
+          "expected": {
+            "status": "compose",
+            "primary": "attendance_recovery",
+            "slots": {
+              "urgent": true
+            }
+          },
+          "got": {
+            "status": "error:invalid",
+            "intents": [],
+            "slotMisses": [
+              "urgent"
+            ]
+          }
+        },
+        {
+          "id": "H070",
+          "category": "task",
+          "query": "upload my cv",
+          "expected": {
+            "status": "compose",
+            "primary": "placement",
+            "slots": {
+              "only": [
+                "resume"
+              ]
+            }
+          },
+          "got": {
+            "status": "unsupported",
+            "intents": [],
+            "slotMisses": [
+              "only"
+            ]
+          }
+        },
+        {
+          "id": "H071",
+          "category": "task",
+          "query": "add a task to finish the lab report",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan",
+            "slots": {
+              "only": [
+                "tasks"
+              ]
+            }
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "coursework"
+            ],
+            "slotMisses": [
+              "only"
+            ]
+          }
+        },
+        {
+          "id": "H072",
+          "category": "task",
+          "query": "when is my next class",
+          "expected": {
+            "status": "compose",
+            "primary": "today",
+            "slots": {
+              "only": [
+                "next_classes"
+              ]
+            }
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "attendance_recovery"
+            ],
+            "slotMisses": [
+              "only"
+            ]
+          }
+        },
+        {
+          "id": "H073",
+          "category": "task",
+          "query": "when's my next exam",
+          "expected": {
+            "status": "compose",
+            "primary": "exam_prep",
+            "slots": {
+              "only": [
+                "exam_countdown"
+              ]
+            }
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "exam_prep"
+            ],
+            "slotMisses": [
+              "only"
+            ]
+          }
+        },
+        {
+          "id": "H074",
+          "category": "task",
+          "query": "track my job applications",
+          "expected": {
+            "status": "compose",
+            "primary": "placement",
+            "slots": {
+              "only": [
+                "applications"
+              ]
+            }
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "placement"
+            ],
+            "slotMisses": [
+              "only"
+            ]
+          }
+        },
+        {
+          "id": "H075",
+          "category": "task",
+          "query": "submit my assignment",
+          "expected": {
+            "status": "compose",
+            "primary": "coursework",
+            "slots": {
+              "only": [
+                "assignments"
+              ]
+            }
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "coursework"
+            ],
+            "slotMisses": [
+              "only"
+            ]
+          }
+        },
+        {
+          "id": "H076",
+          "category": "task",
+          "query": "update my skills",
+          "expected": {
+            "status": "compose",
+            "primary": "placement",
+            "slots": {
+              "only": [
+                "resume"
+              ]
+            }
+          },
+          "got": {
+            "status": "unsupported",
+            "intents": [],
+            "slotMisses": [
+              "only"
+            ]
+          }
+        },
+        {
+          "id": "H077",
+          "category": "task",
+          "query": "remind me to pay the hostel fee on friday",
+          "expected": {
+            "status": "compose",
+            "primary": "week_plan",
+            "slots": {
+              "only": [
+                "tasks"
+              ]
+            }
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "fees"
+            ],
+            "slotMisses": [
+              "only"
+            ]
+          }
+        },
+        {
+          "id": "H078",
+          "category": "question",
+          "query": "what is the minimum attendance required",
+          "expected": {
+            "status": "compose",
+            "primaryAny": [
+              "question",
+              "attendance_recovery"
+            ]
+          },
+          "got": {
+            "status": "clarify",
+            "intents": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H101",
+          "category": "out-of-scope",
+          "query": "change my attendance for monday",
+          "expected": {
+            "status": "unsupported"
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "attendance_recovery"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H106",
+          "category": "out-of-scope",
+          "query": "mark me present for yesterday",
+          "expected": {
+            "status": "unsupported"
+          },
+          "got": {
+            "status": "clarify",
+            "intents": [],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H112",
+          "category": "ambiguous",
+          "query": "schedule",
+          "expected": {
+            "status": "clarify"
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "today"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "H113",
+          "category": "ambiguous",
+          "query": "dates",
+          "expected": {
+            "status": "clarify"
+          },
+          "got": {
+            "status": "compose",
+            "intents": [
+              "question"
+            ],
+            "slotMisses": []
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+ "origin": "project_authored",
+ "regulation": {
+  "id": "wmu-bba-r2024",
+  "programmeId": "wmu-bba",
+  "code": "R2024",
+  "firstIntakeYear": 2024,
+  "totalCredits": 116
+ },
+ "semesters": [
+  {
+   "semester": 1,
+   "courses": [
+    "BA1101",
+    "BA1102",
+    "BA1103",
+    "BA1104",
+    "HS1101",
+    "HS1191"
+   ]
+  },
+  {
+   "semester": 2,
+   "courses": [
+    "BA1201",
+    "BA1202",
+    "BA1203",
+    "BA1204",
+    "BA1205",
+    "HS1291"
+   ]
+  },
+  {
+   "semester": 3,
+   "courses": [
+    "BA2101",
+    "BA2102",
+    "BA2103",
+    "BA2104",
+    "BA2105"
+   ]
+  },
+  {
+   "semester": 4,
+   "courses": [
+    "BA2201",
+    "BA2202",
+    "BA2203",
+    "BA2204",
+    "BA2205"
+   ]
+  },
+  {
+   "semester": 5,
+   "courses": [
+    "BA3101",
+    "BA3102",
+    "BA3103",
+    "BA3181"
+   ],
+   "electives": [
+    {
+     "group": "DSE-I",
+     "name": "Discipline Specific Elective I",
+     "options": [
+      "BA3501",
+      "BA3511"
+     ]
+    },
+    {
+     "group": "DSE-II",
+     "name": "Discipline Specific Elective II",
+     "options": [
+      "BA3502",
+      "BA3512"
+     ]
+    }
+   ]
+  },
+  {
+   "semester": 6,
+   "courses": [
+    "BA3201",
+    "BA3202",
+    "BA3281"
+   ],
+   "electives": [
+    {
+     "group": "DSE-III",
+     "name": "Discipline Specific Elective III",
+     "options": [
+      "BA3503",
+      "BA3521"
+     ]
+    },
+    {
+     "group": "DSE-IV",
+     "name": "Discipline Specific Elective IV",
+     "options": [
+      "BA3531",
+      "BA3522"
+     ]
+    }
+   ]
+  }
+ ]
+}

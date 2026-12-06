@@ -1,0 +1,20 @@
+{
+ "origin": "project_authored",
+ "regulation": {
+  "id": "wmu-phd-cse-r2024",
+  "programmeId": "wmu-phd-cse",
+  "code": "R2024",
+  "firstIntakeYear": 2024,
+  "totalCredits": 10
+ },
+ "semesters": [
+  {
+   "semester": 1,
+   "courses": [
+    "RCS9101",
+    "RCS9102",
+    "RCS9103"
+   ]
+  }
+ ]
+}

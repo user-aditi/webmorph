@@ -1,0 +1,68 @@
+{
+  "name": "campusmorph",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0 <23 || >=24.0.0 <25"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "contracts:check": "tsx scripts/check-contracts.ts",
+    "university:check": "tsx scripts/check-university.ts",
+    "project:inventory": "tsx scripts/report-project.ts",
+    "env:setup": "node scripts/setup-env.mjs",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "infra:check": "tsx scripts/check-infrastructure.ts",
+    "test:e2e": "playwright test",
+    "portal:provision": "tsx scripts/provision-local.ts",
+    "portal:seed-work": "tsx scripts/seed-demo-students.ts",
+    "demo:check": "tsx scripts/demo-check.ts",
+    "demo:reset": "tsx scripts/reset-demo.ts && tsx scripts/seed-demo-students.ts && tsx scripts/seed-result-components.ts",
+    "demo:hosted-setup": "prisma migrate deploy && tsx prisma/seed.ts && tsx scripts/provision-local.ts && tsx scripts/seed-demo-students.ts && tsx scripts/seed-result-components.ts"
+  },
+  "dependencies": {
+    "@next/env": "16.5.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "1.7.29",
+    "next": "16.5.0",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "redis": "6.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.5.0",
+    "prisma": "7.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "type": "module",
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
+  },
+  "optionalDependencies": {
+    "@rolldown/binding-win32-x64-msvc": "1.3.4"
+  }
+}

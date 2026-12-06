@@ -1,0 +1,39 @@
+# Local secrets; only the placeholder template is tracked
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and generated output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+
+# Planning documents, engineering logs and presentation stay local (README.md is the public documentation)
+docs/
+
+# Local runtime data
+.local/
+data/postgres/
+data/redis/
+
+# Generated database client
+src/generated/
+
+# Claude Code per-user settings and worktrees (launch.json stays tracked)
+.claude/settings.local.json
+.claude/worktrees/
+
+# Editor, OS and Office temporary files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*

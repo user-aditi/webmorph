@@ -1,0 +1,17 @@
+{
+  "origin": "project_authored",
+  "note": "Ph.D. (Computer Science and Engineering) coursework (regulation R2024).",
+  "courses": [
+    { "code": "RCS9101", "title": "Advanced Research Methods in Computing", "dept": "cse", "ltp": [3, 1, 0], "credits": 4, "cat": "CORE", "kind": "theory",
+      "desc": "Research design, experimental methodology and statistical evaluation for doctoral research in computing.",
+      "units": ["Research Paradigms: Theoretical, experimental and design research; research questions", "Experimental Design: Controlled experiments; baselines; reproducibility", "Statistical Evaluation: Significance testing; effect sizes; multiple comparisons", "Empirical Methods: Surveys; case studies; user studies", "Research Communication: Writing papers; peer review; research proposals"],
+      "co": ["Choose appropriate research paradigms", "Design reproducible experiments", "Evaluate results statistically", "Write a doctoral research proposal"] },
+    { "code": "RCS9102", "title": "Research and Publication Ethics", "dept": "cse", "ltp": [2, 0, 0], "credits": 2, "cat": "CORE", "kind": "theory",
+      "desc": "Ethics of research and publishing: integrity, misconduct, authorship, open access and publication databases.",
+      "units": ["Philosophy and Ethics: Moral philosophy; ethics in science", "Scientific Conduct: Fabrication, falsification and plagiarism; redundant publication", "Publication Ethics: Authorship; conflicts of interest; predatory publishing", "Open Science and Databases: Open access; research metrics; indexing databases"],
+      "co": ["Explain the ethics of science", "Recognise research misconduct", "Follow publication ethics", "Use open science practices and databases"] },
+    { "code": "RCS9103", "title": "Research Seminar and Literature Review", "dept": "cse", "ltp": [0, 0, 8], "credits": 4, "cat": "PROJ", "kind": "seminar",
+      "desc": "A structured literature review in the scholar's area, presented as a seminar and a written survey.",
+      "co": ["Survey literature systematically", "Identify open research problems", "Present a survey seminar"] }
+  ]
+}

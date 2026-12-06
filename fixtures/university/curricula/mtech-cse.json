@@ -1,0 +1,79 @@
+{
+ "origin": "project_authored",
+ "regulation": {
+  "id": "wmu-mtech-cse-r2025",
+  "programmeId": "wmu-mtech-cse",
+  "code": "R2025",
+  "firstIntakeYear": 2025,
+  "totalCredits": 60
+ },
+ "semesters": [
+  {
+   "semester": 1,
+   "courses": [
+    "MCS5101",
+    "MCS5102",
+    "MCS5103",
+    "MCS5104"
+   ],
+   "electives": [
+    {
+     "group": "PE-I",
+     "name": "Professional Elective I",
+     "options": [
+      "MCS5501",
+      "MCS5502"
+     ]
+    }
+   ]
+  },
+  {
+   "semester": 2,
+   "courses": [
+    "MCS5201",
+    "MCS5202",
+    "MCS5281"
+   ],
+   "electives": [
+    {
+     "group": "PE-II",
+     "name": "Professional Elective II",
+     "options": [
+      "MCS5503",
+      "MCS5504"
+     ]
+    },
+    {
+     "group": "PE-III",
+     "name": "Professional Elective III",
+     "options": [
+      "MCS5505",
+      "MCS5506"
+     ]
+    }
+   ]
+  },
+  {
+   "semester": 3,
+   "courses": [
+    "MCS6181"
+   ],
+   "electives": [
+    {
+     "group": "PE-IV",
+     "name": "Professional Elective IV",
+     "options": [
+      "MCS5507",
+      "MCS5508"
+     ]
+    }
+   ]
+  },
+  {
+   "semester": 4,
+   "courses": [
+    "MCS6281"
+   ]
+  }
+ ]
+}

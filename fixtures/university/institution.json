@@ -1,0 +1,93 @@
+{
+  "origin": "project_authored",
+  "institution": { "id": "wmu", "name": "WebMorph University", "timeZone": "Asia/Kolkata" },
+  "campus": { "id": "wmu-main", "name": "Main Campus", "city": "Pune", "state": "Maharashtra" },
+  "schools": [
+    { "id": "wmu-set", "code": "SET", "name": "School of Engineering and Technology" },
+    { "id": "wmu-smc", "code": "SMC", "name": "School of Management and Commerce" },
+    { "id": "wmu-ssh", "code": "SSH", "name": "School of Sciences and Humanities" }
+  ],
+  "departments": [
+    { "id": "wmu-cse", "code": "CSE", "schoolId": "wmu-set", "name": "Department of Computer Science and Engineering" },
+    { "id": "wmu-ece", "code": "ECE", "schoolId": "wmu-set", "name": "Department of Electronics and Communication Engineering" },
+    { "id": "wmu-me", "code": "ME", "schoolId": "wmu-set", "name": "Department of Mechanical Engineering" },
+    { "id": "wmu-mgt", "code": "MGT", "schoolId": "wmu-smc", "name": "Department of Management Studies" },
+    { "id": "wmu-com", "code": "COM", "schoolId": "wmu-smc", "name": "Department of Commerce" },
+    { "id": "wmu-sh", "code": "SH", "schoolId": "wmu-ssh", "name": "Department of Sciences and Humanities" }
+  ],
+  "programmes": [
+    { "id": "wmu-btech-cse", "code": "BTECH-CSE", "departmentId": "wmu-cse", "name": "B.Tech Computer Science and Engineering", "shortName": "B.Tech CSE", "level": "undergraduate", "durationSemesters": 8, "annualIntake": 120 },
+    { "id": "wmu-btech-ece", "code": "BTECH-ECE", "departmentId": "wmu-ece", "name": "B.Tech Electronics and Communication Engineering", "shortName": "B.Tech ECE", "level": "undergraduate", "durationSemesters": 8, "annualIntake": 60 },
+    { "id": "wmu-btech-me", "code": "BTECH-ME", "departmentId": "wmu-me", "name": "B.Tech Mechanical Engineering", "shortName": "B.Tech ME", "level": "undergraduate", "durationSemesters": 8, "annualIntake": 60 },
+    { "id": "wmu-bba", "code": "BBA", "departmentId": "wmu-mgt", "name": "Bachelor of Business Administration", "shortName": "BBA", "level": "undergraduate", "durationSemesters": 6, "annualIntake": 60 },
+    { "id": "wmu-bcom", "code": "BCOM-HONS", "departmentId": "wmu-com", "name": "Bachelor of Commerce (Honours)", "shortName": "B.Com (Hons)", "level": "undergraduate", "durationSemesters": 6, "annualIntake": 60 },
+    { "id": "wmu-mba", "code": "MBA", "departmentId": "wmu-mgt", "name": "Master of Business Administration", "shortName": "MBA", "level": "postgraduate", "durationSemesters": 4, "annualIntake": 60 },
+    { "id": "wmu-mtech-cse", "code": "MTECH-CSE", "departmentId": "wmu-cse", "name": "M.Tech Computer Science and Engineering", "shortName": "M.Tech CSE", "level": "postgraduate", "durationSemesters": 4, "annualIntake": 18 },
+    { "id": "wmu-phd-cse", "code": "PHD-CSE", "departmentId": "wmu-cse", "name": "Ph.D. Computer Science and Engineering", "shortName": "Ph.D. CSE", "level": "doctoral", "durationSemesters": 10, "annualIntake": 6 }
+  ],
+  "terms": [
+    { "id": "wmu-2023-24-odd", "name": "Odd Semester 2023–24", "academicYear": 2023, "parity": "odd", "startsOn": "2023-07-24", "endsOn": "2023-12-15", "status": "archived" },
+    { "id": "wmu-2023-24-even", "name": "Even Semester 2023–24", "academicYear": 2023, "parity": "even", "startsOn": "2024-01-08", "endsOn": "2024-05-24", "status": "archived" },
+    { "id": "wmu-2024-25-odd", "name": "Odd Semester 2024–25", "academicYear": 2024, "parity": "odd", "startsOn": "2024-07-22", "endsOn": "2024-12-13", "status": "archived" },
+    { "id": "wmu-2024-25-even", "name": "Even Semester 2024–25", "academicYear": 2024, "parity": "even", "startsOn": "2025-01-06", "endsOn": "2025-05-23", "status": "archived" },
+    { "id": "wmu-2025-26-odd", "name": "Odd Semester 2025–26", "academicYear": 2025, "parity": "odd", "startsOn": "2025-07-21", "endsOn": "2025-12-12", "status": "archived" },
+    { "id": "wmu-2025-26-even", "name": "Even Semester 2025–26", "academicYear": 2025, "parity": "even", "startsOn": "2026-01-05", "endsOn": "2026-05-29", "status": "archived" },
+    { "id": "wmu-2026-27-odd", "name": "Odd Semester 2026–27", "academicYear": 2026, "parity": "odd", "startsOn": "2026-07-20", "endsOn": "2026-12-18", "status": "active" },
+    { "id": "wmu-2026-27-even", "name": "Even Semester 2026–27", "academicYear": 2026, "parity": "even", "startsOn": "2027-01-04", "endsOn": "2027-05-28", "status": "upcoming" }
+  ],
+  "cohorts": [
+    { "id": "wmu-btech-cse-2023", "programmeId": "wmu-btech-cse", "regulationId": "wmu-btech-cse-r2023", "admissionYear": 2023, "name": "B.Tech CSE · 2023 intake" },
+    { "id": "wmu-btech-cse-2024", "programmeId": "wmu-btech-cse", "regulationId": "wmu-btech-cse-r2023", "admissionYear": 2024, "name": "B.Tech CSE · 2024 intake" },
+    { "id": "wmu-btech-cse-2025", "programmeId": "wmu-btech-cse", "regulationId": "wmu-btech-cse-r2023", "admissionYear": 2025, "name": "B.Tech CSE · 2025 intake" },
+    { "id": "wmu-btech-cse-2026", "programmeId": "wmu-btech-cse", "regulationId": "wmu-btech-cse-r2023", "admissionYear": 2026, "name": "B.Tech CSE · 2026 intake" },
+    { "id": "wmu-btech-ece-2023", "programmeId": "wmu-btech-ece", "regulationId": "wmu-btech-ece-r2023", "admissionYear": 2023, "name": "B.Tech ECE · 2023 intake" },
+    { "id": "wmu-btech-ece-2024", "programmeId": "wmu-btech-ece", "regulationId": "wmu-btech-ece-r2023", "admissionYear": 2024, "name": "B.Tech ECE · 2024 intake" },
+    { "id": "wmu-btech-ece-2025", "programmeId": "wmu-btech-ece", "regulationId": "wmu-btech-ece-r2023", "admissionYear": 2025, "name": "B.Tech ECE · 2025 intake" },
+    { "id": "wmu-btech-ece-2026", "programmeId": "wmu-btech-ece", "regulationId": "wmu-btech-ece-r2023", "admissionYear": 2026, "name": "B.Tech ECE · 2026 intake" },
+    { "id": "wmu-btech-me-2023", "programmeId": "wmu-btech-me", "regulationId": "wmu-btech-me-r2023", "admissionYear": 2023, "name": "B.Tech ME · 2023 intake" },
+    { "id": "wmu-btech-me-2024", "programmeId": "wmu-btech-me", "regulationId": "wmu-btech-me-r2023", "admissionYear": 2024, "name": "B.Tech ME · 2024 intake" },
+    { "id": "wmu-btech-me-2025", "programmeId": "wmu-btech-me", "regulationId": "wmu-btech-me-r2023", "admissionYear": 2025, "name": "B.Tech ME · 2025 intake" },
+    { "id": "wmu-btech-me-2026", "programmeId": "wmu-btech-me", "regulationId": "wmu-btech-me-r2023", "admissionYear": 2026, "name": "B.Tech ME · 2026 intake" },
+    { "id": "wmu-bba-2024", "programmeId": "wmu-bba", "regulationId": "wmu-bba-r2024", "admissionYear": 2024, "name": "BBA · 2024 intake" },
+    { "id": "wmu-bba-2025", "programmeId": "wmu-bba", "regulationId": "wmu-bba-r2024", "admissionYear": 2025, "name": "BBA · 2025 intake" },
+    { "id": "wmu-bba-2026", "programmeId": "wmu-bba", "regulationId": "wmu-bba-r2024", "admissionYear": 2026, "name": "BBA · 2026 intake" },
+    { "id": "wmu-bcom-2024", "programmeId": "wmu-bcom", "regulationId": "wmu-bcom-r2024", "admissionYear": 2024, "name": "B.Com (Hons) · 2024 intake" },
+    { "id": "wmu-bcom-2025", "programmeId": "wmu-bcom", "regulationId": "wmu-bcom-r2024", "admissionYear": 2025, "name": "B.Com (Hons) · 2025 intake" },
+    { "id": "wmu-bcom-2026", "programmeId": "wmu-bcom", "regulationId": "wmu-bcom-r2024", "admissionYear": 2026, "name": "B.Com (Hons) · 2026 intake" },
+    { "id": "wmu-mba-2025", "programmeId": "wmu-mba", "regulationId": "wmu-mba-r2025", "admissionYear": 2025, "name": "MBA · 2025 intake" },
+    { "id": "wmu-mba-2026", "programmeId": "wmu-mba", "regulationId": "wmu-mba-r2025", "admissionYear": 2026, "name": "MBA · 2026 intake" },
+    { "id": "wmu-mtech-cse-2025", "programmeId": "wmu-mtech-cse", "regulationId": "wmu-mtech-cse-r2025", "admissionYear": 2025, "name": "M.Tech CSE · 2025 intake" },
+    { "id": "wmu-mtech-cse-2026", "programmeId": "wmu-mtech-cse", "regulationId": "wmu-mtech-cse-r2025", "admissionYear": 2026, "name": "M.Tech CSE · 2026 intake" },
+    { "id": "wmu-phd-cse-2024", "programmeId": "wmu-phd-cse", "regulationId": "wmu-phd-cse-r2024", "admissionYear": 2024, "name": "Ph.D. CSE · 2024 intake" },
+    { "id": "wmu-phd-cse-2025", "programmeId": "wmu-phd-cse", "regulationId": "wmu-phd-cse-r2024", "admissionYear": 2025, "name": "Ph.D. CSE · 2025 intake" },
+    { "id": "wmu-phd-cse-2026", "programmeId": "wmu-phd-cse", "regulationId": "wmu-phd-cse-r2024", "admissionYear": 2026, "name": "Ph.D. CSE · 2026 intake" }
+  ],
+  "sectionSize": 60,
+  "buildings": [
+    { "code": "AB1", "name": "Academic Block I (Engineering)", "departmentId": null, "floors": [1, 2, 3], "roomsPerFloor": 6, "kind": "classroom", "capacity": 66 },
+    { "code": "AB2", "name": "Academic Block II (Management and Commerce)", "departmentId": null, "floors": [1, 2], "roomsPerFloor": 6, "kind": "classroom", "capacity": 66 },
+    { "code": "SB", "name": "Sciences Block", "departmentId": "wmu-sh", "floors": [1, 2], "roomsPerFloor": 4, "kind": "classroom", "capacity": 66 },
+    { "code": "LHC", "name": "Lecture Hall Complex", "departmentId": null, "floors": [0], "roomsPerFloor": 4, "kind": "lecture_hall", "capacity": 132 },
+    { "code": "ADM", "name": "Administrative Building", "departmentId": null, "floors": [0], "roomsPerFloor": 0, "kind": "seminar_room", "capacity": 40 }
+  ],
+  "rooms": [
+    { "code": "AB1-L01", "building": "AB1", "floor": 0, "departmentId": "wmu-cse", "kind": "laboratory", "capacity": 66, "name": "Programming Laboratory" },
+    { "code": "AB1-L02", "building": "AB1", "floor": 0, "departmentId": "wmu-cse", "kind": "laboratory", "capacity": 66, "name": "Data Systems Laboratory" },
+    { "code": "AB1-L03", "building": "AB1", "floor": 0, "departmentId": "wmu-cse", "kind": "laboratory", "capacity": 40, "name": "Networks and Security Laboratory" },
+    { "code": "AB1-L04", "building": "AB1", "floor": 0, "departmentId": "wmu-cse", "kind": "laboratory", "capacity": 30, "name": "Machine Learning Research Laboratory" },
+    { "code": "AB1-L05", "building": "AB1", "floor": 0, "departmentId": "wmu-ece", "kind": "laboratory", "capacity": 40, "name": "Electronic Devices and Circuits Laboratory" },
+    { "code": "AB1-L06", "building": "AB1", "floor": 0, "departmentId": "wmu-ece", "kind": "laboratory", "capacity": 40, "name": "Digital Systems and Microcontrollers Laboratory" },
+    { "code": "AB1-L07", "building": "AB1", "floor": 0, "departmentId": "wmu-ece", "kind": "laboratory", "capacity": 30, "name": "Communication and Signal Processing Laboratory" },
+    { "code": "AB1-W01", "building": "AB1", "floor": 0, "departmentId": "wmu-me", "kind": "laboratory", "capacity": 66, "name": "Central Workshop" },
+    { "code": "AB1-L08", "building": "AB1", "floor": 0, "departmentId": "wmu-me", "kind": "laboratory", "capacity": 40, "name": "Thermal Engineering Laboratory" },
+    { "code": "AB1-L09", "building": "AB1", "floor": 0, "departmentId": "wmu-me", "kind": "laboratory", "capacity": 40, "name": "CAD and Manufacturing Laboratory" },
+    { "code": "SB-L01", "building": "SB", "floor": 0, "departmentId": "wmu-sh", "kind": "laboratory", "capacity": 40, "name": "Physics Laboratory" },
+    { "code": "SB-L02", "building": "SB", "floor": 0, "departmentId": "wmu-sh", "kind": "laboratory", "capacity": 40, "name": "Chemistry Laboratory" },
+    { "code": "SB-L03", "building": "SB", "floor": 0, "departmentId": "wmu-sh", "kind": "laboratory", "capacity": 40, "name": "Language and Communication Laboratory" },
+    { "code": "AB2-L01", "building": "AB2", "floor": 0, "departmentId": "wmu-mgt", "kind": "laboratory", "capacity": 66, "name": "Business Computing Laboratory" },
+    { "code": "AB2-S01", "building": "AB2", "floor": 3, "departmentId": "wmu-mgt", "kind": "seminar_room", "capacity": 40, "name": "Management Seminar Room" },
+    { "code": "AB1-S01", "building": "AB1", "floor": 4, "departmentId": "wmu-cse", "kind": "seminar_room", "capacity": 30, "name": "Postgraduate Seminar Room" },
+    { "code": "ADM-S01", "building": "ADM", "floor": 1, "departmentId": null, "kind": "seminar_room", "capacity": 40, "name": "Senate Room" },
+    { "code": "ADM-AUD", "building": "ADM", "floor": 0, "departmentId": null, "kind": "auditorium", "capacity": 600, "name": "Main Auditorium" }
+  ]
+}

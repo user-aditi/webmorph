@@ -1,0 +1,37 @@
+{
+  "origin": "project_authored",
+  "note": "Standing pages of the demonstration university. Plain text only. Counts such as programmes and courses are not written here; pages compute them from the loaded catalogue.",
+  "pages": [
+    { "slug": "about", "title": "About the university", "office": "REG", "updated": "2026-11-02",
+      "summary": "A teaching university in Pune offering engineering, management and commerce from first degree to doctorate.",
+      "sections": [
+        { "h": "Purpose", "p": ["WebMorph University exists to teach well and to make what it teaches easy to find. Every programme publishes its curriculum, every course its syllabus and outcomes, and every rule the version in force and the date it took effect."] },
+        { "h": "How the university is organised", "p": ["Teaching is organised in schools, and each school in departments. A department owns its courses and laboratories and runs its programmes. The Department of Sciences and Humanities teaches mathematics, physics, chemistry and communication to students of every programme."] },
+        { "h": "Governance", "p": ["The Board of Management oversees the university. The Academic Council approves programmes, curricula and academic regulations. Each policy page names the body that approved it and when."] },
+        { "h": "Campus", "p": ["Teaching takes place on one campus in Pune, Maharashtra, with two academic blocks, a sciences block, a lecture hall complex, the Central Library, residence halls and a sports complex."] }
+      ] },
+    { "slug": "admissions", "title": "Admissions", "office": "ADM", "updated": "2026-11-16",
+      "summary": "Who can apply, how students are selected, and the fees for the 2027 intake.",
+      "sections": [
+        { "h": "How admission works", "p": ["Choose a programme and check its eligibility above. Selection for most programmes uses the university's own admission test; some programmes add an interview or group discussion.", "Selected candidates are told in writing, verify their documents at the Admissions Office, and pay the first instalment of fees to confirm their place. Classes for the 2027 intake begin in July 2027, as shown in the academic calendar once published."] },
+        { "h": "Documents to bring", "p": ["The mark sheets and pass certificate of the qualifying examination, a school leaving or transfer certificate, an identity document, two photographs and, for postgraduate programmes, the degree certificate or a provisional certificate."] },
+        { "h": "Fees and instalments", "p": ["Yearly fees are paid in two instalments, at the start of each semester. Once-only fees are paid on admission. The caution deposit is returned after the student leaves, less any dues.", "Residence and transport fees are separate and are listed on the campus page."] },
+        { "h": "Questions", "p": ["The Admissions Office answers questions in person and at the counter during office hours. This website does not take applications or payments."] }
+      ] },
+    { "slug": "disclosures", "title": "About this website", "office": "REG", "updated": "2026-12-03",
+      "summary": "What on this site is real, what is a sample, and what is deliberately not claimed.",
+      "sections": [
+        { "h": "A demonstration university", "p": ["WebMorph University is an invented institution used to demonstrate a university website and portal. It is not run by, or on behalf of, any real institution, and its people, students, rules, dates and fees are samples written for this project."] },
+        { "h": "What is not claimed", "p": ["The university claims no accreditation, ranking, recognition, affiliation, approval or partnership from any real body. Policies are example rules written for this university; they are not copies of, or evidence of compliance with, any regulator's rules.", "People named on the site are invented. Their qualifications name no awarding institution. Any resemblance to a real person is unintended."] },
+        { "h": "What comes from real sources", "p": ["Textbooks listed in course syllabi are real published books, given as bibliographic references only. The general shape of curricula, such as course categories, credits and semester structure, follows common practice in Indian higher education without copying any university's syllabus."] },
+        { "h": "What the site does and does not do", "p": ["Pages are information only unless they say otherwise. The site takes no applications or payments, books no rooms, lends no books and tracks no buses. Portal accounts exist only for invented example people and are issued by the university; there is no self-registration."] }
+      ] },
+    { "slug": "help", "title": "Help", "office": "AO", "updated": "2026-11-20",
+      "summary": "How to find information on this site, sign in to the portal, and reach the right office.",
+      "sections": [
+        { "h": "Finding information", "p": ["Use search at the top of any page to find programmes, courses, people, notices, policies and campus services. Programme pages lead to their curriculum and each course to its syllabus."] },
+        { "h": "Signing in", "p": ["Students, faculty and staff sign in with the account the university issued to them. There is no self-registration.", "If you cannot sign in, or your account is suspended, visit the Academic Office in person with your university identity card. The site never asks for your password by email or phone."] },
+        { "h": "Who to contact", "p": ["Course registration, attendance and the academic calendar: Academic Office. Examination schedules, results and reviews: Examination Cell. Transcripts and certificates: Office of the Registrar. Fees and receipts: Accounts Section. Leave, residence, transport and wellbeing: Office of Student Affairs. Admissions: Admissions Office. Each office's location and hours are on the contact page."] }
+      ] }
+  ]
+}

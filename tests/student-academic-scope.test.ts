@@ -1,0 +1,11 @@
+import {it,expect,vi,beforeEach} from "vitest";
+const db=vi.hoisted(()=>({portalOffering:{findMany:vi.fn()},studentResult:{findMany:vi.fn()}}));
+vi.mock("../src/services/database",()=>({getDatabase:()=>db}));
+import {readStudentAttendance,readStudentResults} from "../src/domain/student-academics";
+import type {WorkMember} from "../src/domain/portal-work-queries";
+const member={id:"own",institutionId:"campus",role:"student",status:"active"} as WorkMember;
+beforeEach(()=>{vi.clearAllMocks();db.portalOffering.findMany.mockResolvedValue([]);db.studentResult.findMany.mockResolvedValue([]);});
+it("scopes class enrolments and attendance marks to the active owner and active term",async()=>{await readStudentAttendance(member);const arg=db.portalOffering.findMany.mock.calls[0][0];expect(arg.where).toMatchObject({institutionId:"campus",status:"active",term:{status:"active"},enrollments:{some:{studentMembershipId:"own",student:{status:"active",role:"student"}}}});expect(arg.include.classSessions.include.marks.where).toEqual({studentMembershipId:"own"});});
+it("requires owned results and matching institutional enrolment including prior terms",async()=>{await readStudentResults(member);expect(db.studentResult.findMany.mock.calls[0][0].where).toEqual({studentMembershipId:"own",student:{status:"active",role:"student"},offering:{institutionId:"campus",enrollments:{some:{studentMembershipId:"own",institutionId:"campus"}}}});});
+it("denies non-students and inactive members before database access",async()=>{for(const patch of [{role:"faculty"},{status:"suspended"}]){await expect(readStudentAttendance({...member,...patch} as WorkMember)).rejects.toMatchObject({status:403});await expect(readStudentResults({...member,...patch} as WorkMember)).rejects.toMatchObject({status:403});}expect(db.portalOffering.findMany).not.toHaveBeenCalled();expect(db.studentResult.findMany).not.toHaveBeenCalled();});
+it("refuses oversized histories rather than presenting a truncated GPA or attendance count",async()=>{db.studentResult.findMany.mockResolvedValue(Array(1001).fill({}));await expect(readStudentResults(member)).rejects.toMatchObject({status:503});db.portalOffering.findMany.mockResolvedValue([{classSessions:Array(1001).fill({})}]);await expect(readStudentAttendance(member)).rejects.toMatchObject({status:503});});

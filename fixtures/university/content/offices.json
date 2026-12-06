@@ -1,0 +1,14 @@
+{
+  "origin": "project_authored",
+  "note": "Issuing offices for notices. Locations refer to the Administrative Building (ADM) of the demonstration campus.",
+  "offices": [
+    { "id": "wmu-office-ao", "code": "AO", "name": "Academic Office", "location": "Administrative Building, ground floor", "hours": "Monday to Friday, 9:30 am to 5:00 pm" },
+    { "id": "wmu-office-ec", "code": "EC", "name": "Examination Cell", "location": "Administrative Building, first floor", "hours": "Monday to Friday, 10:00 am to 4:30 pm" },
+    { "id": "wmu-office-reg", "code": "REG", "name": "Office of the Registrar", "location": "Administrative Building, second floor", "hours": "Monday to Friday, 9:30 am to 5:30 pm" },
+    { "id": "wmu-office-sa", "code": "SA", "name": "Office of Student Affairs", "location": "Lecture Hall Complex, ground floor", "hours": "Monday to Saturday, 10:00 am to 5:00 pm" },
+    { "id": "wmu-office-lib", "code": "LIB", "name": "Central Library", "location": "Lecture Hall Complex, first floor", "hours": "Monday to Saturday, 8:30 am to 8:30 pm" },
+    { "id": "wmu-office-adm", "code": "ADM", "name": "Admissions Office", "location": "Administrative Building, ground floor", "hours": "Monday to Saturday, 9:30 am to 5:00 pm" },
+    { "id": "wmu-office-acc", "code": "ACC", "name": "Accounts Section", "location": "Administrative Building, second floor", "hours": "Monday to Friday, 10:00 am to 4:00 pm" },
+    { "id": "wmu-office-tpo", "code": "TPO", "name": "Training and Placement Office", "location": "Academic Block II, ground floor", "hours": "Monday to Friday, 9:30 am to 5:00 pm" }
+  ]
+}

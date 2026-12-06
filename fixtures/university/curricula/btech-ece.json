@@ -1,0 +1,180 @@
+{
+ "origin": "project_authored",
+ "regulation": {
+  "id": "wmu-btech-ece-r2023",
+  "programmeId": "wmu-btech-ece",
+  "code": "R2023",
+  "firstIntakeYear": 2023,
+  "totalCredits": 161
+ },
+ "semesters": [
+  {
+   "semester": 1,
+   "courses": [
+    "MA1101",
+    "PH1101",
+    "EC1101",
+    "CS1101",
+    "ME1101",
+    "HS1101",
+    "HS1191"
+   ]
+  },
+  {
+   "semester": 2,
+   "courses": [
+    "MA1201",
+    "CY1201",
+    "CS1201",
+    "ME1201",
+    "ME1202",
+    "HS1201",
+    "HS1291"
+   ]
+  },
+  {
+   "semester": 3,
+   "courses": [
+    "MA2102",
+    "EC2101",
+    "EC2102",
+    "EC2111",
+    "EC2103",
+    "HS2101"
+   ],
+   "electives": []
+  },
+  {
+   "semester": 4,
+   "courses": [
+    "MA2201",
+    "EC2201",
+    "EC2202",
+    "EC2203",
+    "EC2204",
+    "HS2291"
+   ],
+   "electives": []
+  },
+  {
+   "semester": 5,
+   "courses": [
+    "EC3101",
+    "EC3102",
+    "EC3103",
+    "EC3104"
+   ],
+   "electives": [
+    {
+     "group": "PE-I",
+     "name": "Professional Elective I",
+     "options": [
+      "EC4501",
+      "EC4502"
+     ]
+    },
+    {
+     "group": "OE-I",
+     "name": "Open Elective I",
+     "options": [
+      "CS4601",
+      "MA4601"
+     ]
+    }
+   ]
+  },
+  {
+   "semester": 6,
+   "courses": [
+    "EC3201",
+    "EC3202",
+    "EC3203",
+    "EC3281"
+   ],
+   "electives": [
+    {
+     "group": "PE-II",
+     "name": "Professional Elective II",
+     "options": [
+      "EC4503",
+      "EC4504"
+     ]
+    },
+    {
+     "group": "PE-III",
+     "name": "Professional Elective III",
+     "options": [
+      "EC4505",
+      "EC4506"
+     ]
+    },
+    {
+     "group": "OE-II",
+     "name": "Open Elective II",
+     "options": [
+      "ME4601",
+      "PH4601"
+     ]
+    }
+   ]
+  },
+  {
+   "semester": 7,
+   "courses": [
+    "EC4101",
+    "EC4181",
+    "EC4182"
+   ],
+   "electives": [
+    {
+     "group": "PE-IV",
+     "name": "Professional Elective IV",
+     "options": [
+      "EC4507",
+      "EC4508"
+     ]
+    },
+    {
+     "group": "PE-V",
+     "name": "Professional Elective V",
+     "options": [
+      "EC4509",
+      "EC4510"
+     ]
+    },
+    {
+     "group": "OE-III",
+     "name": "Open Elective III",
+     "options": [
+      "BA4601",
+      "HS4601"
+     ]
+    }
+   ]
+  },
+  {
+   "semester": 8,
+   "courses": [
+    "EC4281"
+   ],
+   "electives": [
+    {
+     "group": "PE-VI",
+     "name": "Professional Elective VI",
+     "options": [
+      "EC4511",
+      "EC4512"
+     ]
+    },
+    {
+     "group": "OE-IV",
+     "name": "Open Elective IV",
+     "options": [
+      "BC4601",
+      "MA4602"
+     ]
+    }
+   ]
+  }
+ ]
+}

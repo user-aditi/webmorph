@@ -1,0 +1,106 @@
+{
+ "origin": "project_authored",
+ "regulation": {
+  "id": "wmu-bcom-r2024",
+  "programmeId": "wmu-bcom",
+  "code": "R2024",
+  "firstIntakeYear": 2024,
+  "totalCredits": 113
+ },
+ "semesters": [
+  {
+   "semester": 1,
+   "courses": [
+    "BC1101",
+    "BC1102",
+    "BC1103",
+    "BC1104",
+    "HS1101",
+    "HS1191"
+   ]
+  },
+  {
+   "semester": 2,
+   "courses": [
+    "BC1201",
+    "BC1202",
+    "BC1203",
+    "BC1204",
+    "BC1205",
+    "HS1291"
+   ]
+  },
+  {
+   "semester": 3,
+   "courses": [
+    "BC2101",
+    "BC2102",
+    "BC2103",
+    "BC2104",
+    "BC2105"
+   ]
+  },
+  {
+   "semester": 4,
+   "courses": [
+    "BC2201",
+    "BC2202",
+    "BC2203",
+    "BC2204",
+    "BC2205"
+   ]
+  },
+  {
+   "semester": 5,
+   "courses": [
+    "BC3101",
+    "BC3102",
+    "BC3181"
+   ],
+   "electives": [
+    {
+     "group": "DSE-I",
+     "name": "Discipline Specific Elective I",
+     "options": [
+      "BC3501",
+      "BC3511"
+     ]
+    },
+    {
+     "group": "DSE-II",
+     "name": "Discipline Specific Elective II",
+     "options": [
+      "BC3502",
+      "BC3512"
+     ]
+    }
+   ]
+  },
+  {
+   "semester": 6,
+   "courses": [
+    "BC3201",
+    "BC3202",
+    "BC3281"
+   ],
+   "electives": [
+    {
+     "group": "DSE-III",
+     "name": "Discipline Specific Elective III",
+     "options": [
+      "BC3521",
+      "BC3531"
+     ]
+    },
+    {
+     "group": "DSE-IV",
+     "name": "Discipline Specific Elective IV",
+     "options": [
+      "BC3522",
+      "BC3532"
+     ]
+    }
+   ]
+  }
+ ]
+}

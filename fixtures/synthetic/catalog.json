@@ -1,0 +1,75 @@
+{
+  "context": {
+    "id": "demo-computing-2026",
+    "name": "Computing · Demo dataset",
+    "programme": "BSc Computing (fictional)",
+    "batch": "2026",
+    "term": "Semester 1",
+    "timeZone": "Asia/Kolkata",
+    "mode": "synthetic_demo"
+  },
+  "courses": [
+    {
+      "id": "demo-course-cs101",
+      "contextId": "demo-computing-2026",
+      "code": "CS101",
+      "title": "Programming Foundations",
+      "credits": 4,
+      "topics": [
+        "Problem solving",
+        "Functions and data structures",
+        "Testing fundamentals"
+      ]
+    },
+    {
+      "id": "demo-course-ma101",
+      "contextId": "demo-computing-2026",
+      "code": "MA101",
+      "title": "Discrete Mathematics",
+      "credits": 4,
+      "topics": [
+        "Logic and proofs",
+        "Sets and relations",
+        "Graph theory"
+      ]
+    },
+    {
+      "id": "demo-course-cs102",
+      "contextId": "demo-computing-2026",
+      "code": "CS102",
+      "title": "Computer Systems",
+      "credits": 3,
+      "topics": [
+        "Binary representation",
+        "Architecture",
+        "Operating systems"
+      ]
+    }
+  ],
+  "exams": [
+    {
+      "id": "demo-exam-cs101",
+      "contextId": "demo-computing-2026",
+      "courseCode": "CS101",
+      "startsAt": "2027-01-12T09:00:00+05:30",
+      "durationMinutes": 120,
+      "status": "scheduled"
+    },
+    {
+      "id": "demo-exam-ma101",
+      "contextId": "demo-computing-2026",
+      "courseCode": "MA101",
+      "startsAt": "2027-01-15T09:00:00+05:30",
+      "durationMinutes": 120,
+      "status": "scheduled"
+    },
+    {
+      "id": "demo-exam-cs102",
+      "contextId": "demo-computing-2026",
+      "courseCode": "CS102",
+      "startsAt": "2027-01-19T13:00:00+05:30",
+      "durationMinutes": 90,
+      "status": "scheduled"
+    }
+  ]
+}

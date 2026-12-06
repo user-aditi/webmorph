@@ -1,0 +1,17 @@
+# systemd unit for the CampusMorph demo host. Copy to /etc/systemd/system/campusmorph.service,
+# set User and WorkingDirectory, then: systemctl daemon-reload && systemctl enable --now campusmorph
+[Unit]
+Description=CampusMorph demonstration
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=campusmorph
+WorkingDirectory=/srv/campusmorph
+ExecStart=/usr/bin/npm run start -- --hostname 127.0.0.1 --port 3000
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

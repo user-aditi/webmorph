@@ -1,0 +1,5 @@
+# Caddy terminates HTTPS and forwards to the app on loopback. Replace the host name with yours.
+demo.example.org {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}

@@ -1,0 +1,40 @@
+import {beforeEach,afterEach,it,expect,vi} from "vitest";
+const db=vi.hoisted(()=>({rateLimit:{upsert:vi.fn(),findUnique:vi.fn(),updateMany:vi.fn()},$transaction:vi.fn()}));
+vi.mock("../src/services/database",()=>({getDatabase:()=>db}));vi.mock("../src/services/auth",()=>({getAuthOrigin:()=>"http://localhost:3000"}));
+import {studentLlmConfig,reserveStudentLlmBudget,resetLlmKeyHealth} from "../src/services/student-llm";
+import {interpretWithModel} from "../src/morph/server/llm";
+const model=()=>({status:"supported",message:"",intents:["attendance_recovery","exam_prep"],subjectQuery:null,targetBasisPoints:7500,horizon:"week",skipTomorrow:false,density:"comfortable",textScale:"normal",contrast:false,urgent:false,hide:[],only:[]});
+const envelope=(content:unknown,extra={})=>new Response(JSON.stringify({choices:[{finish_reason:"stop",message:{content:JSON.stringify(content),...extra}}]}),{headers:{"Content-Type":"application/json"}});
+beforeEach(()=>{vi.clearAllMocks();resetLlmKeyHealth();vi.stubEnv("LLM_ENABLED","true");vi.stubEnv("LLM_PROVIDER","groq");vi.stubEnv("LLM_MODEL","openai/gpt-oss-20b");vi.stubEnv("LLM_API_KEY","test-placeholder-key");vi.stubEnv("LLM_REQUESTS_PER_MINUTE","8");vi.stubEnv("LLM_REQUESTS_PER_DAY","100");db.rateLimit.upsert.mockResolvedValue({});db.rateLimit.findUnique.mockResolvedValue({id:"winner"});db.rateLimit.updateMany.mockResolvedValue({count:1});db.$transaction.mockImplementation(async fn=>fn(db));});
+afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs();vi.useRealTimers();});
+it("calls only fixed Groq endpoint with strict schema and no private records/headers",async()=>{const request=vi.fn().mockResolvedValue(envelope(model()));vi.stubGlobal("fetch",request);expect(await interpretWithModel("Help me recover and prepare",null)).toEqual(model());const [url,init]=request.mock.calls[0];expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");const body=JSON.parse(init.body);expect(body.response_format.json_schema.strict).toBe(true);expect(body.messages[1].content).toContain("Help me recover and prepare");expect(Object.keys(init.headers).sort()).toEqual(["Authorization","Content-Type"]);expect(init.body).not.toContain("test-placeholder-key");expect(body.max_completion_tokens).toBe(1200);expect(db.$transaction).toHaveBeenCalledOnce();});
+it("never calls a provider if disabled, keyless or configured with a forbidden model",async()=>{const request=vi.fn();vi.stubGlobal("fetch",request);for(const [key,value] of [["LLM_ENABLED","false"],["LLM_API_KEY",""],["LLM_MODEL","unbounded-model"]]){vi.stubEnv(key,value);expect(studentLlmConfig().ready).toBe(false);await expect(interpretWithModel("attendance",null)).rejects.toMatchObject({category:"configuration"});vi.stubEnv("LLM_ENABLED","true");vi.stubEnv("LLM_API_KEY","test-placeholder-key");}expect(request).not.toHaveBeenCalled();});
+it.each([{...model(),html:"<script>alert(1)</script>"},{...model(),goals:["admin"]},{...model(),targetBasisPoints:-1},{...model(),primary:"fees_review"}])("rejects invalid/forged provider JSON without passing it to the renderer",async value=>{vi.stubGlobal("fetch",vi.fn().mockResolvedValue(envelope(value)));await expect(interpretWithModel("attendance",null)).rejects.toMatchObject({category:"invalid"});});
+it("rejects tool calls, refusals, truncated and malformed envelopes",async()=>{for(const response of [envelope(model(),{tool_calls:[]}),envelope(model(),{refusal:"No"}),new Response(JSON.stringify({choices:[{finish_reason:"length",message:{content:"{}"}}]})),new Response("<html>failure</html>")]){vi.stubGlobal("fetch",vi.fn().mockResolvedValue(response));await expect(interpretWithModel("attendance",null)).rejects.toMatchObject({category:"invalid"});}});
+it("bounds response bytes and rejects failed provider HTTP without retries",async()=>{const request=vi.fn().mockResolvedValue(new Response("x".repeat(65537)));vi.stubGlobal("fetch",request);await expect(interpretWithModel("attendance",null)).rejects.toMatchObject({category:"invalid"});request.mockResolvedValue(new Response("private error",{status:429}));await expect(interpretWithModel("attendance",null)).rejects.toMatchObject({category:"provider"});expect(request).toHaveBeenCalledTimes(2);});
+it("aborts slow inference within eight seconds and releases its local concurrency slot",async()=>{vi.useFakeTimers();vi.stubGlobal("fetch",vi.fn((_url,init)=>new Promise((_resolve,reject)=>init.signal.addEventListener("abort",()=>reject(new Error("aborted"))))));const result=expect(interpretWithModel("attendance",null)).rejects.toMatchObject({category:"timeout"});await vi.advanceTimersByTimeAsync(8000);await result;vi.stubGlobal("fetch",vi.fn().mockResolvedValue(envelope(model())));expect(await interpretWithModel("attendance",null)).toEqual(model());});
+it("does not call the model when shared budget is exhausted or budget storage fails",async()=>{const request=vi.fn();vi.stubGlobal("fetch",request);db.rateLimit.updateMany.mockResolvedValue({count:0});await expect(interpretWithModel("attendance",null)).rejects.toMatchObject({category:"budget"});db.rateLimit.upsert.mockRejectedValue(new Error("unavailable"));await expect(interpretWithModel("attendance",null)).rejects.toMatchObject({category:"provider"});expect(request).not.toHaveBeenCalled();});
+it("reserves minute/day limits transactionally and recovers only an actual quota-init winner",async()=>{db.rateLimit.upsert.mockRejectedValueOnce({code:"P2002"});await reserveStudentLlmBudget(60000);expect(db.rateLimit.findUnique).toHaveBeenCalledOnce();expect(db.$transaction).toHaveBeenCalledOnce();expect(db.rateLimit.updateMany.mock.calls.filter(([arg])=>arg.data.count?.increment===1).map(([arg])=>arg.where.count.lt)).toEqual([8,100]);db.rateLimit.upsert.mockRejectedValueOnce({code:"P2002"});db.rateLimit.findUnique.mockResolvedValue(null);await expect(reserveStudentLlmBudget(60000)).rejects.toEqual({code:"P2002"});});
+import {llmKeyHealth} from "../src/services/student-llm";
+const keyOf=(init:RequestInit)=>(init.headers as Record<string,string>).Authorization;
+it("switches to the next key when one is rejected or rate-limited, and rests the failing key",async()=>{
+ resetLlmKeyHealth();vi.stubEnv("LLM_API_KEY","key-one");vi.stubEnv("LLM_API_KEYS","key-two, key-three");
+ expect(studentLlmConfig().keys).toEqual(["key-one","key-two","key-three"]);
+ const request=vi.fn().mockResolvedValueOnce(new Response("expired",{status:401})).mockResolvedValueOnce(new Response("slow down",{status:429,headers:{"retry-after":"30"}})).mockImplementation(async()=>envelope(model()));
+ vi.stubGlobal("fetch",request);
+ expect(await interpretWithModel("attendance",null)).toEqual(model());
+ expect(request.mock.calls.map(([,init])=>keyOf(init))).toEqual(["Bearer key-one","Bearer key-two","Bearer key-three"]);
+ expect(llmKeyHealth()).toEqual({configured:3,available:1});
+ // The rested keys are skipped on the next call.
+ request.mockClear();expect(await interpretWithModel("attendance",null)).toEqual(model());
+ expect(request.mock.calls.map(([,init])=>keyOf(init))).toEqual(["Bearer key-three"]);
+});
+it("fails as a provider error only when every key fails; a bad request is invalid, not retried and does not trip the breaker",async()=>{
+ resetLlmKeyHealth();vi.stubEnv("LLM_API_KEY","key-one");vi.stubEnv("LLM_API_KEYS","key-two");
+ const request=vi.fn().mockImplementation(async()=>new Response("down",{status:503}));vi.stubGlobal("fetch",request);
+ await expect(interpretWithModel("attendance",null)).rejects.toMatchObject({category:"provider",status:503});
+ expect(request).toHaveBeenCalledTimes(2);
+ resetLlmKeyHealth();request.mockReset().mockImplementation(async()=>new Response("bad",{status:400}));
+ await expect(interpretWithModel("attendance",null)).rejects.toMatchObject({category:"invalid",status:400});
+ expect(request).toHaveBeenCalledTimes(1);
+});

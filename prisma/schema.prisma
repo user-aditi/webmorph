@@ -1,0 +1,1077 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DatasetMode {
+  synthetic_demo
+  public_verified
+}
+
+model DatasetContext {
+  id        String      @id
+  name      String
+  programme String
+  batch     String
+  term      String
+  timeZone  String
+  mode      DatasetMode
+  courses   Course[]
+}
+
+model Course {
+  id         String             @id
+  contextId  String
+  code       String
+  title      String
+  credits    Int
+  topics     String[]
+  context    DatasetContext     @relation(fields: [contextId], references: [id], onDelete: Restrict)
+  exams      Exam[]
+  attendance AttendanceRecord[]
+
+  @@unique([contextId, code])
+}
+
+model Exam {
+  id              String   @id
+  contextId       String
+  courseCode      String
+  startsAt        DateTime @db.Timestamptz(3)
+  durationMinutes Int
+  status          String
+  course          Course   @relation(fields: [contextId, courseCode], references: [contextId, code], onDelete: Restrict)
+
+  @@index([contextId, startsAt])
+}
+
+model User {
+  id            String             @id
+  name          String
+  email         String             @unique
+  emailVerified Boolean            @default(false)
+  image         String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  tasks         Task[]
+  attendance    AttendanceRecord[]
+  checklists    ServiceChecklist[]
+  memberships   Membership[]
+}
+
+model Session {
+  id                 String      @id
+  expiresAt          DateTime
+  token              String      @unique
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  ipAddress          String?
+  userAgent          String?
+  userId             String
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeMembershipId String?
+  accessRevision     Int         @default(0)
+  activeMembership   Membership? @relation(fields: [activeMembershipId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}
+
+model IntentContext {
+  id          String   @id @default(cuid())
+  bindingHash String
+  revision    Int      @default(1)
+  intent      Json
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+  @@index([bindingHash])
+}
+
+enum TaskStatus {
+  pending
+  completed
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  ownerId     String
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title       String
+  dueDate     String?
+  status      TaskStatus @default(pending)
+  revision    Int        @default(1)
+  creationKey String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@unique([ownerId, creationKey])
+  @@index([ownerId, createdAt])
+}
+
+model AttendanceRecord {
+  id                String @id @default(cuid())
+  ownerId           String
+  owner             User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  courseId          String
+  course            Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  attended          Int
+  held              Int
+  targetBasisPoints Int
+  futureClasses     Int?
+  revision          Int    @default(1)
+
+  @@unique([ownerId, courseId])
+}
+
+model ServiceChecklist {
+  id               String   @id @default(cuid())
+  ownerId          String
+  owner            User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  serviceId        String
+  sourceVersion    Int
+  completedItemIds String[]
+  revision         Int      @default(1)
+
+  @@unique([ownerId, serviceId])
+}
+
+enum UniversityRole {
+  student
+  faculty
+  staff
+  admin
+}
+
+enum TermParity {
+  odd
+  even
+}
+
+enum ProgrammeLevel {
+  undergraduate
+  postgraduate
+  doctoral
+}
+
+enum RoomKind {
+  classroom
+  lecture_hall
+  laboratory
+  seminar_room
+  auditorium
+}
+
+enum CourseKind {
+  theory
+  integrated
+  laboratory
+  project
+  seminar
+  audit
+}
+
+enum TermStatus {
+  upcoming
+  active
+  archived
+}
+
+enum MembershipStatus {
+  active
+  suspended
+  revoked
+}
+
+model Institution {
+  id                String               @id
+  name              String
+  timeZone          String
+  departments       Department[]
+  programmes        Programme[]
+  terms             AcademicTerm[]
+  cohorts           Cohort[]
+  memberships       Membership[]
+  schools           School[]
+  campuses          Campus[]
+  rooms             Room[]
+  regulations       Regulation[]
+  courseDefinitions CourseDefinition[]
+  curriculumCourses CurriculumCourse[]
+  offices           Office[]
+  calendarEvents    CalendarEvent[]
+  notices           Notice[]
+  policies          Policy[]
+  sitePages         SitePage[]
+  people            PersonProfile[]
+  facilities        Facility[]
+  admissions        ProgrammeAdmission[]
+  portalOfferings   PortalOffering[]
+  portalRequests    PortalRequest[]
+  portalCharges     PortalCharge[]
+  portalWorkAudit   PortalWorkAudit[]
+}
+
+model School {
+  id            String       @id
+  institutionId String
+  institution   Institution  @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  code          String
+  name          String
+  departments   Department[]
+
+  @@unique([id, institutionId])
+  @@unique([institutionId, code])
+}
+
+model Campus {
+  id            String      @id
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  name          String
+  city          String
+  state         String
+  rooms         Room[]
+
+  @@unique([id, institutionId])
+}
+
+model Room {
+  id            String      @id
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  campusId      String
+  campus        Campus      @relation(fields: [campusId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  code          String
+  building      String
+  floor         Int
+  kind          RoomKind
+  capacity      Int
+  name          String?
+  departmentId  String?
+  department    Department? @relation(fields: [departmentId, institutionId], references: [id, institutionId], onDelete: Restrict)
+
+  @@unique([institutionId, code])
+}
+
+model Regulation {
+  id              String             @id
+  institutionId   String
+  programmeId     String
+  programme       Programme          @relation(fields: [programmeId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  institution     Institution        @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  code            String
+  firstIntakeYear Int
+  totalCredits    Int
+  courses         CurriculumCourse[]
+  cohorts         Cohort[]
+
+  @@unique([id, institutionId])
+  @@unique([programmeId, code])
+}
+
+model CourseDefinition {
+  id              String               @id
+  institutionId   String
+  institution     Institution          @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  code            String
+  title           String
+  departmentId    String
+  department      Department           @relation(fields: [departmentId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  credits         Int
+  lectureHours    Int
+  tutorialHours   Int
+  practicalHours  Int
+  category        String
+  kind            CourseKind
+  description     String
+  units           Json
+  experiments     String[]
+  outcomes        String[]
+  textbooks       Json
+  status          String               @default("active")
+  revision        Int                  @default(1)
+  contentHash     String
+  legacyCourseId  String?              @unique
+  prerequisites   CoursePrerequisite[] @relation("CourseRequires")
+  requiredBy      CoursePrerequisite[] @relation("CourseRequiredBy")
+  curricula       CurriculumCourse[]
+  portalOfferings PortalOffering[]
+
+  @@unique([id, institutionId])
+  @@unique([institutionId, code])
+}
+
+model CoursePrerequisite {
+  courseId         String
+  requiredCourseId String
+  course           CourseDefinition @relation("CourseRequires", fields: [courseId], references: [id], onDelete: Cascade)
+  required         CourseDefinition @relation("CourseRequiredBy", fields: [requiredCourseId], references: [id], onDelete: Restrict)
+
+  @@id([courseId, requiredCourseId])
+}
+
+model CurriculumCourse {
+  id                String           @id
+  institutionId     String
+  institution       Institution      @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  regulationId      String
+  regulation        Regulation       @relation(fields: [regulationId, institutionId], references: [id, institutionId], onDelete: Cascade)
+  courseId          String
+  course            CourseDefinition @relation(fields: [courseId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  semester          Int
+  electiveGroup     String?
+  electiveGroupName String?
+
+  @@unique([regulationId, courseId])
+  @@index([regulationId, semester])
+}
+
+model Section {
+  id       String @id
+  cohortId String
+  cohort   Cohort @relation(fields: [cohortId], references: [id], onDelete: Restrict)
+  code     String
+  capacity Int
+
+  @@unique([cohortId, code])
+}
+
+model Department {
+  id             String              @id
+  institutionId  String
+  institution    Institution         @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  code           String
+  name           String
+  schoolId       String?
+  school         School?             @relation(fields: [schoolId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  programmes     Programme[]
+  profiles       UniversityProfile[]
+  grants         CapabilityGrant[]
+  rooms          Room[]
+  courses        CourseDefinition[]
+  people         PersonProfile[]
+  portalRequests PortalRequest[]
+  portalCharges  PortalCharge[]
+
+  @@unique([id, institutionId])
+  @@unique([institutionId, code])
+}
+
+model Programme {
+  id                String               @id
+  institutionId     String
+  institution       Institution          @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  departmentId      String
+  department        Department           @relation(fields: [departmentId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  code              String
+  name              String
+  shortName         String               @default("")
+  level             ProgrammeLevel       @default(undergraduate)
+  durationSemesters Int                  @default(8)
+  annualIntake      Int                  @default(60)
+  cohorts           Cohort[]
+  regulations       Regulation[]
+  admissions        ProgrammeAdmission[]
+
+  @@unique([id, institutionId])
+  @@unique([institutionId, code])
+}
+
+model AcademicTerm {
+  id              String           @id
+  institutionId   String
+  institution     Institution      @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  name            String
+  startsOn        DateTime         @db.Date
+  endsOn          DateTime         @db.Date
+  status          TermStatus       @default(upcoming)
+  academicYear    Int              @default(2026)
+  parity          TermParity       @default(odd)
+  events          CalendarEvent[]
+  portalOfferings PortalOffering[]
+
+  @@unique([institutionId, name])
+  @@unique([id, institutionId])
+}
+
+model Cohort {
+  id              String              @id
+  institutionId   String
+  institution     Institution         @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  programmeId     String
+  programme       Programme           @relation(fields: [programmeId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  admissionYear   Int
+  name            String
+  regulationId    String?
+  regulation      Regulation?         @relation(fields: [regulationId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  profiles        UniversityProfile[]
+  sections        Section[]
+  portalOfferings PortalOffering[]
+
+  @@unique([id, institutionId])
+  @@unique([programmeId, admissionYear])
+}
+
+model Membership {
+  id                String                 @id @default(cuid())
+  userId            String
+  user              User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institutionId     String
+  institution       Institution            @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  role              UniversityRole
+  status            MembershipStatus       @default(active)
+  revision          Int                    @default(1)
+  profile           UniversityProfile?
+  grants            CapabilityGrant[]
+  sessions          Session[]
+  teachingGroups    PortalOffering[]
+  portalEnrollments PortalEnrollment[]
+  portalUpdates     PortalCourseUpdate[]
+  portalRequests    PortalRequest[]
+  portalMessages    PortalRequestMessage[]
+  portalCharges     PortalCharge[]
+  careerProfile StudentCareerProfile?
+  careerApplications StudentCareerApplication[]
+  studentFiles StudentFile[]
+  subjectRecords StudentSubjectRecord[]
+  feeLines StudentFeeLine[]
+  attendanceMarks StudentAttendanceMark[]
+  releasedResults StudentResult[]
+
+  @@unique([id, institutionId])
+  @@unique([userId, institutionId, role])
+}
+
+model UniversityProfile {
+  membershipId     String      @id
+  institutionId    String
+  membership       Membership  @relation(fields: [membershipId, institutionId], references: [id, institutionId], onDelete: Cascade)
+  universityNumber String
+  departmentId     String?
+  department       Department? @relation(fields: [departmentId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  cohortId         String?
+  cohort           Cohort?     @relation(fields: [cohortId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  title            String
+
+  @@unique([membershipId, institutionId])
+  @@unique([institutionId, universityNumber])
+}
+
+model CapabilityGrant {
+  id            String      @id @default(cuid())
+  membershipId  String
+  institutionId String
+  membership    Membership  @relation(fields: [membershipId, institutionId], references: [id, institutionId], onDelete: Cascade)
+  capability    String
+  departmentId  String?
+  department    Department? @relation(fields: [departmentId, institutionId], references: [id, institutionId], onDelete: Restrict)
+
+  @@unique([membershipId, capability, departmentId])
+  @@index([membershipId])
+}
+
+model AccessAudit {
+  id           String   @id @default(cuid())
+  actorId      String
+  membershipId String
+  action       String
+  createdAt    DateTime @default(now())
+  detail       Json
+
+  @@index([membershipId, createdAt])
+}
+
+enum ContentStatus {
+  draft
+  published
+  retired
+}
+
+/// Who may see a notice or calendar entry. "public" is the only kind the public site reads.
+enum AudienceKind {
+  public
+  role
+  department
+  programme
+  cohort
+}
+
+enum CalendarCategory {
+  teaching
+  examination
+  registration
+  holiday
+  deadline
+  event
+  administrative
+}
+
+model Office {
+  id            String          @id
+  institutionId String
+  institution   Institution     @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  code          String
+  name          String
+  location      String
+  hours         String
+  notices       Notice[]
+  policies      Policy[]
+  sitePages     SitePage[]
+  people        PersonProfile[]
+  facilities    Facility[]
+
+  @@unique([institutionId, code])
+}
+
+model CalendarEvent {
+  id            String           @id
+  institutionId String
+  institution   Institution      @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  termId        String
+  term          AcademicTerm     @relation(fields: [termId], references: [id], onDelete: Restrict)
+  title         String
+  category      CalendarCategory
+  startsOn      DateTime         @db.Date
+  endsOn        DateTime         @db.Date
+  description   String?
+  /// Role name, department, programme or cohort id, matching audienceKind; null for public.
+  audienceKind  AudienceKind
+  audienceRef   String?
+  status        ContentStatus
+  revision      Int              @default(1)
+  contentHash   String
+  source        ContentSource    @default(fixture)
+  notices       Notice[]
+
+  @@index([institutionId, status, audienceKind, startsOn])
+}
+
+model Notice {
+  id             String         @id
+  institutionId  String
+  institution    Institution    @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  slug           String
+  /// OFFICE/YEAR/NUMBER, assigned when a portal draft is first published.
+  reference      String?
+  title          String
+  summary        String
+  /// Plain-text paragraphs; no markup is stored or rendered.
+  body           String[]
+  category       String
+  officeId       String
+  office         Office         @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  audienceKind   AudienceKind
+  audienceRef    String?
+  status         ContentStatus
+  publishAt      DateTime
+  expiresAt      DateTime?
+  relatedEventId String?
+  relatedEvent   CalendarEvent? @relation(fields: [relatedEventId], references: [id], onDelete: SetNull)
+  revision       Int            @default(1)
+  contentHash    String
+  source         ContentSource  @default(fixture)
+
+  @@unique([institutionId, slug])
+  @@unique([institutionId, reference])
+  @@index([institutionId, status, audienceKind, publishAt])
+}
+
+enum PolicyKind {
+  policy
+  procedure
+}
+
+/// A policy keeps one identity; its text lives in numbered revisions. Published revisions are never edited in place.
+model Policy {
+  id            String           @id
+  institutionId String
+  institution   Institution      @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  slug          String
+  title         String
+  kind          PolicyKind
+  summary       String
+  appliesTo     String
+  officeId      String
+  office        Office           @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  /// published or retired (withdrawn); draft policies are never public.
+  status        ContentStatus
+  retiredOn     DateTime?        @db.Date
+  retiredNote   String?
+  source        ContentSource    @default(fixture)
+  revisions     PolicyRevision[]
+
+  @@unique([institutionId, slug])
+}
+
+model PolicyRevision {
+  id             String          @id
+  policyId       String
+  policy         Policy          @relation(fields: [policyId], references: [id], onDelete: Restrict)
+  version        Int
+  status         ContentStatus
+  effectiveFrom  DateTime        @db.Date
+  /// Null only while the revision is a draft.
+  approvedBy     String?
+  approvedOn     DateTime?       @db.Date
+  changeNote     String
+  /// [{ heading, paragraphs[] }] in plain text.
+  sections       Json
+  contentHash    String
+  source         ContentSource   @default(fixture)
+  portalRequests PortalRequest[]
+
+  @@unique([policyId, version])
+  @@index([policyId, status, effectiveFrom])
+}
+
+/// Standing public pages (about, admissions, disclosures, help). Changed text bumps the revision.
+model SitePage {
+  id            String        @id
+  institutionId String
+  institution   Institution   @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  slug          String
+  title         String
+  summary       String
+  /// [{ heading, paragraphs[] }] in plain text.
+  sections      Json
+  searchText    String
+  officeId      String?
+  office        Office?       @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  status        ContentStatus
+  updatedOn     DateTime      @db.Date
+  revision      Int           @default(1)
+  contentHash   String
+
+  @@unique([institutionId, slug])
+}
+
+/// Public professional profile approved by its owner. Separate from accounts: no login, email or university number.
+model PersonProfile {
+  id             String        @id
+  institutionId  String
+  institution    Institution   @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  slug           String
+  name           String
+  designation    String
+  isHead         Boolean       @default(false)
+  departmentId   String?
+  department     Department?   @relation(fields: [departmentId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  officeId       String?
+  office         Office?       @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  qualifications String[]
+  researchAreas  String[]
+  courseIds      String[]
+  location       String
+  officeHours    String
+  bio            String
+  status         ContentStatus
+  revision       Int           @default(1)
+  contentHash    String
+
+  @@unique([institutionId, slug])
+}
+
+enum FacilityKind {
+  academic
+  residential
+  services
+  health
+  sports
+  transport
+}
+
+model Facility {
+  id            String        @id
+  institutionId String
+  institution   Institution   @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  slug          String
+  name          String
+  kind          FacilityKind
+  officeId      String
+  office        Office        @relation(fields: [officeId], references: [id], onDelete: Restrict)
+  policySlug    String?
+  location      String
+  hours         String
+  summary       String
+  details       String[]
+  status        ContentStatus
+  revision      Int           @default(1)
+  contentHash   String
+
+  @@unique([institutionId, slug])
+}
+
+enum FeeBasis {
+  year
+  semester
+  once
+}
+
+/// Published admission requirements and fee schedule for one programme and intake year. Amounts are integer paise.
+model ProgrammeAdmission {
+  id            String            @id
+  institutionId String
+  institution   Institution       @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  programmeId   String
+  programme     Programme         @relation(fields: [programmeId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  intakeYear    Int
+  academicYear  String
+  eligibility   String
+  selection     String
+  status        ContentStatus
+  revision      Int               @default(1)
+  contentHash   String
+  fees          FeeScheduleItem[]
+
+  @@unique([programmeId, intakeYear])
+}
+
+model FeeScheduleItem {
+  id          String             @id
+  admissionId String
+  admission   ProgrammeAdmission @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+  position    Int
+  head        String
+  amountPaise Int
+  basis       FeeBasis
+
+  @@unique([admissionId, position])
+}
+
+/// fixture: loaded by db:seed. portal: created or last changed in the portal; db:seed leaves it alone.
+enum ContentSource {
+  fixture
+  portal
+}
+
+/// Append-only record of every portal content change: who, in which membership, what moved from which status.
+model ContentAudit {
+  id            String   @id @default(cuid())
+  institutionId String
+  actorUserId   String
+  membershipId  String
+  entity        String
+  entityId      String
+  action        String
+  fromStatus    String?
+  toStatus      String?
+  note          String?
+  createdAt     DateTime @default(now())
+
+  @@index([institutionId, entity, entityId, createdAt])
+  @@index([institutionId, createdAt])
+}
+
+/// Relationship-backed teaching group; course definitions are never treated as enrolments.
+model PortalOffering {
+  id                  String               @id @default(cuid())
+  institutionId       String
+  institution         Institution          @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  courseId            String
+  course              CourseDefinition     @relation(fields: [courseId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  termId              String
+  term                AcademicTerm         @relation(fields: [termId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  cohortId            String
+  cohort              Cohort               @relation(fields: [cohortId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  facultyMembershipId String
+  faculty             Membership           @relation(fields: [facultyMembershipId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  status              String               @default("active")
+  revision            Int                  @default(1)
+  origin              String               @default("portal")
+  createdAt           DateTime             @default(now())
+  enrollments         PortalEnrollment[]
+  updates             PortalCourseUpdate[]
+  assignments StudentAssignment[]
+  timetableSlots StudentTimetableSlot[]
+  studentExams StudentExam[]
+  classSessions StudentClassSession[]
+  releasedResults StudentResult[]
+  subjectRecords StudentSubjectRecord[]
+
+  @@unique([id, institutionId])
+  @@unique([institutionId, courseId, termId, cohortId])
+  @@index([facultyMembershipId, status])
+}
+
+model PortalEnrollment {
+  id                  String         @id @default(cuid())
+  institutionId       String
+  offeringId          String
+  offering            PortalOffering @relation(fields: [offeringId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  studentMembershipId String
+  student             Membership     @relation(fields: [studentMembershipId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  createdAt           DateTime       @default(now())
+
+  @@unique([offeringId, studentMembershipId])
+  @@index([studentMembershipId])
+}
+
+model PortalCourseUpdate {
+  id                 String         @id @default(cuid())
+  institutionId      String
+  offeringId         String
+  offering           PortalOffering @relation(fields: [offeringId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  authorMembershipId String
+  author             Membership     @relation(fields: [authorMembershipId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  title              String
+  body               String
+  createdAt          DateTime       @default(now())
+
+  @@index([offeringId, createdAt])
+}
+
+model PortalRequest {
+  id                  String                 @id @default(cuid())
+  institutionId       String
+  institution         Institution            @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  studentMembershipId String
+  student             Membership             @relation(fields: [studentMembershipId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  departmentId        String
+  department          Department             @relation(fields: [departmentId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  policyRevisionId    String
+  policyRevision      PolicyRevision         @relation(fields: [policyRevisionId], references: [id], onDelete: Restrict)
+  kind                String
+  subject             String
+  details             String
+  status              String                 @default("submitted")
+  revision            Int                    @default(1)
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  messages            PortalRequestMessage[]
+
+  @@unique([id, institutionId])
+  @@index([institutionId, status, createdAt])
+  @@index([studentMembershipId])
+}
+
+model PortalRequestMessage {
+  id                 String        @id @default(cuid())
+  institutionId      String
+  requestId          String
+  request            PortalRequest @relation(fields: [requestId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  authorMembershipId String
+  author             Membership    @relation(fields: [authorMembershipId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  body               String
+  status             String
+  createdAt          DateTime      @default(now())
+
+  @@index([requestId, createdAt])
+}
+
+model PortalCharge {
+  id                  String      @id @default(cuid())
+  institutionId       String
+  institution         Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  studentMembershipId String
+  student             Membership  @relation(fields: [studentMembershipId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  departmentId        String
+  department          Department  @relation(fields: [departmentId, institutionId], references: [id, institutionId], onDelete: Restrict)
+  label               String
+  amountPaise         Int
+  dueOn               DateTime    @db.Date
+  status              String      @default("posted")
+  revision            Int         @default(1)
+  createdAt           DateTime    @default(now())
+  reversedAt          DateTime?
+  reversalReason      String?
+
+  @@index([institutionId, status, createdAt])
+  @@index([studentMembershipId])
+}
+
+model PortalWorkAudit {
+  id                String      @id @default(cuid())
+  institutionId     String
+  institution       Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  actorUserId       String
+  actorMembershipId String
+  operationId       String      @unique
+  inputHash         String
+  action            String
+  entity            String
+  entityId          String
+  createdAt         DateTime    @default(now())
+
+  @@index([institutionId, createdAt])
+}
+
+// Student-owned career workspace. Company applications are personal tracking, not external submissions.
+model StudentCareerProfile {
+ studentMembershipId String @id
+ student Membership @relation(fields:[studentMembershipId], references:[id], onDelete:Cascade)
+ skills String[]
+ revision Int @default(1)
+ updatedAt DateTime @updatedAt
+}
+model StudentCareerApplication {
+ id String @id @default(cuid())
+ studentMembershipId String
+ student Membership @relation(fields:[studentMembershipId],references:[id],onDelete:Cascade)
+ company String
+ role String
+ status String @default("applied")
+ appliedOn String
+ notes String @default("")
+ revision Int @default(1)
+ creationKey String
+ createdAt DateTime @default(now())
+ @@unique([studentMembershipId,creationKey])
+ @@index([studentMembershipId,createdAt])
+}
+model StudentFile {
+ id String @id @default(cuid())
+ studentMembershipId String
+ student Membership @relation(fields:[studentMembershipId],references:[id],onDelete:Cascade)
+ kind String
+ recordKey String
+ filename String
+ mime String
+ size Int
+ bytes Bytes
+ revision Int @default(1)
+ updatedAt DateTime @updatedAt
+ @@unique([studentMembershipId,kind,recordKey])
+}
+model StudentAssignment {
+ id String @id
+ offeringId String
+ offering PortalOffering @relation(fields:[offeringId],references:[id],onDelete:Restrict)
+ title String
+ description String
+ questions String[] @default([])
+ dueOn String
+ maxMarks Int
+ origin String @default("project_authored")
+ @@index([offeringId,dueOn])
+}
+model StudentSubjectRecord {
+ studentMembershipId String
+ student Membership @relation(fields:[studentMembershipId],references:[id],onDelete:Cascade)
+ offeringId String
+ offering PortalOffering @relation(fields:[offeringId],references:[id],onDelete:Restrict)
+ marks Json
+ origin String @default("project_authored")
+ @@id([studentMembershipId,offeringId])
+}
+model StudentTimetableSlot {
+ id String @id
+ offeringId String
+ offering PortalOffering @relation(fields:[offeringId],references:[id],onDelete:Restrict)
+ weekday Int
+ startMinute Int
+ durationMinute Int
+ room String
+ origin String @default("project_authored")
+ @@index([offeringId,weekday])
+}
+model StudentFeeLine {
+ id String @id
+ studentMembershipId String
+ student Membership @relation(fields:[studentMembershipId],references:[id],onDelete:Cascade)
+ termId String
+ termName String
+ head String
+ amountPaise Int
+ paidPaise Int
+ dueOn String
+ paidOn String?
+ reference String?
+ origin String @default("project_authored")
+ @@index([studentMembershipId,termId])
+}
+
+model StudentExam {
+ id String @id
+ offeringId String
+ offering PortalOffering @relation(fields:[offeringId],references:[id],onDelete:Restrict)
+ title String
+ startsAt DateTime
+ durationMinute Int
+ room String
+ origin String @default("project_authored")
+ @@index([offeringId,startsAt])
+}
+
+model StudentClassSession {
+ id String @id
+ offeringId String
+ offering PortalOffering @relation(fields:[offeringId],references:[id],onDelete:Restrict)
+ startsAt DateTime
+ durationMinute Int
+ status String
+ room String
+ policyVersion Int @default(2)
+ origin String @default("project_authored")
+ marks StudentAttendanceMark[]
+ @@index([offeringId,startsAt])
+}
+model StudentAttendanceMark {
+ sessionId String
+ session StudentClassSession @relation(fields:[sessionId],references:[id],onDelete:Cascade)
+ studentMembershipId String
+ student Membership @relation(fields:[studentMembershipId],references:[id],onDelete:Cascade)
+ status String
+ @@id([sessionId,studentMembershipId])
+ @@index([studentMembershipId])
+}
+model StudentResult {
+ id String @id
+ studentMembershipId String
+ student Membership @relation(fields:[studentMembershipId],references:[id],onDelete:Cascade)
+ offeringId String
+ offering PortalOffering @relation(fields:[offeringId],references:[id],onDelete:Restrict)
+ marks Int?
+ maximum Int @default(100)
+ credits Int
+ attempt Int @default(1)
+ status String
+ releasedOn DateTime?
+ policyVersion String @default("demo-grade-2026-v1")
+ origin String @default("project_authored")
+ @@unique([studentMembershipId,offeringId,attempt])
+ @@index([studentMembershipId,status])
+}

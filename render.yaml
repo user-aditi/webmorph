@@ -1,0 +1,36 @@
+# Render Blueprint for the public CampusMorph demo (free plan). See README §13 for the full setup.
+# The database is Neon (free) and Redis is Upstash (free); paste their URLs when Render asks for them.
+services:
+  - type: web
+    name: campusmorph
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=optional && npm run db:migrate && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL # Neon direct connection string (not the -pooler one), with ?sslmode=require
+        sync: false
+      - key: REDIS_URL # Upstash rediss:// URL
+        sync: false
+      - key: AUTH_BASE_URL # https://<service-name>.onrender.com
+        sync: false
+      - key: DEMO_ACCOUNTS # contents of .local/hosted-personas.json from npm run demo:hosted-setup
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: DEMO_HOST
+        value: "true"
+      - key: DEMO_SIGN_IN
+        value: "true"
+      - key: DEMO_DATE
+        value: "2026-12-03"
+      - key: AUTH_TRUSTED_IP_HEADER
+        value: x-forwarded-for
+      - key: LLM_ENABLED
+        value: "false"

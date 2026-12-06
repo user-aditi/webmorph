@@ -1,0 +1,27 @@
+{
+  "id": "demo-transcript",
+  "sourceVersion": 1,
+  "mode": "synthetic_demo",
+  "title": "Transcript request preparation (fictional example)",
+  "sourceLabel": "Local synthetic procedure fixture · version 1",
+  "officialLink": null,
+  "fee": null,
+  "steps": [
+    {
+      "id": "find-procedure",
+      "label": "Locate your institution's current official procedure."
+    },
+    {
+      "id": "list-periods",
+      "label": "List the academic periods you intend to request."
+    },
+    {
+      "id": "review-details",
+      "label": "Review the personal details you intend to submit."
+    },
+    {
+      "id": "find-channel",
+      "label": "Find and verify the official submission channel."
+    }
+  ]
+}

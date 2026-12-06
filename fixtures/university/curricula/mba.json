@@ -1,0 +1,111 @@
+{
+ "origin": "project_authored",
+ "regulation": {
+  "id": "wmu-mba-r2025",
+  "programmeId": "wmu-mba",
+  "code": "R2025",
+  "firstIntakeYear": 2025,
+  "totalCredits": 78
+ },
+ "semesters": [
+  {
+   "semester": 1,
+   "courses": [
+    "MB5101",
+    "MB5102",
+    "MB5103",
+    "MB5104",
+    "MB5105",
+    "MB5106",
+    "MB5107"
+   ]
+  },
+  {
+   "semester": 2,
+   "courses": [
+    "MB5201",
+    "MB5202",
+    "MB5203",
+    "MB5204",
+    "MB5205",
+    "MB5206",
+    "MB5207"
+   ]
+  },
+  {
+   "semester": 3,
+   "courses": [
+    "MB6101",
+    "MB6102",
+    "MB6181"
+   ],
+   "electives": [
+    {
+     "group": "E-I",
+     "name": "Elective I",
+     "options": [
+      "MB6501",
+      "MB6511"
+     ]
+    },
+    {
+     "group": "E-II",
+     "name": "Elective II",
+     "options": [
+      "MB6502",
+      "MB6512"
+     ]
+    },
+    {
+     "group": "E-III",
+     "name": "Elective III",
+     "options": [
+      "MB6521",
+      "MB6531"
+     ]
+    },
+    {
+     "group": "E-IV",
+     "name": "Elective IV",
+     "options": [
+      "MB6522",
+      "MB6532"
+     ]
+    }
+   ]
+  },
+  {
+   "semester": 4,
+   "courses": [
+    "MB6201",
+    "MB6281"
+   ],
+   "electives": [
+    {
+     "group": "E-V",
+     "name": "Elective V",
+     "options": [
+      "MB6503",
+      "MB6513"
+     ]
+    },
+    {
+     "group": "E-VI",
+     "name": "Elective VI",
+     "options": [
+      "MB6504",
+      "MB6514"
+     ]
+    },
+    {
+     "group": "E-VII",
+     "name": "Elective VII",
+     "options": [
+      "MB6533",
+      "MB6534"
+     ]
+    }
+   ]
+  }
+ ]
+}
