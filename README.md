@@ -59,7 +59,7 @@ There are two ways to see CampusMorph. Both use the same three example students.
 | Request | Try it as | What you see |
 |---|---|---|
 | **can I skip tomorrow** | Aarav | Attendance recovery: where he stands, the exact classes needed, tomorrow's sessions, add them as tasks |
-| **plan my week** | Aarav, then Ananya | Same words, different layout: Aarav's short attendance leads; Ananya's plan starts with deadlines |
+| **plan my week** | Aarav, then Ananya | Same words, different layout: Aarav's plan opens with his short attendance; Ananya's opens with her exam countdown |
 | **show my fees** | Kabir | The overdue instalment and the ledger, linked to the fees page |
 | **what is the attendance policy?** | anyone | An answer quoted from the published policy, with its source |
 | **show everything urgent in large text** | anyone | Urgent steps first, in larger text |
@@ -100,7 +100,7 @@ Every capability is reachable through ordinary navigation with the adaptive laye
 | Questions | Extractive answers quoted from published policies, calendar and notices, with a source link (the model never writes facts) |
 | Device fit | Steps lay out as a swipeable deck on phones, panes on tablets, a grid on desktop |
 
-**Same words, different student.** *"plan my week"* for Aarav (CS2101 attendance below 75 %) leads with *Needs attention*; for Ananya (attendance on track) it leads with deadlines and placements. The layout comes from the records, not a template.
+**Same words, different student.** *"plan my week"* for Aarav (CS2101 attendance below 75 %) leads with *Needs attention*; for Ananya (attendance on track) the same slot shows her exam countdown instead. The layout comes from the records, not a template.
 
 ## 4. System architecture
 
@@ -422,7 +422,7 @@ Sign in as Aarav in one browser profile and Ananya in another before you start. 
 | 0:20 | Press **Enter**. | "The workspace is built around the task: the fee summary, then the ledger, each linked to its source page. *Why this layout?* shows the score behind every step." |
 | 0:32 | In the Refine box under the header, type **also show my exams**. Note the "Will change" preview, then press Enter. | "The top bar always starts a new task. Follow-ups happen here and refine the current view." |
 | 0:40 | Click **Dashboard**, then type **plan my week** and press Enter. | "Aarav's records flag CS2101 attendance below 75 %, so *Needs attention* comes first, with the reason shown." |
-| 0:55 | Switch to Ananya's window and run **plan my week**. | "Same words, different student. Her attendance is healthy, so the plan starts with deadlines." |
+| 0:55 | Switch to Ananya's window and run **plan my week**. | "Same words, different student. Her attendance is healthy, so the plan opens with her exam countdown instead." |
 | 1:08 | Type **what is the attendance policy?** and press Enter. | "Questions get an answer quoted from the published policy, with a source link. The model never writes facts." |
 | 1:18 | Point at the dot on the search band's corner. | "It shows whether the AI interpreter is on. If the provider fails, a breaker switches to local rules for two minutes and the dot turns orange." |
 | 1:25 | Optional: type **I want to upload my resume**, then narrow the window to phone width. | "A single job gets a single step. On a phone the steps become a deck you swipe through." |
@@ -441,7 +441,7 @@ Backup requests: **can I skip tomorrow** (Aarav), **how am I doing** (Aarav), **
 | Student | Story | Shows |
 |---|---|---|
 | Aarav | B.Tech CSE, sem 3, six subjects. CS2101 and CS2102 below 75 %, two assignments overdue, CGPA 7.59, fees due 15 Dec, one placement application | Urgency changes the layout; attendance recovery; coursework |
-| Ananya | B.Tech ECE, sem 5. Attendance on track, CGPA 9.55, fees cleared, interviewing | The same request composes differently: deadlines and placements lead |
+| Ananya | B.Tech ECE, sem 5. Attendance on track, CGPA 9.55, fees cleared, interviewing | The same request composes differently: her exam countdown leads |
 | Kabir | BBA, sem 3. One backlog, CGPA 6.24, two subjects below 75 %, tuition overdue | A different programme, timetable and eligibility outcome |
 
 ### Verification
