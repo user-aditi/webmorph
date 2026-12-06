@@ -292,6 +292,31 @@ test("the header follows a workflow task across pages and returns to the same st
 
 
 
+test("ending a task is the same from every cross, and asking again starts it again", async ({ page }) => {
+  await signIn(page, "aarav");
+  const strip = page.getByRole("navigation", { name: "Current task" });
+  const card = page.getByRole("region", { name: "Continue where you left off" });
+  const ask = async (q: string) => { const box = page.getByRole("combobox").first(); await box.fill(q); await box.press("Enter"); };
+  await page.goto("/portal/student/morph?q=" + encodeURIComponent("can I skip tomorrow"));
+  await expect(strip).toContainText("Step 1 of 4");
+  await strip.getByRole("button", { name: /^End task/ }).click();
+  await expect(strip).toHaveCount(0);
+
+  await ask("can I skip tomorrow"); // the view already on screen: no navigation happens
+  await expect(strip).toContainText("Step 1 of 4");
+  await strip.getByRole("button", { name: /^End task/ }).click();
+  await expect(strip).toHaveCount(0);
+  await ask("will I be short of attendance if I skip tomorrow"); // a new address composing the same steps
+  await expect(page).toHaveURL(/short/);
+  await expect(strip).toContainText("Attendance recovery");
+
+  // Home loaded afresh shows the task from this tab and from the server; one cross in the header ends both.
+  await expect(async () => { await page.goto("/portal/student"); await expect(card).toBeVisible({ timeout: 1500 }); }).toPass({ timeout: 15000 });
+  await strip.getByRole("button", { name: /^End task/ }).click();
+  await expect(strip).toHaveCount(0);
+  await expect(card).toHaveCount(0);
+});
+
 test("the view says what it learned from feedback, keeps it on the next visit, and undoes it", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "step tools on hidden deck steps are a desktop check");
   await signIn(page, "ananya");

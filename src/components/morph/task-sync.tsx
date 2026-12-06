@@ -1,14 +1,18 @@
 "use client";
 import { useEffect } from "react";
-import { markTaskView, readTask, revealing, revealStep, writeTask, type ActiveTask } from "../shell/active-task";
+import { useSearchParams } from "next/navigation";
+import { markTaskView, onRequest, readTask, revealing, revealStep, sameView, writeTask, type ActiveTask } from "../shell/active-task";
 
 /**
  * Registers a composed multi-step view as the active task and keeps "the step you are on" current: the selected
  * step in the deck or panes layout, or the step nearest the top of the screen in the grid. Returning to the same
- * view keeps the step; any other view starts a new task.
+ * view keeps the step; any other view starts a new task. Every new request for a view makes it the task again, even
+ * after the task was ended: a different address remounts this effect, and the same address is announced by the
+ * search band and the dock (no navigation happens then).
  */
 export function TaskSync({ owner, title, steps }: { owner: string; title: string; steps: ActiveTask["steps"] }) {
   const key = steps.map((s) => s.id).join(",");
+  const search = useSearchParams().toString();
   useEffect(() => {
     const href = location.pathname + location.search;
     const prior = readTask();
@@ -21,6 +25,8 @@ export function TaskSync({ owner, title, steps }: { owner: string; title: string
     const persist = () => { dirty = true; clearTimeout(timer); timer = setTimeout(flush, 800); };
     writeTask({ owner, href, title, steps, at }); persist();
     markTaskView(href);
+    // Asked again for this same view after the task was ended: start it again from the first step.
+    const offRequest = onRequest((asked) => { if (sameView(asked, href) && !readTask()) { at = 0; writeTask({ owner, href, title, steps, at }); persist(); } });
     if (fromHash >= 0) revealStep(steps[fromHash].id); // arriving from "Back to task"
     const set = (i: number) => { if (i >= 0 && i !== at && readTask()?.href === href) { at = i; writeTask({ owner, href, title, steps, at }); persist(); } };
 
@@ -44,7 +50,7 @@ export function TaskSync({ owner, title, steps }: { owner: string; title: string
     addEventListener("hashchange", onHash);
     addEventListener("scroll", onScrollSettled, { passive: true });
     addEventListener("pagehide", flush);
-    return () => { flush(); removeEventListener("pagehide", flush); mo.disconnect(); removeEventListener("scroll", onScrollSettled); removeEventListener("hashchange", onHash); markTaskView(null); };
-  }, [owner, title, key]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { offRequest(); flush(); removeEventListener("pagehide", flush); mo.disconnect(); removeEventListener("scroll", onScrollSettled); removeEventListener("hashchange", onHash); markTaskView(null); };
+  }, [owner, title, key, search]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }

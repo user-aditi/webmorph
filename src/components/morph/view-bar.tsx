@@ -3,6 +3,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition }
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { announceRequest } from "../shell/active-task";
 import { Icon } from "../ui/icon";
 import { detect } from "../../morph/detect";
 import { intents, steps, type IntentId, type StepId } from "../../morph/catalog";
@@ -64,7 +65,9 @@ export function ViewBar({ view, shown = noSteps, inputs }: { view: string; shown
   const go = (value: string) => {
     const t = value.trim(); if (!t) return;
     setText(""); setOpen(false);
-    startTransition(() => router.push(morphHref(t, prior)));
+    const href = morphHref(t, prior);
+    announceRequest(href);
+    startTransition(() => router.push(href));
   };
   const added = preview?.slots.intents.filter((i) => !prior.intents.includes(i)) ?? [];
   const hidden = preview?.slots.hide.filter((h) => !prior.hide.includes(h)) ?? [];

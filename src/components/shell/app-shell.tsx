@@ -70,7 +70,6 @@ export function AppShell({ name, userId, recent, predicted, today, demo = null, 
           </span>)}
         </nav>
         <div className="topbar-right">
-          {demoLabel && <span className="demo-date" title="This demonstration reads records as of a fixed date; the time of day is real.">{demoLabel}</span>}
           <Link className="topbar-planner" href="/portal/student/planner" aria-current={path.startsWith("/portal/student/planner") ? "page" : undefined} data-task={sources.has("/portal/student/planner") || undefined}><Icon name="tasks"/><span>Planner</span>{sources.has("/portal/student/planner") && <span className="sr-only"> (part of your current task)</span>}</Link>
           <details className="account">
             <summary><span className="avatar" aria-hidden="true">{initials}</span><span className="account-name" aria-hidden="true">{name.split(" ")[0]}</span><span className="sr-only">{name.split(" ")[0]}, account menu</span><Icon name="chevron" width={14} height={14}/></summary>
@@ -101,7 +100,7 @@ export function AppShell({ name, userId, recent, predicted, today, demo = null, 
       {demoLabel && <p className="demo-date drawer-demo">{demoLabel}</p>}
     </nav>
     <main id="main" tabIndex={-1} className="page">{children}</main>
-    <footer className="footer"><span>CampusMorph · interfaces that reshape around your intent</span>{demoLabel && <span className="demo-date">{demoLabel}</span>}<nav aria-label="Support"><Link href="/portal/student/campus">Campus & resources</Link><Link href="/help">Help</Link><Link href="/disclosures">About this demo</Link></nav></footer>
+    <footer className="footer"><span>CampusMorph · interfaces that reshape around your intent</span>{demoLabel && <span className="demo-date" title="This demonstration reads records as of a fixed date; the time of day is real.">{demoLabel}</span>}<nav aria-label="Support"><Link href="/portal/student/campus">Campus & resources</Link><Link href="/help">Help</Link><Link href="/disclosures">About this demo</Link></nav></footer>
     <nav className="tabbar" aria-label="Quick navigation">
       <Link href="/portal/student" aria-current={path === "/portal/student" ? "page" : undefined}><Icon name="home"/>Home</Link>
       <Link href="/portal/student/subjects" aria-current={path.startsWith("/portal/student/subjects") ? "page" : undefined}><Icon name="book"/>Subjects</Link>

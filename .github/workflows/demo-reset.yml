@@ -1,5 +1,5 @@
 name: Reset hosted demo
-# Every night, returns the three example students on the hosted demo to their seeded state (README §13).
+# Every night, returns the three example students on the hosted demo to their seeded state (README §14).
 # Needs repository secrets DEMO_DATABASE_URL and DEMO_REDIS_URL, and optionally the variable DEMO_DATE.
 on:
   schedule:
@@ -15,7 +15,7 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
       REDIS_URL: ${{ secrets.DEMO_REDIS_URL }}
-      DEMO_DATE: ${{ vars.DEMO_DATE || '2026-12-03' }}
+      DEMO_DATE: ${{ vars.DEMO_DATE || '2026-12-06' }}
       DEMO_SEED_REMOTE: "true"
       LLM_ENABLED: "false"
     steps:

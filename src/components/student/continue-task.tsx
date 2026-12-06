@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Icon } from "../ui/icon";
-import { taskStepHref, useActiveTask, writeTask, type ActiveTask } from "../shell/active-task";
-import { clearTaskAction } from "../../app/portal/student/morph/actions";
+import { endTask, readEnded, sameView, subscribeTask, taskStepHref, useActiveTask, type ActiveTask } from "../shell/active-task";
 
 /**
  * "Continue where you left off": the last multi-step task and the step reached. This tab's task is the most
@@ -11,11 +10,14 @@ import { clearTaskAction } from "../../app/portal/student/morph/actions";
  */
 export function ContinueTask({ owner, saved, savedAgo }: { owner: string; saved: Omit<ActiveTask, "owner"> | null; savedAgo: string | null }) {
   const live = useActiveTask(owner);
-  const [pending, start] = useTransition(), [forgotten, setForgotten] = useState(false);
-  const task = forgotten ? null : live ?? (saved ? { ...saved, owner } : null);
+  const [forgotten, setForgotten] = useState(false);
+  // A task ended in this tab (from the header or here) also hides the copy Home loaded from the server.
+  const ended = useSyncExternalStore(subscribeTask, readEnded, () => null);
+  const savedLive = saved && !(ended && sameView(ended, saved.href)) ? { ...saved, owner } : null;
+  const task = forgotten ? null : live ?? savedLive;
   if (!task) return null;
   const n = task.steps.length, at = Math.min(task.at, n - 1);
-  return <section className="continue" aria-labelledby="continue-title" aria-busy={pending}>
+  return <section className="continue" aria-labelledby="continue-title">
     <div className="continue-text">
       <p className="eyebrow" id="continue-title">Continue where you left off</p>
       <strong>{task.title}</strong>
@@ -23,7 +25,7 @@ export function ContinueTask({ owner, saved, savedAgo }: { owner: string; saved:
       <ol className="continue-steps" aria-hidden="true">{task.steps.map((s, i) => <li key={s.id} className={i < at ? "done" : i === at ? "here" : undefined}/>)}</ol>
     </div>
     <Link className="primary-button continue-go" href={taskStepHref(task, at)}>Resume<Icon name="arrow" width={16} height={16}/></Link>
-    <button type="button" className="task-end" aria-label={`Forget task: ${task.title}`} disabled={pending} onClick={() => { setForgotten(true); writeTask(null); start(async () => { await clearTaskAction(); }); }}><Icon name="close" width={14} height={14}/></button>
+    <button type="button" className="task-end" aria-label={`Forget task: ${task.title}`} onClick={() => { setForgotten(true); endTask(task.href); }}><Icon name="close" width={14} height={14}/></button>
   </section>;
 }
 

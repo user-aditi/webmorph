@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useSyncExternalStore } from "react";
 import { calmMotion } from "./display-settings";
+import { clearTaskAction } from "../../app/portal/student/morph/actions";
 
 /**
  * The task the student is working through: a composed multi-step view, the step they are on, and the pages its
@@ -9,13 +10,45 @@ import { calmMotion } from "./display-settings";
  */
 export type ActiveTask = { owner: string; href: string; title: string; steps: { id: string; stage: string; source: string }[]; at: number };
 
-const KEY = "cm-active-task", EVENT = "cm-active-task";
+const KEY = "cm-active-task", EVENT = "cm-active-task", ENDED = "cm-active-task-ended", REQUEST = "cm-task-request";
 const read = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
 export const subscribeTask = (cb: () => void) => { addEventListener(EVENT, cb); addEventListener("storage", cb); return () => { removeEventListener(EVENT, cb); removeEventListener("storage", cb); }; };
 
 export function writeTask(task: ActiveTask | null) {
-  try { if (task) sessionStorage.setItem(KEY, JSON.stringify(task)); else sessionStorage.removeItem(KEY); } catch { /* Storage unavailable: no task strip. */ }
+  try {
+    if (task) { sessionStorage.setItem(KEY, JSON.stringify(task)); sessionStorage.removeItem(ENDED); } // a new task replaces an ended one
+    else sessionStorage.removeItem(KEY);
+  } catch { /* Storage unavailable: no task strip. */ }
   dispatchEvent(new Event(EVENT));
+}
+
+/**
+ * End the task everywhere: the header strip, Home's "Continue" card (including the copy Home loaded from the
+ * server) and the server's remembered task. One function, so every cross behaves the same.
+ */
+export function endTask(href: string) {
+  try { sessionStorage.setItem(ENDED, href); } catch { /* Storage unavailable. */ }
+  writeTask(null);
+  clearTaskAction().catch(() => undefined);
+}
+/** The address of the task ended in this tab, if no task has started since. */
+export const readEnded = () => { try { return sessionStorage.getItem(ENDED); } catch { return null; } };
+
+/** Same page and query, whatever the encoding ("+" or "%20", parameter order). */
+export function sameView(a: string, b: string) {
+  try {
+    const x = new URL(a, location.origin), y = new URL(b, location.origin);
+    x.searchParams.sort(); y.searchParams.sort();
+    return x.pathname === y.pathname && x.searchParams.toString() === y.searchParams.toString();
+  } catch { return false; }
+}
+/** A request was just made from the search band or the dock. If it asks for the view already on screen (no
+ *  navigation happens), that view becomes the active task again. */
+export const announceRequest = (href: string) => dispatchEvent(new CustomEvent(REQUEST, { detail: href }));
+export function onRequest(cb: (href: string) => void) {
+  const listener = (e: Event) => cb(String((e as CustomEvent).detail ?? ""));
+  addEventListener(REQUEST, listener);
+  return () => removeEventListener(REQUEST, listener);
 }
 
 export function readTask(): ActiveTask | null {

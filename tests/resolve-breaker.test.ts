@@ -1,6 +1,7 @@
 import {beforeEach,describe,expect,it,vi} from "vitest";
 const state=vi.hoisted(()=>({status:"on" as "on"|"offline"|"off",down:0,up:0,calls:0,fail:false}));
 vi.mock("../src/services/redis",()=>({withRedis:async(_fn:unknown,fallback:unknown)=>fallback}));
+vi.mock("../src/services/ai-quota",()=>({reserveAiQuota:async()=>true}));
 vi.mock("../src/services/student-llm",()=>({studentLlmConfig:()=>({ready:true}),IntentProviderError:class extends Error{constructor(public category:string){super(category);}}}));
 vi.mock("../src/morph/server/ai-status",()=>({aiStatus:async()=>state.status,markAiDown:async()=>{state.down++;},markAiUp:async()=>{state.up++;}}));
 vi.mock("../src/morph/server/llm",async()=>{

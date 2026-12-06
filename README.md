@@ -4,44 +4,75 @@
 
 Type *"can I skip tomorrow?"*, *"plan my week"* or *"show my fees"* and CampusMorph composes a task-specific workspace: the right page components, in the right order, with the reasons shown. CampusMorph is the application; **WebMorph** is the reusable intent-driven interface engine underneath it.
 
-> Demonstration university · sample records · not an official institutional service. All three example students are authored data; no real student is represented.
+> Demonstration university · sample records · not an official institutional service. The three example students are authored data; no real student is represented.
 
 | | |
 |---|---|
+| **Live demo** | **<https://campusmorph.onrender.com/>** |
 | Challenge | *WebMorph: interfaces that reconfigure around user intent* |
 | Track | Web Development |
-| Stack | Next.js 16.5 · React 19.3 · TypeScript 5.9 · PostgreSQL 17 + Prisma 7 · Redis 7.4 · Better Auth · zod · Groq (optional) |
-| Status | Runs locally; a free public demo (Render + Neon + Upstash) is prepared but not yet deployed ([section 13](#13-hosting-a-restricted-demo)) |
+| Stack | Next.js 16.5 · React 19.3 · TypeScript 5.9 · PostgreSQL 17 + Prisma 7 · Redis 7.4 · Better Auth · zod · Groq |
+| Demo date | The portal reads its records as of **6 December 2026** (`DEMO_DATE`), so the example term looks the same on every visit |
 
 ---
 
 ## Contents
 
-1. [The problem](#1-the-problem)
-2. [What CampusMorph does](#2-what-campusmorph-does)
-3. [System architecture](#3-system-architecture)
-4. [How one request flows](#4-how-one-request-flows)
-5. [The Morph engine](#5-the-morph-engine)
-6. [Data model](#6-data-model)
-7. [Security and the AI data boundary](#7-security-and-the-ai-data-boundary)
-8. [Performance and resilience](#8-performance-and-resilience)
-9. [Engineering decisions](#9-engineering-decisions)
-10. [Quality and evaluation](#10-quality-and-evaluation)
-11. [Run it locally](#11-run-it-locally)
-12. [Configuration](#12-configuration)
-13. [Hosting a restricted demo](#13-hosting-a-restricted-demo)
-14. [Project structure](#14-project-structure)
-15. [Limits and roadmap](#15-limits-and-roadmap)
+1. [Try it](#1-try-it)
+2. [The problem](#2-the-problem)
+3. [What CampusMorph does](#3-what-campusmorph-does)
+4. [System architecture](#4-system-architecture)
+5. [How one request flows](#5-how-one-request-flows)
+6. [The Morph engine](#6-the-morph-engine)
+7. [Data model](#7-data-model)
+8. [Security and the AI data boundary](#8-security-and-the-ai-data-boundary)
+9. [Performance and resilience](#9-performance-and-resilience)
+10. [Engineering decisions](#10-engineering-decisions)
+11. [Quality and evaluation](#11-quality-and-evaluation)
+12. [Run it locally](#12-run-it-locally)
+13. [Configuration](#13-configuration)
+14. [How the live demo is hosted](#14-how-the-live-demo-is-hosted)
+15. [Project structure](#15-project-structure)
+16. [Limits and roadmap](#16-limits-and-roadmap)
 
 ---
 
-## 1. The problem
+## 1. Try it
+
+There are two ways to see CampusMorph. Both use the same three example students.
+
+| | Live demo | Your own copy (clone) |
+|---|---|---|
+| Where | <https://campusmorph.onrender.com/> | <http://127.0.0.1:3000> on your computer |
+| Sign in | One click as Aarav, Ananya or Kabir | One click as Aarav, Ananya or Kabir, **or** create your own demo account |
+| Your own account | Not offered | Pick a student to start from; you get a private copy of their records to change freely |
+| AI interpreter | On (Groq), with rate limits | On if you add a Groq key; otherwise the rules answer every scripted request |
+| Shared with others | Yes: visitors share the three accounts until the nightly reset | No: your own database |
+| Setup | None | About 10 minutes ([section 12](#12-run-it-locally)) |
+
+**The live demo, in three steps:**
+
+1. Open <https://campusmorph.onrender.com/>. The free server sleeps when idle, so the first visit can take about a minute.
+2. Choose **Aarav**, **Ananya** or **Kabir** on the sign-in page.
+3. Type a request into the search band at the top and press Enter. Good first requests:
+
+| Request | Try it as | What you see |
+|---|---|---|
+| **can I skip tomorrow** | Aarav | Attendance recovery: where he stands, the exact classes needed, tomorrow's sessions, add them as tasks |
+| **plan my week** | Aarav, then Ananya | Same words, different layout: Aarav's short attendance leads; Ananya's plan starts with deadlines |
+| **show my fees** | Kabir | The overdue instalment and the ledger, linked to the fees page |
+| **what is the attendance policy?** | anyone | An answer quoted from the published policy, with its source |
+| **show everything urgent in large text** | anyone | Urgent steps first, in larger text |
+
+Inside a composed view, type a follow-up in the **Refine** box (for example *also show my exams*) to change the current view; the top search band always starts a new task. *Why this layout?* at the bottom shows the score behind every step.
+
+## 2. The problem
 
 Student portals are organised by department, not by task. To answer *"can I skip tomorrow?"* a student opens attendance, the timetable, the calendar and a planner, and then does the arithmetic by hand. Every student sees the same static dashboard, whatever their records say, so urgent things (attendance below 75 %, an overdue fee, an exam in three days) sit beside trivia.
 
 **Target users:** university students (primary) and institutions that run a student portal (secondary).
 
-## 2. What CampusMorph does
+## 3. What CampusMorph does
 
 ### Six student modules, reachable without AI
 
@@ -71,7 +102,7 @@ Every capability is reachable through ordinary navigation with the adaptive laye
 
 **Same words, different student.** *"plan my week"* for Aarav (CS2101 attendance below 75 %) leads with *Needs attention*; for Ananya (attendance on track) it leads with deadlines and placements. The layout comes from the records, not a template.
 
-## 3. System architecture
+## 4. System architecture
 
 ```mermaid
 flowchart LR
@@ -117,7 +148,7 @@ flowchart LR
 
 **Roles of each store.** PostgreSQL is the only source of truth for records. Redis is an accelerator (plan cache, snapshot cache, per-student model limit, preference memory, AI breaker); every read has a 300 ms fallback. The sign-in limits and the AI budget live in PostgreSQL. Measured with Redis unreachable: every page and composed view still rendered (80–180 ms locally), but learning, "Continue where you left off", the caches, the breaker and the per-student model limit pause until it returns. The model is optional: with `LLM_ENABLED=false` every scripted demo request still works on rules.
 
-## 4. How one request flows
+## 5. How one request flows
 
 ```mermaid
 sequenceDiagram
@@ -168,7 +199,7 @@ flowchart TD
 
 Questions take a separate path through `src/morph/knowledge`: an extractive answer quoted from the published source, with a link, or the student's own request status.
 
-## 5. The Morph engine
+## 6. The Morph engine
 
 The engine core lives in `src/morph/engine` and knows nothing about students: a domain supplies a catalogue, its words and live signals, and the engine detects and composes. CampusMorph is one domain; a payments operations console, the brief's "failed transactions" example, is composed by the same code in `tests/engine-domain.test.ts`.
 
@@ -222,7 +253,7 @@ Ordering and layout rules: the primary objective's workflow is the backbone; pin
 
 What stays outside the engine: permissions, ownership and calculations live in the domain's server code (the engine only orders components the domain already renders for the signed-in user); the model prompt and slot schema belong to the domain (`src/morph/server/llm.ts`); preference memory (`src/morph/server/memory.ts`) stores step and objective ids per user and is not yet parameterised by domain.
 
-## 6. Data model
+## 7. Data model
 
 58 Prisma models across 18 additive migrations. The student-facing core:
 
@@ -252,7 +283,7 @@ erDiagram
 
 Reference data (policies, notices, calendar events, offices, facilities) carries provenance. Faculty and office relationships exist only as supporting reference data; there are no staff or admin interfaces.
 
-## 7. Security and the AI data boundary
+## 8. Security and the AI data boundary
 
 **Login identifies; server-owned student membership authorizes.** AI interprets intent; deterministic code controls permissions, calculations, transitions and rendering.
 
@@ -262,7 +293,7 @@ Reference data (policies, notices, calendar events, offices, facilities) carries
 | Prior typed slots (intents, horizon, density…) | Student IDs, cookies, auth headers |
 | Today's date and a static instruction | Database records of any kind |
 
-- **Authentication:** Better Auth email/password sessions. Only the three example students have passwords; the one-click sign-in keeps them on the server. On a hosted demo no account can be created. In a local clone, "Create your own demo account" (`DEMO_SIGNUP=true`, loopback only) makes a student with a private copy of an example student's records, limited per address and in total; the session token is set as an HttpOnly cookie only.
+- **Authentication:** Better Auth email/password sessions. Only the three example students have passwords; the one-click sign-in keeps them on the server. On the live demo no account can be created. In a local clone, "Create your own demo account" (`DEMO_SIGNUP=true`, loopback only) makes a student with a private copy of an example student's records, limited per address and in total; the session token is set as an HttpOnly cookie only.
 - **Authorization:** every student page and API requires active student membership; queries are owner-scoped; cross-student access is blocked and tested.
 - **Requests:** CSRF origin and `sec-fetch-site` checks on mutations; sign-in limits; per-account and per-address model limits; 5 wrong passwords lock an account for 15 minutes.
 - **Hostile input:** `v=`/`s=` view slots are zod-validated with unknown keys rejected, so a forged link cannot add steps or owners. XSS in requests is escaped.
@@ -270,7 +301,7 @@ Reference data (policies, notices, calendar events, offices, facilities) carries
 - **Secrets:** only in git-ignored `.env`; provider keys are tracked by short hash and never logged.
 - **Provider keys:** rotate any key that has been shared outside `.env`, and delete old keys at the provider; replacing a key in `.env` alone does not make a leaked key useless.
 
-## 8. Performance and resilience
+## 9. Performance and resilience
 
 | Measure | Value |
 |---|---|
@@ -284,7 +315,7 @@ Reference data (policies, notices, calendar events, offices, facilities) carries
 
 Server components stream each step inside its own Suspense boundary; `loading.tsx` shows a skeleton at once; a device cookie lets the server size the layout without a client round-trip.
 
-## 9. Engineering decisions
+## 10. Engineering decisions
 
 The decisions that shape the system:
 
@@ -319,12 +350,12 @@ What changed from the original plan:
 | Fifteen panels in a flat grid | Staged workflows and a route stepper | Navigation is task-specific |
 | Model selects components | Model fills slots only; compose is deterministic | Reproducible and explainable |
 
-## 10. Quality and evaluation
+## 11. Quality and evaluation
 
 | Check | Latest result |
 |---|---|
-| Unit tests (Vitest) | 308 passing |
-| Browser tests (Playwright, desktop and phone) | 53 passing, 7 skipped by design |
+| Unit tests (Vitest) | 318 passing |
+| Browser tests (Playwright, desktop and phone) | 55 passing, 7 skipped by design |
 | Accessibility (axe-core) | 17 student pages and sign-in at 390 and 1440 px: no serious or critical violations; keyboard-only journey passes |
 | Typecheck, lint, contract check, production build | Passing |
 | Layout crawl (earlier run, not repeated since) | 41 pages × 11 widths (320–2560 px): no overflow, console or HTTP errors |
@@ -342,30 +373,35 @@ Re-measured without budget contention; the model-alone figure rose from 78.7 %. 
 
 CI (`.github/workflows/ci.yml`) runs migrate, seed, lint, typecheck, contract check, unit tests, build and Playwright against Postgres and Redis service containers on every push.
 
-## 11. Run it locally
+## 12. Run it locally
 
-Requirements: Node 22.13+ (or 24), Docker Desktop with Linux containers.
+Requirements: Node 22.13+ (or 24) and Docker Desktop with Linux containers.
 
 ```powershell
+git clone https://github.com/user-aditi/webmorph.git
+cd webmorph
 npm ci --include=optional
-npm run env:setup          # writes .env with generated secrets, never overwrites an existing one
+npm run env:setup          # writes .env with generated secrets; never overwrites an existing one
 npm run infra:up           # Postgres 17 and Redis 7.4 on loopback
 npm run db:generate
 npm run db:migrate
 npm run db:seed
-npm run portal:provision   # Aarav, Ananya and Kabir; credentials go to git-ignored .local/personas.json
-npm run portal:seed-work
+npm run portal:provision   # Aarav, Ananya and Kabir; passwords go to git-ignored .local/personas.json
+npm run portal:seed-work   # their attendance, coursework, fees and tasks, as of DEMO_DATE
 node node_modules/tsx/dist/cli.mjs scripts/seed-result-components.ts
 npm run dev
 ```
 
-Open <http://127.0.0.1:3000>. The sign-in page offers two ways in (both on by default in a new `.env`):
-- **One click as an example student:** Aarav, Ananya or Kabir, the only provisioned accounts (`DEMO_SIGN_IN=true`).
-- **Create your own demo account:** enter a name, email and password and pick which of the three to start from; you get a private copy of that student's attendance, marks, fees and tasks to change freely (`DEMO_SIGNUP=true`). `npm run demo:reset` deletes these accounts.
+Open <http://127.0.0.1:3000>. The sign-in page offers two ways in, both on by default:
 
-Both work only on a loopback address. Your clone has its own database and its own generated passwords; nothing is shared with the hosted demo. To turn the AI interpreter on, add a Groq key as `LLM_API_KEY` and set `LLM_ENABLED=true`; without it everything runs on the rules.
+- **One click as an example student:** Aarav, Ananya or Kabir (`DEMO_SIGN_IN=true`).
+- **Create your own demo account:** a name, an email, a password, and which of the three students to start from. You get a private copy of that student's attendance, marks, fees and tasks (`DEMO_SIGNUP=true`). `npm run demo:reset` deletes these accounts.
 
-Before a presentation:
+Both work only on a loopback address. Your copy has its own database and passwords; nothing is shared with the live demo. To turn on the AI interpreter, put a Groq key in `.env` as `LLM_API_KEY` and set `LLM_ENABLED=true`; without it, the rules answer.
+
+The academic date is `DEMO_DATE=2026-12-06` in a new `.env`. If you change it, run `npm run portal:seed-work` again and restart.
+
+### Before a presentation
 
 ```powershell
 npm run build
@@ -373,39 +409,39 @@ npm start
 npm run demo:check -- --reset
 ```
 
-`demo:check` verifies Postgres, Redis, each student's story precondition, the AI interpreter and the server, and prints the scripted URLs. `--reset` clears sign-in counters, the AI breaker and the example students' Morph memory, so nothing learned in a rehearsal leaks into the demo. It prints no credentials.
+`demo:check` checks Postgres, Redis, each student's story, the AI interpreter and the server, and prints the scripted links. `--reset` clears sign-in counters, the AI breaker and what the example students' views learned in rehearsal. It prints no passwords.
 
-Sign in as Aarav in one browser profile and Ananya in another before starting; sessions last a day. Every scripted step below also works with `LLM_ENABLED=false`.
+Sign in as Aarav in one browser profile and Ananya in another before you start. Every scripted step below also works with `LLM_ENABLED=false`.
 
 ### The 90-second demo
 
 | Time | Do | Say |
 |---|---|---|
-| 0:00 | Aarav's Home, default view. | "A normal student dashboard: attendance, exams, CGPA, fees, today, tasks, calendar, notices." |
-| 0:08 | Click the top bar and type **show my fees** slowly. Don't press Enter yet. | "As I type, the dropdown shows the detected objective and its steps. That runs in the browser, on the same deterministic code as the server." |
+| 0:00 | Aarav's Home. | "A normal student dashboard: attendance, exams, CGPA, fees, today, tasks, calendar, notices." |
+| 0:08 | Click the search band and type **show my fees** slowly. Don't press Enter yet. | "As I type, the dropdown shows the detected objective and its steps. That runs in the browser, on the same deterministic code as the server." |
 | 0:20 | Press **Enter**. | "The workspace is built around the task: the fee summary, then the ledger, each linked to its source page. *Why this layout?* shows the score behind every step." |
-| 0:32 | In the dock under the header, type **also show my exams**. Note the "Will change: Adds Exam preparation" preview, then press Enter. | "The top bar always starts a new task. Follow-ups happen in this dock and refine the current view." |
-| 0:40 | Click **Dashboard** in the dock, then type **plan my week** and press Enter. | "Aarav's records flag CS2101 attendance below 75 %, so *Needs attention* is added ahead of the plan, with the reason shown." |
+| 0:32 | In the Refine box under the header, type **also show my exams**. Note the "Will change" preview, then press Enter. | "The top bar always starts a new task. Follow-ups happen here and refine the current view." |
+| 0:40 | Click **Dashboard**, then type **plan my week** and press Enter. | "Aarav's records flag CS2101 attendance below 75 %, so *Needs attention* comes first, with the reason shown." |
 | 0:55 | Switch to Ananya's window and run **plan my week**. | "Same words, different student. Her attendance is healthy, so the plan starts with deadlines." |
-| 1:08 | Type **what is the attendance policy?** and press Enter. | "Questions get an extractive answer quoted from the published policy, with a source link. The model never writes facts." |
-| 1:18 | Point at the dot on the search bar's corner. | "It shows whether the AI interpreter is on. If the provider fails, a breaker switches to local rules for two minutes and the dot turns orange." |
-| 1:25 | Optional: type **I want to upload my resume**, then narrow the window to phone width. | "A single job gets a single step. On a phone the same steps become a deck you swipe through." |
+| 1:08 | Type **what is the attendance policy?** and press Enter. | "Questions get an answer quoted from the published policy, with a source link. The model never writes facts." |
+| 1:18 | Point at the dot on the search band's corner. | "It shows whether the AI interpreter is on. If the provider fails, a breaker switches to local rules for two minutes and the dot turns orange." |
+| 1:25 | Optional: type **I want to upload my resume**, then narrow the window to phone width. | "A single job gets a single step. On a phone the steps become a deck you swipe through." |
 
-Backup requests: **can I skip tomorrow** (Aarav, attendance recovery with tomorrow's classes), **how am I doing** (Aarav, performance and placement eligibility), **show everything urgent in large text** (any student).
+Backup requests: **can I skip tomorrow** (Aarav), **how am I doing** (Aarav), **show everything urgent in large text** (anyone).
 
 | If | Then |
 |---|---|
-| Sign-in says "too many attempts" | Wait 60 s, or run `npm run demo:check -- --reset`. Behind a proxy set `AUTH_TRUSTED_IP_HEADER`. |
+| Sign-in says "too many attempts" | Wait 60 s, or run `npm run demo:check -- --reset`. |
 | The AI provider is slow or down | Nothing to do: the breaker routes to rules and the dot turns orange. |
-| Redis is down | Pages and Morph still work; memory, caches and the breaker are off. Restart with `npm run infra:up`. |
-| A story precondition warns in `demo:check` | Set `DEMO_DATE`, re-run `npm run portal:seed-work`, or use the backup requests. |
+| Redis is down | Pages and Morph still work; memory, caches and the breaker pause. Restart with `npm run infra:up`. |
+| `demo:check` warns about a story | Re-run `npm run portal:seed-work` and restart, or use the backup requests. |
 
 ### The three example students
 
 | Student | Story | Shows |
 |---|---|---|
 | Aarav | B.Tech CSE, sem 3, six subjects. CS2101 and CS2102 below 75 %, two assignments overdue, CGPA 7.59, fees due 15 Dec, one placement application | Urgency changes the layout; attendance recovery; coursework |
-| Ananya | B.Tech ECE, sem 5. 89–98 % attendance, CGPA 9.55, fees cleared, interviewing | The same request composes differently: deadlines and placements lead |
+| Ananya | B.Tech ECE, sem 5. Attendance on track, CGPA 9.55, fees cleared, interviewing | The same request composes differently: deadlines and placements lead |
 | Kabir | BBA, sem 3. One backlog, CGPA 6.24, two subjects below 75 %, tuition overdue | A different programme, timetable and eligibility outcome |
 
 ### Verification
@@ -419,9 +455,9 @@ npm run build
 npm run test:e2e
 ```
 
-Browser tests need a build, running infrastructure and Chromium (`npx playwright install chromium`). They use a separate `_e2e` database and are pinned to `DEMO_DATE=2026-12-05`.
+Browser tests need a build, running infrastructure and Chromium (`npx playwright install chromium`). They use a separate `_e2e` database and their own fixed date, `2026-12-05`.
 
-## 12. Configuration
+## 13. Configuration
 
 All settings live in `.env` (see `.env.example`). Never commit it.
 
@@ -435,73 +471,64 @@ All settings live in `.env` (see `.env.example`). Never commit it.
 | `LLM_API_KEY`, `LLM_API_KEYS` | One key plus up to seven more for failover |
 | `LLM_REQUESTS_PER_MINUTE`, `LLM_REQUESTS_PER_DAY` | Site-wide provider budget |
 | `AI_PER_ACCOUNT_MINUTE`, `AI_PER_ACCOUNT_DAY`, `AI_PER_IP_MINUTE`, `AI_PER_IP_DAY` | Per-visitor model limits (defaults 5, 40, 10, 80; per-address ones need `AUTH_TRUSTED_IP_HEADER`) |
-| `DEMO_SIGN_IN` | One-click example sign-in (local, or a restricted demo host); on by default in a new `.env` |
-| `DEMO_ACCOUNTS` | Hosted demo only: the JSON of `.local/hosted-personas.json`, read by the server for one-click sign-in |
-| `DEMO_SEED_REMOTE` | Set to `true` for a single command to let the demo scripts write to the hosted demo database |
-| `DEMO_DATE` | Fix the academic date (YYYY-MM-DD) so the example term never goes stale |
-| `DEMO_HOST` | Allow a public HTTPS origin with the general sign-up refused |
-| `DEMO_SIGNUP` | "Create your own demo account" at `/signup`, starting from a copy of an example student (loopback only, never on a hosted demo); `DEMO_SIGNUP_PER_IP_HOUR`, `DEMO_SIGNUP_MAX` |
+| `DEMO_DATE` | The academic date (YYYY-MM-DD); `2026-12-06` in a new `.env` and on the live demo. Empty means today's real date |
+| `DEMO_SIGN_IN` | One-click sign-in as the example students |
+| `DEMO_SIGNUP` | "Create your own demo account" at `/signup` (loopback only, never on the live demo); limits `DEMO_SIGNUP_PER_IP_HOUR`, `DEMO_SIGNUP_MAX` |
+| `DEMO_HOST` | Allow a public HTTPS origin with account creation refused |
+| `DEMO_ACCOUNTS` | Live demo only: the JSON of `.local/hosted-personas.json`, read by the server for one-click sign-in |
+| `DEMO_SEED_REMOTE` | Set to `true` for one command to let the demo scripts write to the live demo database |
 
-## 13. Hosting a restricted demo
+## 14. How the live demo is hosted
 
-A public link for evaluators, with no cloning. It offers only the three example students (Aarav, Ananya, Kabir), signed in with one click; nobody can create an account there. The AI interpreter is on, behind rate limits. A nightly job puts the three students back to their seeded state. Prepared and tested locally; not deployed yet.
-
-### Free stack
+<https://campusmorph.onrender.com/> runs the same code with `DEMO_HOST=true`. It offers only the three example students, signed in with one click; nobody can create an account there. The AI interpreter is on, behind rate limits. Every night the three students go back to their seeded state.
 
 | Piece | Service (free plan) | Role |
 |---|---|---|
-| App | [Render](https://render.com) web service, deployed from GitHub on every push to `main` (`render.yaml`) | Runs `next start` over HTTPS at `https://<name>.onrender.com` |
-| Database | [Neon](https://neon.tech) PostgreSQL | Records; 0.5 GB is plenty |
-| Cache | [Upstash](https://upstash.com) Redis | Plan cache, memory, limits (the app still works if it is unreachable) |
-| AI | [Groq](https://console.groq.com) API key (free tier) | Interprets requests the rules are unsure about |
-| Nightly reset | GitHub Actions (`.github/workflows/demo-reset.yml`) | Removes what visitors added and re-seeds the example students |
+| App | [Render](https://render.com) web service from `render.yaml`, redeployed on every push to `main` | Runs `next start` over HTTPS |
+| Database | [Neon](https://neon.tech) PostgreSQL | Records |
+| Cache | [Upstash](https://upstash.com) Redis | Plan cache, memory, limits (the app still works without it) |
+| AI | [Groq](https://console.groq.com) | Interprets requests the rules are unsure about |
+| Nightly reset | GitHub Actions (`.github/workflows/demo-reset.yml`, 03:00 India time) | Removes what visitors added and re-seeds the three students |
 
-What the code enforces on a demo host (`DEMO_HOST=true`):
-- `AUTH_BASE_URL` may be a public origin, but only over `https:`.
-- `/api/auth/sign-up/email` returns 404, and only sign-in, sign-out and the session are reachable under `/api/auth`.
-- Only the three students can sign in. The teaching staff exist as records (they teach the class groups and post updates) with no password.
-- Creating an account is refused: `/signup` and `/api/demo-sign-up` answer 404 on a demo host whatever `DEMO_SIGNUP` says (that option is for a local clone).
-- AI limits, all in PostgreSQL: the site-wide provider budget (`LLM_REQUESTS_PER_MINUTE`/`_PER_DAY`, 10 and 300 in `render.yaml`), then per address 10 a minute and 80 a day (`AI_PER_IP_*`, from the client address Render forwards). Because everyone shares the three accounts, `render.yaml` sets the per-account caps equal to the site budget. Over any limit the rules answer instead; nothing fails.
-- With `DEMO_SIGN_IN=true` the sign-in page shows the three example students. The browser sends only which student; the server signs in with the password from `DEMO_ACCOUNTS`, and only for requests from its own origin.
-- The demo scripts write to a non-local database only when `DEMO_SEED_REMOTE=true` is set, and never in production mode.
+What the code enforces with `DEMO_HOST=true`:
 
-### Steps
+- `AUTH_BASE_URL` may be public, but only over `https:`.
+- Only sign-in, sign-out and the session are reachable under `/api/auth`; `/signup` and `/api/demo-sign-up` answer 404.
+- Only the three students have passwords. The browser sends only which student; the server signs in with the password from `DEMO_ACCOUNTS`, and only for requests from its own origin.
+- AI limits, in PostgreSQL: the site budget (10 a minute, 300 a day in `render.yaml`), then per address 10 a minute and 80 a day. Over any limit the rules answer; nothing fails.
+- The demo scripts write to a remote database only with `DEMO_SEED_REMOTE=true`, and never in production mode.
 
-1. **Neon:** create a project (region near you, e.g. Singapore). Copy the connection string with connection pooling **off** (the direct one, without `-pooler`); it ends in `?sslmode=require`.
+Things to know:
+
+- The free Render service sleeps after 15 minutes without visits; the next visit takes about a minute.
+- Visitors share the three accounts, so they can see each other's tasks, uploads and requests until the nightly reset. Uploads are limited to PDF and DOCX and are always downloaded, never opened inline.
+- If the Groq key is missing or the budget runs out, every scripted request still works on the rules; the dot on the search band shows the AI state.
+- GitHub pauses scheduled workflows after 60 days without repository activity; re-enable it from the Actions tab.
+
+<details>
+<summary>Setting up your own hosted copy</summary>
+
+1. **Neon:** create a project and copy the direct connection string (without `-pooler`, ending in `?sslmode=require`).
 2. **Upstash:** create a Redis database and copy its `rediss://` URL.
-3. **Fill the database from your computer** (PowerShell, in the project folder; the variables last only for this terminal):
+3. **Fill the database** from the project folder (PowerShell; the variables last only for this terminal):
    ```powershell
    $env:DATABASE_URL="<Neon connection string>"
    $env:REDIS_URL="<Upstash rediss:// URL>"
-   $env:AUTH_BASE_URL="https://campusmorph.onrender.com"
+   $env:AUTH_BASE_URL="https://<service-name>.onrender.com"
    $env:DEMO_HOST="true"
-   $env:DEMO_DATE="2026-12-03"
+   $env:DEMO_DATE="2026-12-06"
    $env:DEMO_SEED_REMOTE="true"
    npm run demo:hosted-setup
    ```
-   This runs the migrations and the university seed, creates the three students with new passwords (the teaching staff get no password), and seeds their records. The passwords go to `.local/hosted-personas.json` (git-ignored, separate from your local `personas.json`). Close the terminal afterwards.
-4. **Render:** New → Blueprint → connect this GitHub repository. Render reads `render.yaml` and asks for:
-   - `DATABASE_URL`: the Neon string; `REDIS_URL`: the Upstash URL;
-   - `AUTH_BASE_URL`: `https://<service-name>.onrender.com` (if Render gives the service a different address, update this and redeploy);
-   - `DEMO_ACCOUNTS`: paste the whole contents of `.local/hosted-personas.json`;
-   - `LLM_API_KEY`: a Groq key made only for this demo (optionally more in `LLM_API_KEYS`, comma separated).
+   This migrates and seeds the database, creates the three students with new passwords in `.local/hosted-personas.json` (git-ignored) and seeds their records.
+4. **Render:** New → Blueprint → this repository. Fill in `DATABASE_URL`, `REDIS_URL`, `AUTH_BASE_URL`, `DEMO_ACCOUNTS` (the whole contents of `.local/hosted-personas.json`) and `LLM_API_KEY` (a Groq key made only for this demo). Render generates `AUTH_SECRET`.
+5. **Nightly reset:** in GitHub → Settings → Secrets and variables → Actions, add `DEMO_DATABASE_URL` and `DEMO_REDIS_URL`, then run "Reset hosted demo" once from the Actions tab.
 
-   `AUTH_SECRET` is generated by Render. Every later push to `main` redeploys and applies new migrations.
-5. **Nightly reset:** in GitHub → Settings → Secrets and variables → Actions, add secrets `DEMO_DATABASE_URL` (Neon) and `DEMO_REDIS_URL` (Upstash). Run "Reset hosted demo" once from the Actions tab to check it. You can run the same reset locally with the step 3 variables and `npm run demo:reset`.
+The same app also runs on one Linux VM with `compose.yaml`, systemd (`deploy/campusmorph.service.example`) and Caddy (`deploy/Caddyfile.example`).
 
-### Things to know
+</details>
 
-- The free Render service sleeps after 15 minutes without visits; the next visit takes about a minute to wake it.
-- Everyone shares the three accounts, so visitors see each other's tasks, uploads and requests until the nightly reset. Uploads are limited to PDF and DOCX and are always downloaded, never opened inline.
-- If the Groq key is missing or the budget runs out, every scripted request still works on the rules; the dot on the search bar shows the AI state.
-- GitHub pauses scheduled workflows after 60 days without repository activity; re-enable it from the Actions tab.
-- Keep the demonstration disclosure visible: the footer's "About this demo" and the "Demo date" label.
-
-### Alternative: your own server
-
-The same app runs on one Linux VM with Postgres and Redis from `compose.yaml`, `next start` under systemd (`deploy/campusmorph.service.example`) and Caddy for HTTPS (`deploy/Caddyfile.example`). Clone the repository, run `npm ci --include=optional` and `npm run env:setup`, set `AUTH_BASE_URL=https://<your-domain>`, `DEMO_HOST=true`, `DEMO_SIGN_IN=true`, `LLM_ENABLED=true` with `LLM_API_KEY`, `DEMO_DATE` and `AUTH_TRUSTED_IP_HEADER=x-forwarded-for` in `.env`, then follow [Run it locally](#11-run-it-locally) from `infra:up` and `npm run build`. Because the database is local there, no `DEMO_SEED_REMOTE` or `DEMO_ACCOUNTS` is needed.
-
-## 14. Project structure
+## 15. Project structure
 
 ```
 src/
@@ -523,16 +550,15 @@ scripts/                   env setup, provisioning, seeds, demo:check, contract 
 tests/                     Vitest unit tests; tests/e2e Playwright suites
 fixtures/                  university reference data, synthetic records, evaluation sets
 deploy/                    Caddyfile and systemd unit examples for a self-hosted demo
-render.yaml                Render blueprint for the free hosted demo
+render.yaml                Render blueprint for the live demo
 ```
 
-## 15. Limits and roadmap
+## 16. Limits and roadmap
 
-Not claimed: real payments, automatic company applications, official attendance or result lifecycles, grade prediction, a public deployment, or a screen-reader audit.
+Not claimed: real payments, automatic company applications, official attendance or result lifecycles, grade prediction, or a screen-reader audit.
 
 Next, in order:
-1. An independent held-out evaluation set, written by someone other than the rules' author (the clean rerun is done).
+1. An independent held-out evaluation set, written by someone other than the rules' author.
 2. A manual screen-reader pass (the axe audit, keyboard-only test and remembered display settings are done).
 3. Named saved workspaces.
 4. More steps (requests, campus events) and preference decay.
-5. Deploying the hosted demo described in section 13.

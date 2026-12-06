@@ -1,4 +1,4 @@
-// Returns the three example students to their seeded state, for a shared demo that anyone can use (README §13).
+// Returns the three example students to their seeded state, for a shared demo that anyone can use (README §14).
 // Removes what visitors added (tasks, uploads, placement profile and applications, service requests), sign-in
 // counters, the AI breaker and the students' Morph memory, and deletes every visitor account (DEMO_SIGNUP). `npm run demo:reset` then rebuilds the seeded records.
 // Same database rules as the seeds: local, or the hosted demo with DEMO_SEED_REMOTE=true. Prints counts only.

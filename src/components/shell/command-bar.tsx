@@ -10,6 +10,7 @@ import { classDayQuestion } from "../../morph/day-question";
 import { enrolmentQuestion, asTitle } from "../../morph/enrolment";
 import type { AiStatus } from "../../morph/server/ai-status";
 import { useCurrentView } from "../../morph/current-view";
+import { announceRequest } from "./active-task";
 
 type Recent = { q: string; intent: IntentId };
 
@@ -95,8 +96,9 @@ export function CommandBar({ recent, predicted = [], today, ai }: { recent: Rece
   function go(text: string) {
     const q = text.trim(); if (!q) return;
     setOpen(false); input.current?.blur(); setQuery("");
-    const page = pageFor(q);
-    startTransition(() => router.push(page ? page.href : morphHref(q)));
+    const page = pageFor(q), href = page ? page.href : morphHref(q);
+    announceRequest(href);
+    startTransition(() => router.push(href));
   }
   function choose(item: { q: string; href?: string }) {
     if (item.href) { setOpen(false); setQuery(""); startTransition(() => router.push(item.href!)); return; }

@@ -23,7 +23,7 @@ type Credentials = { version: 1; origin: string; accounts: Record<string, { emai
 
 function assertLocalOnly() {
   if(process.env.WEBMORPH_E2E==="1")assertBrowserTestDatabase(getServerEnv().DATABASE_URL);
-  getAuthOrigin(); // Throws unless the auth origin is loopback, or HTTPS on a restricted demo host (README §13).
+  getAuthOrigin(); // Throws unless the auth origin is loopback, or HTTPS on a restricted demo host (README §14).
   assertSeedTarget(getServerEnv().DATABASE_URL, "Persona provisioning");
 }
 function readCredentials(): Credentials {

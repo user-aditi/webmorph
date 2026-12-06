@@ -1327,7 +1327,7 @@ details.request-kind { font: 400 .92rem/1.5 var(--font-ui); text-transform: none
 .command form { height: var(--cmd-h); border-radius: 16px; border-color: var(--line-2); box-shadow: var(--shadow-2); padding-left: 18px; transition: height .2s var(--ease), border-color .2s, box-shadow .2s; }
 .command form input { font-size: 1rem; }
 .command-go { height: calc(var(--cmd-h) - 14px); background: var(--signal); color: var(--ink); padding: 0 16px; }
-.command-go:disabled { background: var(--ink); }
+.command-go:disabled { background: var(--surface-2); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); opacity: 1; }
 .command-pop { top: calc(var(--cmd-h) + 8px); }
 /* The AI state is a dot on the search bar's corner; the popover footer spells it out. */
 .command form { position: relative; }
@@ -1719,3 +1719,7 @@ input[type="file"]::file-selector-button:hover { border-color: var(--ink-2); }
 .story-option input { margin-top: 3px; accent-color: var(--signal); }
 .story-option span { display: grid; gap: 2px; }
 .story-option small { color: var(--muted); font-size: .8rem; }
+
+/* Header right side never shrinks its controls; the Planner icon keeps its size. */
+.topbar-right { flex: none; }
+.topbar-planner, .topbar-planner svg { flex: none; }

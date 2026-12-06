@@ -2,8 +2,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { Icon } from "../ui/icon";
-import { clearTaskAction } from "../../app/portal/student/morph/actions";
-import { readTaskView, revealStep, subscribeTask, taskStepHref, writeTask, type ActiveTask } from "./active-task";
+import { endTask, readTaskView, revealStep, subscribeTask, taskStepHref, type ActiveTask } from "./active-task";
 
 /**
  * The task in the header. In the task's own view it names the step you are on, with Back and Next; on any other
@@ -15,7 +14,7 @@ export function TaskStrip({ task }: { task: ActiveTask | null }) {
   const n = task.steps.length, at = Math.min(task.at, n - 1), step = task.steps[at];
   // Until the workspace has marked its view (the first paint after loading), the address says where we are.
   const inTask = view ? view === task.href : location.pathname + location.search === task.href;
-  const end = <button type="button" className="task-end" aria-label={`End task: ${task.title}`} onClick={() => { writeTask(null); clearTaskAction().catch(() => undefined); }}><Icon name="close" width={14} height={14}/></button>;
+  const end = <button type="button" className="task-end" aria-label={`End task: ${task.title}`} onClick={() => endTask(task.href)}><Icon name="close" width={14} height={14}/></button>;
   if (inTask) return <div className="task-strip" role="navigation" aria-label="Current task">
     <span className="task-title"><Icon name="layers" width={14} height={14}/>{task.title}</span>
     <span className="task-step">Step {at + 1} of {n} · <b>{step.stage}</b></span>

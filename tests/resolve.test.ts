@@ -3,6 +3,7 @@ const model=vi.hoisted(()=>({next:null as unknown}));
 vi.mock("../src/services/redis",()=>({withRedis:async(_fn:unknown,fallback:unknown)=>fallback}));
 vi.mock("../src/services/student-llm",()=>({studentLlmConfig:()=>({ready:true}),IntentProviderError:class extends Error{category="other";}}));
 vi.mock("../src/morph/server/llm",()=>({interpretWithModel:async()=>model.next}));
+vi.mock("../src/services/ai-quota",()=>({reserveAiQuota:async()=>true}));
 import {resolveIntent} from "../src/morph/server/resolve";
 import {detect} from "../src/morph/detect";
 const enrolled=[{code:"CS2101",title:"Data Structures and Algorithms"},{code:"CS2102",title:"Computer Organization and Architecture"}];
