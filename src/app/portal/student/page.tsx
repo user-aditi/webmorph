@@ -9,12 +9,18 @@ import { latestNotices, upcomingEvents, calendarCategoryLabels } from "../../../
 import { studentOfferingScope } from "../../../domain/student-academics";
 import { formatCharge } from "../../../contracts/portal-work";
 import { TaskList } from "../../../components/student/task-list";
-import { readSnapshot } from "../../../morph/server/snapshot";
+import { readSnapshot, signalsFrom } from "../../../morph/server/snapshot";
 import { Icon } from "../../../components/ui/icon";
 import { attendancePercent } from "../../../domain/percent";
 import { pageFor } from "../../../morph/navigate";
-import { readHistory, readLastTask } from "../../../morph/server/memory";
-import { indiaClock, predict, predictContext } from "../../../morph/predict";
+import { readDismissed, readHistory, readLastTask } from "../../../morph/server/memory";
+import { attentionFor, indiaClock, predict, predictContext } from "../../../morph/predict";
+import { AttentionCard } from "../../../components/student/attention-card";
+import { SavedViews } from "../../../components/student/saved-views";
+import { HomeRearrange } from "../../../components/student/home-rearrange";
+import { savedViewsAtStep } from "../../../morph/server/saved-at-step";
+import { compose } from "../../../morph/compose";
+import { detect } from "../../../morph/detect";
 import { ago } from "../../../morph/learned";
 import { ContinueTask, Suggestions } from "../../../components/student/continue-task";
 import { academicNow } from "../../../services/clock";
@@ -51,15 +57,22 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
   const snapshot = await readSnapshot(access.active, access.user.id);
 
   const weekday = new Date(snapshot.today + "T12:00:00Z").getUTCDay();
-  const [tasks, notices, slots, events, openRequests, history, lastTask] = await Promise.all([
+  const [tasks, notices, slots, events, openRequests, history, lastTask, saved] = await Promise.all([
     listTasks(access.user.id), latestNotices(3),
     db.studentTimetableSlot.findMany({ where: { offering: studentOfferingScope(access.active), weekday }, include: { offering: { include: { course: true } } }, orderBy: { startMinute: "asc" } }),
     upcomingEvents(5),
     db.portalRequest.count({ where: { studentMembershipId: access.active.id, institutionId: access.active.institutionId, status: { in: ["submitted", "in_review", "needs_information"] } } }),
-    readHistory(access.user.id), readLastTask(access.user.id),
+    readHistory(access.user.id), readLastTask(access.user.id), savedViewsAtStep(access.active, access.user.id),
   ]);
   const clockInfo = clockNow(lastTask?.when ?? null);
-  const suggested = predict(predictContext(snapshot), history, clockInfo, 4);
+  const context = predictContext(snapshot);
+  // The most pressing situation past a threshold leads Home, with the plan it opens (D2). Dismissed ones stay hidden.
+  const pressingAll = attentionFor(context);
+  const dismissed = await readDismissed(access.user.id, pressingAll.map((a) => a.key));
+  const pressing = pressingAll.find((a) => !dismissed.has(a.key)) ?? null;
+  const pressingSlots = pressing ? detect(pressing.q).slots : null;
+  const pressingStages = pressingSlots ? compose(pressingSlots, signalsFrom(snapshot, pressingSlots.targetBasisPoints)).steps.map((s) => s.stage) : [];
+  const suggested = predict(context, history, clockInfo, 5).filter((p) => p.intent !== pressing?.intent).slice(0, 4);
   const hour = Number(new Date().toLocaleString("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }));
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const first = access.user.name.split(" ")[0];
@@ -132,11 +145,14 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
         <p className="home-date">{academicNow().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}</p>
         <ViewTransition name="home-title"><h1>{greeting}, {first}</h1></ViewTransition>
       </div>
-      <span className={"home-status" + (attention ? " warn" : "")}><span className="dot" aria-hidden="true"/>{attention ? `${attention} thing${attention === 1 ? "" : "s"} need${attention === 1 ? "s" : ""} your attention` : "You’re all caught up"}</span>
+      <div className="home-head-tools"><HomeRearrange/>
+      <span className={"home-status" + (attention ? " warn" : "")}><span className="dot" aria-hidden="true"/>{attention ? `${attention} thing${attention === 1 ? "" : "s"} need${attention === 1 ? "s" : ""} your attention` : "You’re all caught up"}</span></div>
     </header>
+    {pressing && <AttentionCard item={pressing} stages={pressingStages}/>}
     <div className="home-next">
       <ContinueTask owner={access.user.id} saved={lastTask} savedAgo={clockInfo.savedAgo}/>
       <Suggestions items={suggested}/>
+      <SavedViews views={saved}/>
     </div>
     <nav className="glance" aria-label="At a glance">{glanceWidgets.map((id) => widget(id, glanceCard[id]))}</nav>
     <div className="home-row">{widget("today", section.today)}{widget("tasks", section.tasks)}</div>

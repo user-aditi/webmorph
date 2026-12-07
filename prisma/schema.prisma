@@ -481,6 +481,7 @@ model Membership {
   feeLines StudentFeeLine[]
   attendanceMarks StudentAttendanceMark[]
   releasedResults StudentResult[]
+  savedViews SavedView[]
 
   @@unique([id, institutionId])
   @@unique([userId, institutionId, role])
@@ -1074,4 +1075,20 @@ model StudentResult {
  origin String @default("project_authored")
  @@unique([studentMembershipId,offeringId,attempt])
  @@index([studentMembershipId,status])
+}
+
+/// A composed view the student saved by name (W-088, document 32 D1). Holds the request text and the encoded
+/// slots only, never records; re-validated against the catalog when opened. Owned by the student membership.
+model SavedView {
+  id                  String     @id @default(cuid())
+  studentMembershipId String
+  student             Membership @relation(fields: [studentMembershipId], references: [id], onDelete: Cascade)
+  name                String
+  query               String
+  slots               String
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  @@unique([studentMembershipId, name])
+  @@index([studentMembershipId, updatedAt])
 }

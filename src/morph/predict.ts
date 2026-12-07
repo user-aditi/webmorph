@@ -60,6 +60,26 @@ export function predict(ctx: PredictContext, history: PredictHistory, clock: { h
   return [...best.values()].slice(0, limit);
 }
 
+export type Attention = { key: string; intent: IntentId; q: string; headline: string; action: string };
+
+/**
+ * What Home should lead with before the student asks (document 32 D2): only records past a stated threshold, most
+ * pressing first. An exam within 3 days; attendance below 75 % in a subject with a class tomorrow; an overdue fee.
+ * Each key names the situation, so dismissing one does not hide a different one later.
+ */
+export function attentionFor(ctx: PredictContext): Attention[] {
+  const out: (Attention & { rank: number })[] = [];
+  if (ctx.exam && ctx.exam.days <= 3) {
+    const when = ctx.exam.days === 0 ? "today" : ctx.exam.days === 1 ? "tomorrow" : `in ${ctx.exam.days} days`;
+    out.push({ key: `exam:${ctx.exam.code}`, intent: "exam_prep", q: `Prepare me for my ${ctx.exam.code} exam`, headline: `Your ${ctx.exam.code} exam is ${when}`, action: "Open exam preparation", rank: 3 - ctx.exam.days / 10 });
+  }
+  if (ctx.lowAttendance && ctx.tomorrowLow)
+    out.push({ key: `attendance:${ctx.lowAttendance.code}`, intent: "attendance_recovery", q: "Can I skip tomorrow?", headline: `${ctx.lowAttendance.code} is at ${ctx.lowAttendance.percent.toFixed(1)}% and you have it tomorrow`, action: "Open recovery plan", rank: 2 + (75 - ctx.lowAttendance.percent) / 100 });
+  if (ctx.fees.overdue)
+    out.push({ key: "fees:overdue", intent: "fees", q: "How much fee is pending?", headline: "A fee payment is overdue", action: "Open fee plan", rank: 1 });
+  return out.sort((a, b) => b.rank - a.rank).map(({ rank: _, ...a }) => a); // eslint-disable-line @typescript-eslint/no-unused-vars
+}
+
 /** The prediction context from the student's snapshot (numbers, codes and dates only). */
 export function predictContext(s: {
   today: string; attendance: { code: string; percent: number | null }[]; exams: { code: string; days: number }[];

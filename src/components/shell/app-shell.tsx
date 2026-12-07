@@ -27,7 +27,7 @@ export function Logo({ size = 30 }: { size?: number }) {
 }
 
 /** One navigation, across the top on every page; a drawer on phones. */
-export function AppShell({ name, userId, recent, predicted, today, demo = null, display, ai, children }: { name: string; userId: string; recent: { q: string; intent: IntentId }[]; predicted: { q: string; intent: IntentId; reason: string }[]; today: string; demo?: string | null; display: Display; ai: AiStatus; children: React.ReactNode }) {
+export function AppShell({ name, userId, recent, predicted, today, demo = null, display, ai, saved = [], children }: { name: string; userId: string; recent: { q: string; intent: IntentId }[]; predicted: { q: string; intent: IntentId; reason: string }[]; today: string; demo?: string | null; display: Display; ai: AiStatus; saved?: { name: string; href: string }[]; children: React.ReactNode }) {
   const path = usePathname();
   // The drawer belongs to the path it was opened on, so navigating closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -86,9 +86,9 @@ export function AppShell({ name, userId, recent, predicted, today, demo = null, 
         </div>
       </div>
       <div className="command-band">
-        <CommandBar recent={recent} predicted={predicted} today={today} ai={ai}/>
+        <CommandBar recent={recent} predicted={predicted} today={today} ai={ai} saved={saved}/>
       </div>
-      <TaskStrip task={task}/>
+      <div className="task-slot"><TaskStrip task={task}/></div>
       <DisplaySync display={display}/>
     </header>
     {open && <button type="button" className="drawer-scrim" aria-label="Close navigation" tabIndex={-1} onClick={() => setOpen(false)}/>}

@@ -35,6 +35,21 @@ export function ruleConfidence<I extends string>(ranked: Scored<I>[], chosen: I[
   return compound ? 0.8 : best === 0 ? 0 : Math.min(1, (best / 4) * (1 - second / (best * 2.2)) + (best >= 5 ? 0.15 : 0));
 }
 
+/**
+ * Objectives named clause by clause ("what do I owe and when is my next exam", "my week, plus my fees"). Each clause
+ * is scored on its own and gives its best objective if it scores at least 2 (one explicit word, such as "owe"). Returns the distinct objectives in the
+ * order they are mentioned; two or more mean a compound request, even when one clause is worded more strongly.
+ */
+export const CLAUSE_SPLIT = /\s*(?:,|;|\band\b(?: also\b)?|\bplus\b|\bas well as\b|\balong with\b|\btogether with\b|\bthen\b|\balso\b)\s*/;
+export function clauseIntents<I extends string>(lexicon: Lexicon<I>, text: string, order: readonly I[] = Object.keys(lexicon) as I[]): I[] {
+  const found: I[] = [];
+  for (const clause of text.split(CLAUSE_SPLIT).filter((c) => c.trim().length > 2)) {
+    const best = rankIntents(lexicon, scoreIntents(lexicon, clause, order), clause)[0];
+    if (best && best.score >= 2 && !found.includes(best.intent)) found.push(best.intent);
+  }
+  return found;
+}
+
 /** Steps named in a phrase ("the ledger and notices"). */
 export const stepsNamed = <S extends string>(words: [RegExp, S][], phrase: string) => [...new Set(words.filter(([re]) => re.test(phrase)).map(([, id]) => id))];
 
@@ -70,4 +85,44 @@ export function detectWith<I extends string, S extends string>(domain: { lexicon
   if (only && followUp) { const picked = stepsNamed(domain.stepWords, only[1]); if (picked.length) slots.only = picked; }
   const confidence = followUp ? 1 : ruleConfidence(ranked, chosen);
   return { slots, scores: ranked, confidence: Number(confidence.toFixed(2)), followUp, needsModel: !followUp && (!slots.intents.length || confidence < 0.55) };
+}
+
+/** Damerau–Levenshtein distance (adjacent transposition counts as one edit), stopping early above `max`. */
+export function editDistance(a: string, b: string, max = 2): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 0; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let best = Infinity;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      best = Math.min(best, d[i][j]);
+    }
+    if (best > max) return max + 1;
+  }
+  return d[a.length][b.length];
+}
+
+/**
+ * Typo and shorthand tolerance before scoring. Whole-word shorthand is expanded first ("tmrw" → "tomorrow"), then a
+ * word of five or more letters that is not itself known is replaced by the single closest vocabulary word: one edit
+ * allowed up to seven letters, two from eight. Ties and anything further away are left alone. A domain supplies
+ * both lists; the engine knows no words.
+ */
+export function correctWords(text: string, vocabulary: readonly string[], shorthand: Readonly<Record<string, string>> = {}): string {
+  const known = new Set(vocabulary);
+  return text.replace(/[a-z]+/g, (word) => {
+    if (shorthand[word]) return shorthand[word];
+    if (word.length < 5 || known.has(word)) return word;
+    const max = word.length >= 8 ? 2 : 1;
+    let best: string | null = null, bestDistance = max + 1, tie = false;
+    for (const v of vocabulary) {
+      const dist = editDistance(word, v, max);
+      if (dist < bestDistance) { best = v; bestDistance = dist; tie = false; }
+      else if (dist === bestDistance) tie = true;
+    }
+    return best && bestDistance <= max && !tie ? best : word;
+  });
 }

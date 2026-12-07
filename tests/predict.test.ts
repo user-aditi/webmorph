@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { predict, predictContext, type PredictContext } from "../src/morph/predict";
+import { attentionFor, predict, predictContext, type PredictContext } from "../src/morph/predict";
 import { detect } from "../src/morph/detect";
 
 const calm: PredictContext = { lowAttendance: null, tomorrowLow: false, exam: null, overdueAssignments: 0, fees: { overdue: false, dueInDays: null }, overdueTasks: 0, classesToday: 0 };
@@ -58,5 +58,22 @@ describe("predicted suggestions", () => {
       fees: { overdue: false, nextDue: "2026-12-15", balancePaise: 100 }, tomorrow: [{ code: "CS2101" }],
     });
     expect(ctx).toEqual({ lowAttendance: { code: "CS2101", percent: 63.2 }, tomorrowLow: true, exam: { code: "MA2101", days: 7 }, overdueAssignments: 1, fees: { overdue: false, dueInDays: 10 }, overdueTasks: 1, classesToday: 2 });
+  });
+});
+
+describe("proactive attention on Home (D2)", () => {
+  it("leads only with records past a threshold, most pressing first, each opening a request the rules resolve", () => {
+    const list = attentionFor({ ...calm, exam: { code: "CS2101", days: 2 }, lowAttendance: { code: "CS2102", percent: 68 }, tomorrowLow: true, fees: { overdue: true, dueInDays: -1 } });
+    expect(list.map((a) => [a.key, a.headline, a.action])).toEqual([
+      ["exam:CS2101", "Your CS2101 exam is in 2 days", "Open exam preparation"],
+      ["attendance:CS2102", "CS2102 is at 68.0% and you have it tomorrow", "Open recovery plan"],
+      ["fees:overdue", "A fee payment is overdue", "Open fee plan"],
+    ]);
+    for (const a of list) expect(detect(a.q).slots.intents[0]).toBe(a.intent);
+  });
+
+  it("stays quiet below the thresholds: an exam 4 days away, low attendance with no class tomorrow, fees not yet overdue", () => {
+    expect(attentionFor(calm)).toEqual([]);
+    expect(attentionFor({ ...calm, exam: { code: "CS2101", days: 4 }, lowAttendance: { code: "CS2102", percent: 60 }, tomorrowLow: false, fees: { overdue: false, dueInDays: 2 } })).toEqual([]);
   });
 });

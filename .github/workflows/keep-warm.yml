@@ -1,0 +1,26 @@
+name: Keep the hosted demo awake
+# Document 32 G1, decision E-115 (free hosting). The free Render service sleeps after 15 minutes without visits and
+# then takes about a minute to wake. During judging, this pings it every 10 minutes so judges get a fast first visit.
+# Off unless the repository variable KEEP_WARM is "true" (Settings → Secrets and variables → Actions → Variables).
+# DEMO_URL may override the address. GitHub can delay scheduled runs at busy times, so this is best effort.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: keep-warm
+  cancel-in-progress: true
+jobs:
+  ping:
+    if: vars.KEEP_WARM == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DEMO_URL: ${{ vars.DEMO_URL || 'https://campusmorph.onrender.com' }}
+    steps:
+      - name: Ping the health check and the sign-in page
+        run: |
+          for path in /api/health /login; do
+            curl --fail --silent --show-error --max-time 120 --retry 3 --retry-delay 10 -o /dev/null -w "$path %{http_code} in %{time_total}s\n" "$DEMO_URL$path"
+          done

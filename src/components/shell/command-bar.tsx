@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { HOME_PREVIEW_EVENT } from "../../morph/home-rearrange";
 import { Icon } from "../ui/icon";
 import { detect } from "../../morph/detect";
 import { horizonLabels, intents, steps, suggestions, type IntentId } from "../../morph/catalog";
@@ -35,13 +36,13 @@ const contextual: { prefix: string; q: string[] }[] = [
 ];
 const general = ["Plan my week", "Can I skip tomorrow?", "Prepare me for my next exam"];
 
-export function CommandBar({ recent, predicted = [], today, ai }: { recent: Recent[]; predicted?: { q: string; intent: IntentId; reason: string }[]; today: string; ai: AiStatus }) {
+export function CommandBar({ recent, predicted = [], today, ai, saved = [] }: { recent: Recent[]; predicted?: { q: string; intent: IntentId; reason: string }[]; today: string; ai: AiStatus; saved?: { name: string; href: string }[] }) {
   const aiReady = ai === "on";
   const router = useRouter(), path = usePathname(), listId = useId();
   const [query, setQuery] = useState(""), [open, setOpen] = useState(false), [cursor, setCursor] = useState(-1);
   const [pending, startTransition] = useTransition();
   const input = useRef<HTMLInputElement>(null), root = useRef<HTMLDivElement>(null);
-  // The top bar always starts a new task: on Home it rearranges Home, elsewhere it opens the workspace.
+  // The top bar always starts a new task in the workspace. On Home it can also rearrange Home while typing (opt-in).
   // Follow-ups to a composed view use the refine box on that page instead.
   const onHome = path === "/portal/student";
   const tries = contextual.find((c) => path.startsWith(c.prefix))?.q ?? general;
@@ -62,18 +63,25 @@ export function CommandBar({ recent, predicted = [], today, ai }: { recent: Rece
     return subject ? `Whether ${asTitle(subject)} is one of your subjects` : null;
   }, [query, target, today]);
   const preview = useMemo(() => (query.trim().length > 1 && !target && !direct ? detect(query) : null), [query, target, direct]);
+  // Home can rearrange itself under the typing (an opt-in setting, C2): it hears every live interpretation.
+  useEffect(() => {
+    if (onHome) window.dispatchEvent(new CustomEvent(HOME_PREVIEW_EVENT, { detail: preview?.slots.intents.length ? preview.slots : null }));
+  }, [onHome, preview]);
   // A single-action request previews its one step; anything else previews the objective's workflow.
   const flow = preview?.slots.only.length ? preview.slots.only.map((id) => steps[id].task ?? steps[id].label)
     : preview?.slots.intents.length
     ? intents[preview.slots.intents[0]].workflow.filter((w) => !preview.slots.hide.includes(w.step)).map((w) => w.stage)
     : [];
 
-  type Item = { q: string; note: string; kind: "page" | "recent" | "suggested"; href?: string };
+  type Item = { q: string; note: string; kind: "page" | "saved" | "recent" | "suggested"; href?: string };
   const items = useMemo(() => {
     const seen = new Set<string>(); const list: Item[] = [];
     const needle = query.trim().toLowerCase();
     const add = (item: Item) => { if (!seen.has(item.q.toLowerCase())) { seen.add(item.q.toLowerCase()); list.push(item); } };
     for (const p of pagesMatching(query)) add({ q: p.label, note: "Go to page", kind: "page", href: p.href });
+    // Saved views (D1) open where the student left them; at most three while nothing is typed.
+    for (const v of saved.filter((v) => !needle || v.name.toLowerCase().includes(needle)).slice(0, needle ? 2 : 3))
+      add({ q: v.name, note: v.href.includes("#step-") ? "Saved view · where you left it" : "Saved view", kind: "saved", href: v.href });
     // Predicted from the student's records, the time and their habits, each with its reason.
     if (!needle) for (const p of predicted) add({ q: p.q, note: p.reason, kind: "suggested" });
     for (const r of recent) if (!needle || r.q.toLowerCase().includes(needle)) add({ q: r.q, note: intents[r.intent].label, kind: "recent" });
@@ -81,7 +89,7 @@ export function CommandBar({ recent, predicted = [], today, ai }: { recent: Rece
     for (const t of tries) if (!needle || t.toLowerCase().includes(needle)) add({ q: t, note: "Suggested here", kind: "suggested" });
     for (const s of suggestions) if (!needle || s.q.toLowerCase().includes(needle) || intents[s.intent].label.toLowerCase().includes(needle)) add({ q: s.q, note: intents[s.intent].label, kind: "suggested" });
     return list.slice(0, needle ? 5 : 7);
-  }, [query, recent, tries, predicted]);
+  }, [query, recent, tries, predicted, saved]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -165,7 +173,7 @@ export function CommandBar({ recent, predicted = [], today, ai }: { recent: Rece
         <span className="pop-label" id={listId + "-label"}>{query.trim() ? "Matches" : "Jump back in"}</span>
         <div id={listId} role="listbox" aria-labelledby={listId + "-label"} className="pop-options">{items.map((item, i) => <button type="button" key={item.kind + item.q} id={`${listId}-${i}`} role="option" aria-selected={cursor === i} className="pop-item"
           onMouseEnter={() => setCursor(i)} onClick={() => choose(item)}>
-          <Icon name={item.kind === "recent" ? "undo" : item.kind === "page" ? "arrow" : "spark"}/>{item.q}<small>{item.note}</small>
+          <Icon name={item.kind === "recent" ? "undo" : item.kind === "page" ? "arrow" : item.kind === "saved" ? "layers" : "spark"}/>{item.q}<small>{item.note}</small>
         </button>)}</div>
       </div>}
       <p className="ai-state" data-ai={ai}><span className="ai-dot" aria-hidden="true"/>{aiLabel[ai]}</p>

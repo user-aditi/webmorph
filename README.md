@@ -93,12 +93,16 @@ Every capability is reachable through ordinary navigation with the adaptive laye
 |---|---|
 | Intent detection | A weighted rule lexicon runs on every keystroke (~1 ms, in the browser and on the server); a Groq model fills typed slots only when rules are unsure |
 | Dynamic UI generation | Deterministic `compose()` picks and orders registered steps (real page components) into a workflow |
-| Component prioritisation | Explainable score: relevance 0.45 · workflow 0.25 · urgency from records 0.15 · learned preference 0.10 · device fit 0.05 |
+| Component prioritisation | Explainable score that decides the order: relevance 0.40 · workflow 0.20 · urgency from records 0.15 · learned preference 0.20 · device fit 0.05, within each workflow's dependencies |
 | Task-specific navigation | Numbered route stepper, "Next: …" handoffs, a task strip with Back/Next that follows the student across pages |
-| Real-time transformation | Live intent preview while typing; follow-ups in the Refine dock re-rank the view before Enter; view transitions between layouts |
-| Feedback and adaptation | Pin, hide, reorder and "Helpful?" write per-user memory; the next view says what changed and why, with undo |
+| Real-time transformation | Live intent preview while typing; follow-ups in the Refine dock re-rank the view before Enter; view transitions between layouts; "Rearrange Home while I type" (off by default) moves the Home cards a request needs to the top and dims the rest |
+| Feedback and adaptation | Pin, hide, reorder, "Helpful?" and the pages a student opens from a step are dated evidence that fades by half every 14 days; the next view says what changed and why, with undo. A simulated learning curve measures the effect |
 | Questions | Extractive answers quoted from published policies, calendar and notices, with a source link (the model never writes facts) |
-| Device fit | Steps lay out as a swipeable deck on phones, panes on tablets, a grid on desktop |
+| Device fit | Steps lay out as a swipeable deck on phones, panes on tablets, a grid on desktop. On a phone each step opens as a glance: one figure from the student's records and one action, with the full step under "More" |
+| Proactive Home | When records cross a threshold (an exam within 3 days, attendance below 75 % with a class tomorrow, an overdue fee), Home leads with it and the plan it opens, before the student asks; "Not now" hides it for three days |
+| Saved views | "Save view" keeps a composed view by name with the account, so it opens the same way on any device, at the step last reached; listed on Home and in the search box on every page; rename and delete from Home |
+| Actions inside steps | Exams and deadlines as an `.ics` calendar file, a "what if I skip" slider in the recovery step, and a printable fee statement |
+| Screen readers | Each composed layout is announced in one sentence ("Layout changed for …: 4 steps, … first") |
 
 **Same words, different student.** *"plan my week"* for Aarav (CS2101 attendance below 75 %) leads with *Needs attention*; for Ananya (attendance on track) the same slot shows her exam countdown instead. The layout comes from the records, not a template.
 
@@ -201,7 +205,7 @@ Questions take a separate path through `src/morph/knowledge`: an extractive answ
 
 ## 6. The Morph engine
 
-The engine core lives in `src/morph/engine` and knows nothing about students: a domain supplies a catalogue, its words and live signals, and the engine detects and composes. CampusMorph is one domain; a payments operations console, the brief's "failed transactions" example, is composed by the same code in `tests/engine-domain.test.ts`.
+The engine core lives in `src/morph/engine` and knows nothing about students: a domain supplies a catalogue, its words and live signals, and the engine detects and composes. CampusMorph is one domain; a payments operations console, the brief's "failed transactions" example, is composed by the same code in `tests/engine-domain.test.ts`. To see it without the app, run `npm run engine:demo`: it composes the payments console and the student portal with the same engine and prints each layout with its scores (no database, no model, no records). The engine stays out of the student portal on purpose (decision U2), so there is no in-app page for it; [`src/morph/engine/README.md`](src/morph/engine/README.md) describes its boundary.
 
 | Part | File | Role |
 |---|---|---|
@@ -226,10 +230,14 @@ flowchart LR
 ### Prioritisation score
 
 ```
-score(step) = 0.45·relevance + 0.25·workflow + 0.15·urgency + 0.10·preference + 0.05·device
+score(step) = 0.40·relevance + 0.20·workflow + 0.15·urgency + 0.20·preference + 0.05·device
 ```
 
-Urgency comes from records (exam within a week, attendance below 75 %, fees due). Pins and a saved order override the score. *Why this layout?* at the bottom of every composed view lists each step's score.
+The step that answers the request comes first (*Where you stand*, *What you owe*). Every other step follows in score order, except that it never comes before a step it depends on: the recovery plan comes after your standing, and the ledger after what you owe. A workflow also marks how directly each step serves the objective (`fit`), so follow-through steps such as the task list score lower. Urgency comes from records (exam within a week, attendance below 75 %, fees due), so overdue coursework moves above the class list in a week plan. Pins, a saved order and a *Needs attention* step from the records take precedence. *Why this layout?* at the bottom of every composed view lists each step's score. Tests change one input at a time and check that the order follows ([CLAIMS.md](CLAIMS.md) C1).
+
+**Preference** comes from dated evidence: hiding a step (−0.25), moving it (±0.25), rating the view (±0.10 for each step shown) and opening a step's own page (+0.15). Each nudge halves every 14 days, and evidence from another objective counts at 30 %.
+
+**What would change this layout.** Composition is deterministic, so *Why this layout?* re-composes the view with one cause removed at a time (one step's urgency, all urgency, everything learned, the other device) and says what would move, e.g. *If nothing in Coursework due were urgent (now 0.90): Coursework due would be 3rd instead of 2nd.*
 
 ### What a domain supplies to the engine
 
@@ -354,8 +362,8 @@ What changed from the original plan:
 
 | Check | Latest result |
 |---|---|
-| Unit tests (Vitest) | 318 passing |
-| Browser tests (Playwright, desktop and phone) | 55 passing, 7 skipped by design |
+| Unit tests (Vitest) | 449 passing, including 53 attacks on the AI boundary |
+| Browser tests (Playwright, desktop and phone) | 70 passing, 14 skipped by design (tests that need one screen size); the demo rehearsal passes with the AI off and with Redis down |
 | Accessibility (axe-core) | 17 student pages and sign-in at 390 and 1440 px: no serious or critical violations; keyboard-only journey passes |
 | Typecheck, lint, contract check, production build | Passing |
 | Layout crawl (earlier run, not repeated since) | 41 pages × 11 widths (320–2560 px): no overflow, console or HTTP errors |
@@ -365,13 +373,26 @@ What changed from the original plan:
 
 | Router | Accuracy |
 |---|---|
-| Rules alone | 73.3 % (95 % range 65–80) |
+| Rules alone (current rules, W-092: several objectives in one request) | 80.8 % (95 % range 73–87) |
+| Rules alone (W-086 typo and refusal rules) | 78.3 % (70–85) |
+| Rules alone (before typo and refusal rules) | 73.3 % (65–80) |
 | Model alone (gpt-oss-20b) | 83.3 % (75–89) |
-| **Rules then model (shipped)** | **86.7 % (79–92)** |
+| **Rules then model (shipped, current rules)** | **89.2 % (82–94)** |
+| Rules then model (earlier rules, before W-086) | 86.7 % (79–92) |
 
-Re-measured without budget contention; the model-alone figure rose from 78.7 %. Rules then model and model alone overlap within their ranges, but the model alone fails every single-action task (0/8), so rules stay first. The results page, with every run, is in the app at `/portal/student/morph/evaluation`. The set was written by the rules' author; an independent set is still to do.
+Re-measured without budget contention; the model-alone figure rose from 78.7 %. Rules then model and model alone overlap within their ranges, but the model alone fails every single-action task (0/8), so rules stay first. The rules-then-model figure was re-measured with the current rules on 07 December 2026; in that run 11 of 60 model calls were turned away by the provider's rate limit and fell back to the rules, so they count as the rules' answers. The model-alone figure predates the current rules. The results page, with every run, is in the app at `/portal/student/morph/evaluation`. The set was written by the rules' author; an independent set is still to do.
 
-CI (`.github/workflows/ci.yml`) runs migrate, seed, lint, typecheck, contract check, unit tests, build and Playwright against Postgres and Redis service containers on every push.
+**Messy and adversarial requests (44: shorthand, typos, prompt injection, requests to change records, off-domain, noisy text), rules alone:** 70.5 % before the W-086 typo, shorthand and refusal rules, 93.2 % after (95 % range 82–98). The rules' author saw these failures while writing the new rules, so the second figure is not held-out; the held-out set above is the fair measure of that change.
+
+**Does learning help? (simulation).** `npm run adapt:simulate` sends 276 simulated students (the evaluation page draws the curves) with a known habit through the real composition and learning code for 30 views each. With the shipped weights (learned preference 0.20), the step a student keeps using moves up for 39.5 % of them (in the first two places for 64.1 %, against 34.8 % without learning); the earlier 0.10 weight managed 17.8 %. After a change of mind, fading adapts for 30.1 % against 17.0 % without fading. A learned habit moves a step about one place; the records and the request still decide the rest. These are simulated students under a stated behaviour model, not measured people.
+
+**Page speed (measured locally).** `npm run speed:measure` loads each page 8 times from a production build with the AI off. For "can I skip tomorrow", the composed steps are ready in 607 ms (p50) on a desktop and 1.4 s on a slowed phone (CPU four times slower, 150 ms latency, 9 Mbps); largest paint 224 ms and 1.26 s. Home and the Attendance page paint in 164 ms and 116 ms on the desktop. The slowest response to an interaction (typing in the search box, opening "Why this layout?") is 64 ms on the desktop and 128 ms on the phone; under 200 ms counts as good. Runs on the same machine vary by about 10 %. Layout shift is at most 0.024 on the desktop and 0.045 on the phone (under 0.1 counts as good); the header's task strip, the answer's skeleton and the footer now keep their space while steps stream in. Results are in `fixtures/evaluation/results/speed.json`; the hosted site and real phones are not measured.
+
+CI (`.github/workflows/ci.yml`) runs migrate, seed, lint, typecheck, contract check, unit tests, the rules-only accuracy gate (`npm run eval:check`, which fails on a drop of more than 2 points), the learning-curve check (`npm run adapt:check`, which fails if learning stops beating no learning or fading stops helping after a change of mind), a production dependency audit, the claims check, build and Playwright against Postgres and Redis service containers on every push.
+
+**The AI layer, live.** The evaluation page also shows the last 24 hours on the server it runs on: requests interpreted, how many the rules answered, model calls against the daily budget, plan-cache hits, average model time, how often the rules stood in for the model, the breaker's state, and the average server time per composed view (reading records, interpreting, composing). Counts and times only, never request text or who asked; the evaluation runner's own requests are left out.
+
+**Every claim and its proof.** [CLAIMS.md](CLAIMS.md) lists each claim this README makes, with the test or results file behind it and what is *not* claimed. `npm run claims:check` checks that every linked test exists and every figure matches its results file and this README.
 
 ## 12. Run it locally
 
@@ -410,6 +431,8 @@ npm run demo:check -- --reset
 ```
 
 `demo:check` checks Postgres, Redis, each student's story, the AI interpreter and the server, and prints the scripted links. `--reset` clears sign-in counters, the AI breaker and what the example students' views learned in rehearsal. It prints no passwords.
+
+`npm run demo:rehearse` (after `npm run build`) plays the whole script below in a browser twice: on a server with the AI off, and on one whose Redis cannot be reached. Both must finish with no page errors.
 
 Sign in as Aarav in one browser profile and Ananya in another before you start. Every scripted step below also works with `LLM_ENABLED=false`.
 
@@ -475,12 +498,13 @@ All settings live in `.env` (see `.env.example`). Never commit it.
 | `DEMO_SIGN_IN` | One-click sign-in as the example students |
 | `DEMO_SIGNUP` | "Create your own demo account" at `/signup` (loopback only, never on the live demo); limits `DEMO_SIGNUP_PER_IP_HOUR`, `DEMO_SIGNUP_MAX` |
 | `DEMO_HOST` | Allow a public HTTPS origin with account creation refused |
+| `DEMO_PRIVATE_COPIES` | Each one-click student opens a private copy for the visitor, deleted nightly (on in `render.yaml`); limit `DEMO_COPIES_PER_IP_HOUR` |
 | `DEMO_ACCOUNTS` | Live demo only: the JSON of `.local/hosted-personas.json`, read by the server for one-click sign-in |
 | `DEMO_SEED_REMOTE` | Set to `true` for one command to let the demo scripts write to the live demo database |
 
 ## 14. How the live demo is hosted
 
-<https://campusmorph.onrender.com/> runs the same code with `DEMO_HOST=true`. It offers only the three example students, signed in with one click; nobody can create an account there. The AI interpreter is on, behind rate limits. Every night the three students go back to their seeded state.
+<https://campusmorph.onrender.com/> runs the same code with `DEMO_HOST=true`. It offers only the three example students, signed in with one click; nobody can create an account there. With `DEMO_PRIVATE_COPIES=true` (set in `render.yaml`), each click opens the visitor's own private copy of that student, so two judges never see each other's changes. The AI interpreter is on, behind rate limits. Every night the copies are deleted and the three students go back to their seeded state.
 
 | Piece | Service (free plan) | Role |
 |---|---|---|
@@ -494,14 +518,15 @@ What the code enforces with `DEMO_HOST=true`:
 
 - `AUTH_BASE_URL` may be public, but only over `https:`.
 - Only sign-in, sign-out and the session are reachable under `/api/auth`; `/signup` and `/api/demo-sign-up` answer 404.
-- Only the three students have passwords. The browser sends only which student; the server signs in with the password from `DEMO_ACCOUNTS`, and only for requests from its own origin.
+- Only the three students have passwords. The browser sends only which student, and only from the site's own origin.
+- With `DEMO_PRIVATE_COPIES=true`, the server creates an account on a reserved `visitor.invalid` address with a random password that nobody sees, copies the student's records into it and signs it in. Copies are capped at 10 an hour per address (`DEMO_COPIES_PER_IP_HOUR`) and 200 in total (`DEMO_SIGNUP_MAX`); past a cap the shared account signs in instead, so the click never fails.
 - AI limits, in PostgreSQL: the site budget (10 a minute, 300 a day in `render.yaml`), then per address 10 a minute and 80 a day. Over any limit the rules answer; nothing fails.
 - The demo scripts write to a remote database only with `DEMO_SEED_REMOTE=true`, and never in production mode.
 
 Things to know:
 
-- The free Render service sleeps after 15 minutes without visits; the next visit takes about a minute.
-- Visitors share the three accounts, so they can see each other's tasks, uploads and requests until the nightly reset. Uploads are limited to PDF and DOCX and are always downloaded, never opened inline.
+- The free Render service sleeps after 15 minutes without visits; the next visit takes about a minute. During judging, set the repository variable `KEEP_WARM` to `true` and `.github/workflows/keep-warm.yml` pings it every 10 minutes (best effort: GitHub can delay scheduled runs). Staying awake all month uses about 744 of Render's 750 free instance hours, so keep no other free service running on the same account. Set `KEEP_WARM` back to `false` afterwards.
+- With private copies off, or past a cap, visitors share the three accounts and can see each other's tasks, uploads and requests until the nightly reset. Uploads are limited to PDF and DOCX and are always downloaded, never opened inline.
 - If the Groq key is missing or the budget runs out, every scripted request still works on the rules; the dot on the search band shows the AI state.
 - GitHub pauses scheduled workflows after 60 days without repository activity; re-enable it from the Actions tab.
 
@@ -560,5 +585,5 @@ Not claimed: real payments, automatic company applications, official attendance 
 Next, in order:
 1. An independent held-out evaluation set, written by someone other than the rules' author.
 2. A manual screen-reader pass (the axe audit, keyboard-only test and remembered display settings are done).
-3. Named saved workspaces.
-4. More steps (requests, campus events) and preference decay.
+3. More steps (requests, campus events).
+4. Glance views for tablets (phones have them; tablets show full steps).

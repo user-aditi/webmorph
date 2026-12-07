@@ -561,8 +561,11 @@ html[data-motion="reduce"]::view-transition-group(*), html[data-motion="reduce"]
   .productive-list > li { flex-wrap: wrap; }
   .plain-table th, .plain-table td { padding: 10px 12px; }
 }
+.print-only { display: none; }
 @media print {
-  .rail, .topbar, .tabbar, .footer, .step-tools, .route, .feedback { display: none !important; }
+  .rail, .topbar, .tabbar, .footer, .command-band, .drawer, .drawer-scrim, .step-tools, .route, .feedback, .page-heading .actions { display: none !important; }
+  .print-only { display: block; }
+  .statement-head { margin: 0 0 12px; font-size: .85rem; color: #333; }
   .app { display: block; } body { background: #fff; }
 }
 
@@ -1464,6 +1467,10 @@ details.request-kind { font: 400 .92rem/1.5 var(--font-ui); text-transform: none
 .why-panel > summary:hover small { color: var(--ink-2); }
 .why-body { display: grid; gap: 14px; padding: 16px 18px 18px; border-top: 1px solid var(--line); }
 .why-body > p { margin: 0; }
+.what-if { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.what-if h3 { margin: 0; }
+.what-if ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.what-if p { margin: 0; }
 
 /* W-049: Placements side cards (also the standalone "resume" and "applications" Morph steps). */
 .pc-card { display: grid; gap: 14px; }
@@ -1723,3 +1730,94 @@ input[type="file"]::file-selector-button:hover { border-color: var(--ink-2); }
 /* Header right side never shrinks its controls; the Planner icon keeps its size. */
 .topbar-right { flex: none; }
 .topbar-planner, .topbar-planner svg { flex: none; }
+
+/* W-088 · D2 Home leads with what needs attention. */
+.attention-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px 18px; padding: 18px 20px; border-radius: var(--radius); background: var(--signal-soft); border: 1px solid var(--line); border-left: 4px solid var(--risk); }
+.attention-text { display: grid; gap: 4px; min-width: 0; }
+.attention-text .eyebrow { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--risk); }
+.attention-text h2 { margin: 0; font-family: var(--font-display, inherit); font-size: 1.3rem; font-weight: 600; }
+.attention-plan { margin: 0; color: var(--ink-2); font-size: .88rem; }
+.attention-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 699px) { .attention-card { grid-template-columns: 1fr; } }
+
+/* W-088 · C1 Phones get a glance of each step; the full step opens under "More". Wider layouts ignore it. */
+.step-glance { display: none; }
+.step-deck[data-mode="deck"] .step-glance { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 14px; }
+.step-glance-figure { grid-row: span 1; font-family: var(--font-display, inherit); font-size: 2.4rem; font-weight: 600; line-height: 1; color: var(--ink); }
+.step-glance-risk .step-glance-figure { color: var(--risk); }
+.step-glance-good .step-glance-figure { color: var(--good); }
+.step-glance-text { margin: 0; font-size: .95rem; color: var(--ink); }
+.step-glance-actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.step-deck[data-mode="deck"] section.step:has(> .step-glance):not(.is-expanded) > .step-full { display: none; }
+.step-deck[data-mode="deck"] section.step.is-expanded > .step-full { margin-top: 12px; }
+
+/* W-088 · D1 Saved views. */
+.save-view { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.save-view input { min-width: 0; width: 16rem; max-width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); font: inherit; }
+.save-view-said { color: var(--ink-2); font-size: .88rem; }
+.saved-views { padding: 14px 16px; border-radius: var(--radius); background: #fff; border: 1px solid var(--line); }
+.saved-views .eyebrow { margin: 0 0 8px; }
+.saved-views ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.saved-views li { display: flex; align-items: center; gap: 6px; }
+.saved-views li form { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; }
+.saved-views li input { flex: 1; min-width: 8rem; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line); font: inherit; }
+.saved-view-open { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; padding: 6px 8px; margin-left: -8px; border-radius: 10px; color: var(--ink); text-decoration: none; }
+a.saved-view-open:hover { background: var(--signal-soft); }
+.saved-view-open svg { color: var(--signal); align-self: center; }
+.saved-view-open small { grid-column: 2; color: var(--ink-2); font-size: .8rem; }
+.saved-view-rename { font-size: .82rem; background: none; border: 0; cursor: pointer; }
+.skip-slider { display: grid; gap: 6px; margin-top: 10px; font-size: .88rem; color: var(--ink-2); }
+.skip-slider input[type="range"] { width: 100%; accent-color: var(--signal); }
+
+/* W-090 · C2 Home rearranges while typing (opt-in). Rows open up so the cards the request needs can move first. */
+.home-head-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.home-rearrange { font-size: .82rem; min-height: 32px; }
+.home-rearrange[aria-pressed="true"] { border-color: var(--signal); color: var(--signal-ink, var(--ink)); background: var(--signal-soft); }
+.home.is-rearranging .home-row, .home.is-rearranging .home-side { display: contents; }
+.home.is-rearranging > :not(.home-widget) { order: -1; }
+.home-widget[data-live="dim"] { opacity: .45; transition: opacity .2s; }
+.home-widget[data-live="match"] > * { box-shadow: 0 0 0 2px var(--signal); border-radius: var(--radius); }
+
+/* P-099 · Reserved space, so streamed content does not push the page about. The task strip is added after loading
+   (the task lives in this tab's storage); a view that becomes the task keeps its height from the first paint. On a
+   phone a sourced answer is taller than its skeleton, so the skeleton holds the rest of the screen. */
+/* The footer starts below the fold while the workspace loads and streams, instead of being pushed off it. */
+main > .morph { min-height: 100svh; }
+html:has(.morph[data-task-view]) .task-slot { min-height: 46px; }
+@media (max-width: 699px) {
+  html:has(.morph[data-task-view]) .task-slot { min-height: 71px; }
+  /* The strip is exactly the reserved height on phones (P-103): the step name stays on one line. */
+  .task-strip:not(.is-away) { height: 71px; box-sizing: border-box; align-content: center; }
+  .task-strip:not(.is-away) .task-step { flex: 1 1 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .morph.shape-answer .step-skeleton { min-height: calc(100svh - 280px); }
+}
+
+/* F3 · Operations panel on the evaluation page. */
+.ops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+.ops-grid > div { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.ops-grid dt { font-size: .8rem; color: var(--muted); }
+.ops-grid dd { margin: 4px 0 0; font-family: var(--font-display, inherit); font-size: 1.5rem; font-weight: 600; color: var(--ink); }
+.ops-grid dd small { display: block; font-family: inherit; font-size: .75rem; font-weight: 400; color: var(--muted); }
+.ops-breaker { margin: 0; font-size: .9rem; color: var(--ink-2); }
+.ops-breaker[data-state="offline"] b { color: var(--signal-ink); }
+
+/* G2 · One-click students as private copies. */
+.demo-copy-note { margin: 0 0 8px; font-size: .8rem; color: var(--muted); text-align: center; }
+
+/* Learning chart on the evaluation page (document 32 A3) */
+.learning-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.learning-chart { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.learning-chart figcaption { font-weight: 600; margin-bottom: 6px; }
+.learning-chart svg { width: 100%; height: auto; display: block; }
+.lc-grid { stroke: var(--line); stroke-width: 1; }
+.lc-axis { font-size: 11px; fill: var(--muted); }
+.lc-switch { stroke: var(--line-2); stroke-dasharray: 3 3; }
+.lc-line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.lc-line.lc-none, .lc-legend .lc-none span { stroke: var(--muted); border-color: var(--muted); stroke-dasharray: 5 4; }
+.lc-line.lc-nofade, .lc-legend .lc-nofade span { stroke: var(--ink-2); border-color: var(--ink-2); }
+.lc-line.lc-shipped, .lc-legend .lc-shipped span { stroke: var(--signal); border-color: var(--signal); stroke-width: 3; }
+.lc-legend { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: .85rem; }
+.lc-legend li span { display: inline-block; width: 18px; margin-right: 8px; vertical-align: middle; border-top: 2px solid; }
+.lc-legend .lc-none span { border-top-style: dashed; }
+.lc-legend .lc-shipped span { border-top-width: 3px; }
+.lc-legend small { display: block; margin-left: 26px; color: var(--muted); }

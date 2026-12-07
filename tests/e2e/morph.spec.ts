@@ -231,10 +231,13 @@ test("an example student signs in with one click", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
-test("a pending assignment links to its subject's assignments tab", async ({ page }) => {
+test("a pending assignment links to its subject's assignments tab", async ({ page }, info) => {
   await signIn(page, "aarav");
   await page.goto("/portal/student/morph?q=" + encodeURIComponent("any assignments pending"));
-  const link = page.locator('section.step[data-step="assignments"] a[href*="tab=assignments#assignment-"]').first();
+  // The deck measures the screen after loading (P-100); wait for it before choosing the visible link.
+  const deck = page.locator(".step-deck");
+  if (await deck.count()) await expect(deck).toHaveAttribute("data-mode", info.project.name === "mobile" ? "deck" : "grid");
+  const link = page.locator('section.step[data-step="assignments"] a[href*="tab=assignments#assignment-"]:visible').first(); // the glance button on a phone, the list on wider screens
   await expect(link).toBeVisible();
   await link.click();
   await expect(page).toHaveURL(/tab=assignments#assignment-/);
@@ -311,10 +314,14 @@ test("ending a task is the same from every cross, and asking again starts it aga
   await expect(strip).toContainText("Attendance recovery");
 
   // Home loaded afresh shows the task from this tab and from the server; one cross in the header ends both.
-  await expect(async () => { await page.goto("/portal/student"); await expect(card).toBeVisible({ timeout: 1500 }); }).toPass({ timeout: 15000 });
+  // Other tests run in parallel as the same example student and may leave their own task on the server
+  // (P-021), even an "Attendance recovery" task of their own, so the check follows this test's task by its
+  // Resume link: only this test asks "will I be short of attendance…".
+  const thisTask = card.filter({ has: page.locator('a[href*="short"]') });
+  await expect(async () => { await page.goto("/portal/student"); await expect(thisTask).toBeVisible({ timeout: 1500 }); }).toPass({ timeout: 15000 });
   await strip.getByRole("button", { name: /^End task/ }).click();
   await expect(strip).toHaveCount(0);
-  await expect(card).toHaveCount(0);
+  await expect(thisTask).toHaveCount(0);
 });
 
 test("the view says what it learned from feedback, keeps it on the next visit, and undoes it", async ({ page }, info) => {

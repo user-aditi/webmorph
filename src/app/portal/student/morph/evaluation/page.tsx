@@ -5,6 +5,9 @@ import path from "node:path";
 import { requirePortalRole } from "../../../../../services/portal-session";
 import { intents, type IntentId } from "../../../../../morph/catalog";
 import { wilsonFromPercent } from "../../../../../morph/evaluation-stats";
+import { readOps } from "../../../../../morph/server/ops";
+import { aiStatus } from "../../../../../morph/server/ai-status";
+import { chartScenarios, frame, linePath, scales, type Adaptation } from "../../../../../morph/learning-chart";
 
 export const metadata: Metadata = { title: "How well Morph understands" };
 
@@ -58,6 +61,11 @@ async function readHistory(): Promise<Run[]> {
   catch { return []; }
 }
 
+async function readAdaptation(): Promise<Adaptation | null> {
+  try { return JSON.parse(await readFile(path.join(process.cwd(), "fixtures/evaluation/results/adaptation.json"), "utf8")) as Adaptation; }
+  catch { return null; }
+}
+
 async function readResults(): Promise<Partial<Record<Summary["mode"], Summary>>> {
   try { return JSON.parse(await readFile(path.join(process.cwd(), "fixtures/evaluation/results/latest.json"), "utf8")).modes ?? {}; }
   catch { return {}; }
@@ -66,7 +74,7 @@ async function readResults(): Promise<Partial<Record<Summary["mode"], Summary>>>
 /** The latest held-out evaluation, as the runner wrote it. Nothing here is computed from student records. */
 export default async function EvaluationPage() {
   await requirePortalRole("student", "/portal/student/morph/evaluation");
-  const [results, history] = await Promise.all([readResults(), readHistory()]);
+  const [results, history, ops, ai, adaptation] = await Promise.all([readResults(), readHistory(), readOps(), aiStatus(), readAdaptation()]);
   const ran = modes.filter((m) => results[m.id]);
   const any = ran.length ? results[ran[0].id]! : null;
   const categories = any ? Object.keys(any.byCategory) : [];
@@ -115,7 +123,7 @@ export default async function EvaluationPage() {
       </section>}
 
       {shown && shown.failures.length > 0 && <section className="eval-section" aria-labelledby="eval-miss">
-        <h2 id="eval-miss" className="section-title">What it got wrong · {modes.find((m) => m.id === shown.mode)!.label.toLowerCase()}</h2>
+        <h2 id="eval-miss" className="section-title">What it got wrong · {modes.find((m) => m.id === shown.mode)!.label.replace(/^./, (ch) => ch.toLowerCase())}</h2>
         <details className="eval-misses"><summary>{shown.failures.length} of {shown.set.cases} requests</summary>
           <div className="data-table-wrap" role="region" aria-label="Misses" tabIndex={0}><table className="plain-table">
             <thead><tr><th>Request</th><th>Expected</th><th>Got</th></tr></thead>
@@ -124,6 +132,10 @@ export default async function EvaluationPage() {
         </details>
       </section>}
     </>}
+
+    {adaptation && <LearningChart a={adaptation}/>}
+
+    <OpsPanel ops={ops} ai={ai}/>
 
     <section className="eval-section eval-method" aria-labelledby="eval-how">
       <h2 id="eval-how" className="section-title">How this is measured</h2>
@@ -138,4 +150,55 @@ export default async function EvaluationPage() {
       <p className="reference-note">Rerun with <code>npx tsx scripts/evaluate-intent.ts --mode rules|combined|model</code>. <Link href="/portal/student/morph">Back to the workspace</Link></p>
     </section>
   </>;
+}
+
+const dailyBudget = () => { const n = Number(process.env.LLM_REQUESTS_PER_DAY || 100); return Number.isInteger(n) && n > 0 ? n : 100; };
+const breakerLabel = { on: "On: the model is called where the rules defer", offline: "Paused: the provider failed or timed out, so the rules answer for two minutes", off: "Off: no AI key on this server, so the rules answer every request" } as const;
+
+/** Live counts for the AI layer on this server (document 32 F3). Counts only, never request text or who asked. */
+function OpsPanel({ ops, ai }: { ops: Awaited<ReturnType<typeof readOps>>; ai: Awaited<ReturnType<typeof aiStatus>> }) {
+  const pct = (x: number | null) => (x === null ? "—" : `${Math.round(x * 100)}%`);
+  return <section className="eval-section" aria-labelledby="eval-ops" data-ops>
+    <h2 id="eval-ops" className="section-title">The AI layer on this server · last 24 hours</h2>
+    <p className="muted">Counted as requests are interpreted: counts and times only, never what was asked or by whom. Requests from the evaluation above are not counted.</p>
+    {!ops ? <p className="empty-state">Counts need Redis, which this server cannot reach right now. Pages and the rules work without it.</p> :
+      <dl className="ops-grid">
+        <div><dt>Requests interpreted</dt><dd>{ops.requests}</dd></div>
+        <div><dt>Answered by the rules</dt><dd>{ops.byOutcome.rules + ops.byOutcome["follow-up"]}<small>{ops.byOutcome["follow-up"]} of them follow-ups</small></dd></div>
+        <div><dt>Model calls</dt><dd>{ops.modelCalls}<small>daily provider budget {dailyBudget()}</small></dd></div>
+        <div><dt>From the plan cache</dt><dd>{ops.byOutcome.cache}<small>{pct(ops.cacheHitRate)} of AI-interpreted requests</small></dd></div>
+        <div><dt>Average model time</dt><dd>{ops.modelAvgMs === null ? "—" : `${ops.modelAvgMs} ms`}</dd></div>
+        <div><dt>Rules stood in for the model</dt><dd>{ops.byOutcome.fallback}<small>breaker, limits or a provider error</small></dd></div>
+      </dl>}
+    {ops?.phases && <p className="muted ops-phases">Server time per composed view, averaged over {ops.phases.views}: reading your records {ops.phases.recordsMs} ms · interpreting {ops.phases.interpretMs} ms · composing {ops.phases.composeMs} ms. Steps then stream in as each one’s data arrives.</p>}
+    <p className="ops-breaker" data-state={ai}><b>AI interpreter now:</b> {breakerLabel[ai]}.</p>
+  </section>;
+}
+
+const variantStyle: Record<string, { className: string; label: string }> = {
+  "no learning": { className: "lc-none", label: "No learning" },
+  "learning, no fading": { className: "lc-nofade", label: "Learning, old ratings kept" },
+  "learning, fading (shipped)": { className: "lc-shipped", label: "Learning, old ratings fade (shipped)" },
+};
+
+/** The wanted step's position per session for simulated students (document 32 A3), drawn from the results file. */
+function LearningChart({ a }: { a: Adaptation }) {
+  const scenarios = chartScenarios(a);
+  const { x, y } = scales(frame, a.sessions);
+  const plot = { left: frame.pad.left, right: frame.width - frame.pad.right, top: frame.pad.top, bottom: frame.height - frame.pad.bottom };
+  return <section className="eval-section" aria-labelledby="eval-learn" data-learning>
+    <h2 id="eval-learn" className="section-title">Does it learn what you open?</h2>
+    <p className="muted">{a.students} simulated students, {a.sessions} visits each, not real people: each opens the step they need nine times in ten and rates half their views. The line is the average position of that step in the view; higher is better. In the second chart the students start needing a different step at visit {a.switchAt}.</p>
+    <div className="learning-charts">{scenarios.map((sc) => <figure key={sc.name} className="learning-chart" data-scenario={sc.name}>
+      <figcaption>{sc.name === "steady habit" ? "Same need every visit" : `Need changes at visit ${a.switchAt}`}</figcaption>
+      <svg viewBox={`0 0 ${frame.width} ${frame.height}`} role="img" aria-label={`${sc.name}: ${sc.curves.map((c) => `${variantStyle[c.label]?.label ?? c.label} from position ${c.curve[0]} to ${c.curve.at(-1)}`).join("; ")}`}>
+        {[2, 2.5, 3].map((p) => <g key={p}><line className="lc-grid" x1={plot.left} x2={plot.right} y1={y(p)} y2={y(p)}/><text className="lc-axis" x={plot.left - 6} y={y(p) + 4} textAnchor="end">{p}</text></g>)}
+        {[1, 10, 20, a.sessions].map((v) => <text key={v} className="lc-axis" x={x(v)} y={plot.bottom + 16} textAnchor="middle">{v}</text>)}
+        {sc.name !== "steady habit" && <line className="lc-switch" x1={x(a.switchAt)} x2={x(a.switchAt)} y1={plot.top} y2={plot.bottom}/>}
+        {sc.curves.map((c) => <path key={c.label} className={`lc-line ${variantStyle[c.label]?.className ?? ""}`} d={linePath(c.curve)}/>)}
+      </svg>
+      <ul className="lc-legend">{sc.curves.map((c) => <li key={c.label} className={variantStyle[c.label]?.className}><span aria-hidden="true"/>{variantStyle[c.label]?.label ?? c.label}<small>{Math.round(c.studentsImproved)}% of students improved · in the top two at the last visit for {Math.round(c.wantedInTopTwo)}%</small></li>)}</ul>
+    </figure>)}</div>
+    <p className="reference-note">Position of the wanted step (1 = first) by visit. Rerun with <code>npm run adapt:simulate</code>; the check <code>npm run adapt:check</code> fails if the shipped setting stops beating no learning.</p>
+  </section>;
 }

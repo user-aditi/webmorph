@@ -21,6 +21,8 @@ const pages = [
 
 /** Serious and critical WCAG 2.2 A/AA violations on one page, as readable lines. */
 async function audit(page: Page) {
+  // Views animate in (view transitions, live re-rank); contrast is audited on the settled page, not on faded colours.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return result.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
     .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);

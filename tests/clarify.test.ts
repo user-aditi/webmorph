@@ -1,17 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const model = vi.hoisted(() => ({ next: null as unknown, ready: true }));
-vi.mock("../src/services/redis", () => ({ withRedis: async (_fn: unknown, fallback: unknown) => fallback }));
+vi.mock("../src/services/redis", async () => ({ withRedis: (await import("./fixtures/memory-redis")).memoryRedis.withRedis }));
 vi.mock("../src/services/student-llm", () => ({ studentLlmConfig: () => ({ ready: model.ready }), IntentProviderError: class extends Error { category = "other"; } }));
 vi.mock("../src/morph/server/llm", () => ({ interpretWithModel: async () => model.next }));
 vi.mock("../src/services/ai-quota", () => ({ reserveAiQuota: async () => true }));
 import { CLARIFY_BELOW, candidatesFrom, resolveIntent } from "../src/morph/server/resolve";
+import { memoryRedis } from "./fixtures/memory-redis";
 import { detect } from "../src/morph/detect";
 
 const base = { intents: [], subjectQuery: null, targetBasisPoints: 7500, horizon: "month", skipTomorrow: false, density: "comfortable", textScale: "normal", contrast: false, urgent: false, hide: [], only: [] };
 const run = (query: string) => resolveIntent({ query, prior: null, userId: "u1", enrolled: [] });
 
 describe("clarify instead of guessing", () => {
-  beforeEach(() => { model.ready = true; model.next = { ...base, status: "supported", intents: ["week_plan"] }; });
+  beforeEach(() => { memoryRedis.store.clear(); model.ready = true; model.next = { ...base, status: "supported", intents: ["week_plan"] }; });
 
   it("asks with choices when the model says the request is ambiguous", async () => {
     model.next = { ...base, status: "clarify", message: "Exams or fees?" };

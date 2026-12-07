@@ -4,6 +4,7 @@ import {getDatabase} from "../../../../services/database";
 import {getCurrentTerm} from "../../../../domain/portal-queries";
 import {buildLedger,semesterSummary} from "../../../../domain/fee-ledger";
 import {morphHref} from "../../../../morph/slots";
+import {PrintButton} from "../../../../components/ui/print-button";
 import { academicToday } from "../../../../services/clock";
 export const metadata={title:"Fees"};
 const day=(iso:string)=>new Date(iso+"T12:00:00Z").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"});
@@ -22,7 +23,8 @@ export default async function Fees(){
  // Newest semester first; each semester's own entries stay in date order with the running balance.
  const shown=ledger.groups.map((g,i)=>({g,i})).sort((a,b)=>Number(b.g.key===term?.name)-Number(a.g.key===term?.name)||(a.g.key==="Other charges"?1:0)-(b.g.key==="Other charges"?1:0)||b.i-a.i);
  const statusLabel={paid:"Paid",credit:"In credit",due:"Due",overdue:"Overdue"} as const;
- return <><header className="page-heading"><div><h1>Fees</h1></div><div className="actions"><Link className="secondary-button" href={morphHref("How much fee is pending and when is it due?")}>Explain my dues</Link></div></header>
+ return <><header className="page-heading"><div><h1>Fees</h1></div><div className="actions"><PrintButton label="Print statement"/><Link className="secondary-button" href={morphHref("How much fee is pending and when is it due?")}>Explain my dues</Link></div></header>
+ <p className="print-only statement-head">Fee statement · {access.user.name}{roll?` · ${roll}`:""} · printed {day(academicToday())} · project-authored example records, not an official university document</p>
  {summary.length>0&&<section className="surface fee-summary" aria-labelledby="fee-summary-title">
   <div className="surface-heading"><h2 id="fee-summary-title">All semesters</h2><span className="muted">Current semester first</span></div>
   <div className="subject-table-wrap"><table className="subject-table fee-summary-table">

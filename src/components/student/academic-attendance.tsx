@@ -20,6 +20,7 @@ export function AcademicAttendance({subjects,initialSubject,initialTargetBasisPo
   <div className="recovery-inputs">
    <label>Subject<select aria-label="Enrolled subject" value={selected.courseCode} onChange={e=>{setSubject(e.target.value);setMissed(String(missedCount(subjects.find(s=>s.courseCode===e.target.value))));}}>{subjects.map(s=><option key={s.offeringId} value={s.courseCode}>{s.courseCode} · {s.courseTitle}</option>)}</select></label>
    <div className="academic-inputs"><label>Target (%)<input type="text" inputMode="decimal" value={target} maxLength={6} onChange={e=>setTarget(e.target.value)}/></label><label>Classes you might miss<input type="number" min={0} max={selected.futureClasses} value={missed} onChange={e=>setMissed(e.target.value)}/></label></div>
+   {selected.futureClasses>0&&<label className="skip-slider">What if I skip {/^\d+$/.test(missed)?missed:"0"} of the {selected.futureClasses} classes left?<input type="range" min={0} max={selected.futureClasses} step={1} value={/^\d+$/.test(missed)?Math.min(Number(missed),selected.futureClasses):0} onChange={e=>setMissed(e.target.value)} aria-valuetext={`${missed} classes skipped`}/></label>}
    <dl className="recovery-facts"><div><dt>Now</dt><dd>{selected.currentPercent===null?"—":`${selected.currentPercent.toFixed(1)}%`}</dd></div><div><dt>Attended</dt><dd>{selected.attended}/{selected.held}</dd></div><div><dt>Classes left</dt><dd>{selected.futureClasses}</dd></div></dl>
   </div>
   <div className="recovery-result" role="status">

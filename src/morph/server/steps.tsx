@@ -153,12 +153,12 @@ async function render({ id, slots, member, ownerId, snapshot, query = "" }: Ctx)
     case "exam_countdown": {
       const exams = snapshot.exams.filter((e) => subjectOk(e.code) && range.within(e.date));
       if (!exams.length) return <p className="empty-inline">No exams in this window{slots.subject ? ` for ${slots.subject}` : ""}.</p>;
-      return <div className="countdown">{exams.slice(0, 6).map((e) => <Link key={e.code + e.date} href={`/portal/student/pyqs/${e.code.toLowerCase()}`}>
+      return <><div className="countdown">{exams.slice(0, 6).map((e) => <Link key={e.code + e.date} href={`/portal/student/pyqs/${e.code.toLowerCase()}`}>
         <span className="course-code">{e.code}</span>
         <span className="days">{e.days}<small>{e.days === 1 ? "day" : "days"}</small></span>
         <strong style={{ fontSize: ".9rem" }}>{e.title}</strong>
         <small>{shortDate(e.date)} · practice papers →</small>
-      </Link>)}</div>;
+      </Link>)}</div><p className="table-actions"><a href="/api/student-calendar" download>Add exams and deadlines to your calendar (.ics)</a></p></>;
     }
     case "study_material": {
       const subjects = await db.portalOffering.findMany({ where: offering, include: { course: true }, orderBy: { course: { code: "asc" } }, take: 20 });
@@ -236,9 +236,10 @@ async function render({ id, slots, member, ownerId, snapshot, query = "" }: Ctx)
     case "fee_ledger": {
       const term = await getCurrentTerm(member.institutionId);
       const rows = await db.studentFeeLine.findMany({ where: { studentMembershipId: member.id, termId: term?.id ?? "no-current-term" }, orderBy: { dueOn: "asc" } });
-      return <div className="data-table-wrap" role="region" aria-label="Current fee ledger" tabIndex={0}><table className="plain-table"><thead><tr><th>Fee head</th><th className="num">Amount</th><th className="num">Paid</th><th className="num">Balance</th><th>Status</th><th>Due</th></tr></thead>
+      return <><div className="data-table-wrap" role="region" aria-label="Current fee ledger" tabIndex={0}><table className="plain-table"><thead><tr><th>Fee head</th><th className="num">Amount</th><th className="num">Paid</th><th className="num">Balance</th><th>Status</th><th>Due</th></tr></thead>
         <tbody>{rows.map((r) => { const st = feeState(r.amountPaise, r.paidPaise); return <tr key={r.id}><td>{r.head}</td><td className="num">{formatCharge(r.amountPaise)}</td><td className="num">{formatCharge(r.paidPaise)}</td><td className="num">{formatCharge(st.balance)}</td><td><span className={`tag ${st.status === "Paid" ? "tone-good" : r.dueOn < today ? "tone-risk" : "tone-warn"}`}>{st.status}</span></td><td>{shortDate(r.dueOn)}</td></tr>; })}
-          {!rows.length && <tr><td colSpan={6}>No fee lines for the current term.</td></tr>}</tbody></table></div>;
+          {!rows.length && <tr><td colSpan={6}>No fee lines for the current term.</td></tr>}</tbody></table></div>
+        <p className="table-actions"><Link href="/portal/student/fees">Full ledger and printable statement</Link></p></>;
     }
     case "timeline": {
       const tasks = (await listTasks(ownerId)).filter((t) => t.status === "pending" && t.dueDate && range.within(t.dueDate, true));
@@ -249,7 +250,7 @@ async function render({ id, slots, member, ownerId, snapshot, query = "" }: Ctx)
         ...(snapshot.fees.balancePaise && snapshot.fees.nextDue && range.within(snapshot.fees.nextDue, true) ? [{ k: "fee", date: snapshot.fees.nextDue, title: `Fee balance ${formatCharge(snapshot.fees.balancePaise)}`, sub: "Fees", href: "/portal/student/fees", tone: snapshot.fees.overdue ? "risk" : "info" }] : []),
       ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 10);
       if (!items.length) return <p className="empty-inline">No dated deadlines in this window. Undated tasks stay in your planner.</p>;
-      return <ol className="timeline">{items.map((i) => <li key={i.k}><time>{i.date < today ? "Late" : i.date === today ? "Today" : shortDate(i.date)}</time><span className={`node ${i.tone}`}/><div><Link href={i.href}>{i.title}</Link><small>{i.sub}</small></div></li>)}</ol>;
+      return <><ol className="timeline">{items.map((i) => <li key={i.k}><time>{i.date < today ? "Late" : i.date === today ? "Today" : shortDate(i.date)}</time><span className={`node ${i.tone}`}/><div><Link href={i.href}>{i.title}</Link><small>{i.sub}</small></div></li>)}</ol><p className="table-actions"><a href="/api/student-calendar" download>Add exams and deadlines to your calendar (.ics)</a></p></>;
     }
     case "notices": {
       const notices = await latestNotices(5);

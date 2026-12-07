@@ -10,7 +10,13 @@ export type EngineStep = {
   editable?: boolean;     // holds manual controls: never moved ahead by urgency
   task?: string;          // title when a single-action request shows this step alone
 };
-export type EngineStage<S extends string> = { step: S; stage: string; why: string };
+/**
+ * One stage of an objective's workflow. `fit` is how directly the step serves the objective (1 = it is the answer,
+ * lower = supporting or follow-through; default 1). `after` names steps that must come before this one when both
+ * are shown, because this step depends on them ("recovery math" needs "where you stand"). Everything else is
+ * ordered by score, so live urgency and the student's preferences can move steps.
+ */
+export type EngineStage<S extends string> = { step: S; stage: string; why: string; fit?: number; after?: S[] };
 export type EngineIntent<S extends string> = { label: string; summary: string; workflow: EngineStage<S>[] };
 
 export type EngineCatalog<I extends string, S extends string> = {

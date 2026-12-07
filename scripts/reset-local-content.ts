@@ -3,6 +3,7 @@
 import { getAuthOrigin } from "../src/services/auth";
 import { getDatabase } from "../src/services/database";
 import { getServerEnv } from "../src/services/env";
+import { removeVisitors } from "../src/services/visitor-accounts";
 import { assertBrowserTestDatabase } from "./e2e-environment";
 
 async function main() {
@@ -10,6 +11,7 @@ async function main() {
   getAuthOrigin();
   assertBrowserTestDatabase(getServerEnv().DATABASE_URL);
   const db = getDatabase();
+  await removeVisitors(); // visitor accounts and private demo copies (E-100, G2)
   const counts = await db.$transaction(async (tx) => {
     // Work records are reset only in this already-validated isolated browser-test database.
     await tx.studentAttendanceMark.deleteMany({});

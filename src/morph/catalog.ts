@@ -52,23 +52,25 @@ export const steps: Record<StepId, StepMeta> = {
   applications:     { label: "Your applications", source: "/portal/student/placements", sourceLabel: "Placements", wide: true, mobileCost: 0, editable: true, task: "Your applications" },
 };
 
-export type WorkflowStage = { step: StepId; stage: string; why: string };
+/** fit: how directly the step serves the objective (default 1). after: steps it must follow when both are shown. */
+export type WorkflowStage = { step: StepId; stage: string; why: string; fit?: number; after?: StepId[] };
 export type IntentMeta = {
   label: string; verb: string; summary: string;
   workflow: WorkflowStage[];
   examples: string[];
 };
 
-// Ordered workflows: the sequence a student would naturally follow to finish the objective,
-// mirroring "Failed transactions → Root cause → Related events → Resolution".
+// Workflows: the sequence a student would naturally follow to finish the objective, mirroring
+// "Failed transactions → Root cause → Related events → Resolution". The listed order is the starting point;
+// live urgency and the student's preferences re-order it, within the `after` dependencies.
 export const intents: Record<IntentId, IntentMeta> = {
   attendance_recovery: {
     label: "Attendance recovery", verb: "Recover attendance", summary: "Find the subjects at risk, work out the exact classes you need and commit to them.",
     workflow: [
       { step: "standing", stage: "Where you stand", why: "Recorded attendance against your target for every enrolled subject." },
-      { step: "recovery", stage: "Recovery math", why: "Exact consecutive classes needed — and what skipping would cost." },
-      { step: "next_classes", stage: "Classes to attend", why: "The scheduled sessions that decide whether you recover." },
-      { step: "tasks", stage: "Commit", why: "Turn the plan into tasks you will actually see." },
+      { step: "recovery", stage: "Recovery math", why: "Exact consecutive classes needed — and what skipping would cost.", after: ["standing"] },
+      { step: "next_classes", stage: "Classes to attend", why: "The scheduled sessions that decide whether you recover.", fit: 0.9 },
+      { step: "tasks", stage: "Commit", why: "Turn the plan into tasks you will actually see.", fit: 0.6, after: ["recovery"] },
     ],
     examples: ["Can I skip tomorrow’s classes?", "Fix my attendance to 80%", "Which subjects are below 75%?"],
   },
@@ -76,9 +78,9 @@ export const intents: Record<IntentId, IntentMeta> = {
     label: "Exam preparation", verb: "Prepare for exams", summary: "Countdown, syllabus and papers, unfinished coursework, then a study plan.",
     workflow: [
       { step: "exam_countdown", stage: "What’s coming", why: "Your enrolled exams ordered by how soon they start." },
-      { step: "study_material", stage: "What to study", why: "Syllabus units, books and practice papers for those subjects." },
-      { step: "assignments", stage: "Clear coursework", why: "Unsubmitted work competes with revision time." },
-      { step: "tasks", stage: "Study plan", why: "Your personal tasks, ready to add revision blocks." },
+      { step: "study_material", stage: "What to study", why: "Syllabus units, books and practice papers for those subjects.", fit: 0.9 },
+      { step: "assignments", stage: "Clear coursework", why: "Unsubmitted work competes with revision time.", fit: 0.8 },
+      { step: "tasks", stage: "Study plan", why: "Your personal tasks, ready to add revision blocks.", fit: 0.6, after: ["exam_countdown"] },
     ],
     examples: ["Prepare me for my DSA exam", "Exams this week", "What should I study for CS2102?"],
   },
@@ -86,8 +88,8 @@ export const intents: Record<IntentId, IntentMeta> = {
     label: "Academic performance", verb: "Understand my grades", summary: "Credit-weighted GPA, subject results and what they unlock.",
     workflow: [
       { step: "gpa", stage: "Your GPA", why: "Exact credit-weighted CGPA from released results only." },
-      { step: "semester_results", stage: "By subject", why: "Grades, credits and attempts behind the number." },
-      { step: "eligibility", stage: "What it unlocks", why: "Company criteria evaluated against these results." },
+      { step: "semester_results", stage: "By subject", why: "Grades, credits and attempts behind the number.", fit: 0.9 },
+      { step: "eligibility", stage: "What it unlocks", why: "Company criteria evaluated against these results.", fit: 0.7, after: ["gpa"] },
     ],
     examples: ["What is my CGPA?", "Show my semester results", "How am I doing academically?"],
   },
@@ -95,9 +97,9 @@ export const intents: Record<IntentId, IntentMeta> = {
     label: "Placement readiness", verb: "Get placement-ready", summary: "Where you qualify, the skills you are missing, and your applications.",
     workflow: [
       { step: "eligibility", stage: "Where you qualify", why: "Programme, GPA and backlog checks per company." },
-      { step: "skill_gap", stage: "Close the gaps", why: "Skills companies ask for that your profile lacks." },
-      { step: "career", stage: "Resume & applications", why: "Keep your resume, skills and application tracker current." },
-      { step: "tasks", stage: "Prep plan", why: "Schedule the preparation work." },
+      { step: "skill_gap", stage: "Close the gaps", why: "Skills companies ask for that your profile lacks.", fit: 0.9, after: ["eligibility"] },
+      { step: "career", stage: "Resume & applications", why: "Keep your resume, skills and application tracker current.", fit: 0.9 },
+      { step: "tasks", stage: "Prep plan", why: "Schedule the preparation work.", fit: 0.6, after: ["skill_gap"] },
     ],
     examples: ["Am I eligible for placements?", "Which companies can I apply to?", "Track my applications"],
   },
@@ -105,7 +107,7 @@ export const intents: Record<IntentId, IntentMeta> = {
     label: "Fees", verb: "Clear my dues", summary: "Outstanding balance, the ledger behind it and the next due date.",
     workflow: [
       { step: "fee_summary", stage: "What you owe", why: "Current-semester balance and the earliest due date." },
-      { step: "fee_ledger", stage: "Line by line", why: "Each fee head with paid and outstanding amounts." },
+      { step: "fee_ledger", stage: "Line by line", why: "Each fee head with paid and outstanding amounts.", fit: 0.9, after: ["fee_summary"] },
     ],
     examples: ["How much fee is pending?", "Show my fee ledger", "When is my fee due?"],
   },
@@ -113,9 +115,9 @@ export const intents: Record<IntentId, IntentMeta> = {
     label: "Week plan", verb: "Plan my week", summary: "Every dated deadline, the classes around them and your task list.",
     workflow: [
       { step: "timeline", stage: "Deadlines", why: "Exams, coursework, tasks and fees on one timeline." },
-      { step: "next_classes", stage: "Classes", why: "Your scheduled sessions in the same window." },
-      { step: "assignments", stage: "Coursework", why: "Work you still need to submit." },
-      { step: "tasks", stage: "Plan it", why: "Add and complete your own tasks." },
+      { step: "next_classes", stage: "Classes", why: "Your scheduled sessions in the same window.", fit: 0.9 },
+      { step: "assignments", stage: "Coursework", why: "Work you still need to submit.", fit: 0.9 },
+      { step: "tasks", stage: "Plan it", why: "Add and complete your own tasks.", fit: 0.7, after: ["timeline"] },
     ],
     examples: ["Plan my week", "What is due in the next 7 days?", "What should I prioritise?"],
   },
@@ -123,9 +125,9 @@ export const intents: Record<IntentId, IntentMeta> = {
     label: "Today", verb: "Run my day", summary: "Today’s classes, anything due, and what changed on campus.",
     workflow: [
       { step: "today_classes", stage: "Today’s classes", why: "Where you need to be, in order." },
-      { step: "timeline", stage: "Due now", why: "Anything due today or already overdue." },
-      { step: "tasks", stage: "Tasks", why: "Tick off today’s tasks." },
-      { step: "notices", stage: "Campus updates", why: "Latest published notices." },
+      { step: "timeline", stage: "Due now", why: "Anything due today or already overdue.", fit: 0.9 },
+      { step: "tasks", stage: "Tasks", why: "Tick off today’s tasks.", fit: 0.7 },
+      { step: "notices", stage: "Campus updates", why: "Latest published notices.", fit: 0.6 },
     ],
     examples: ["What’s on today?", "My day", "What do I have today?"],
   },
@@ -133,8 +135,8 @@ export const intents: Record<IntentId, IntentMeta> = {
     label: "Coursework", verb: "Submit coursework", summary: "Pending assignments, the material they need and a plan to finish them.",
     workflow: [
       { step: "assignments", stage: "Pending", why: "Unsubmitted and overdue assignments first." },
-      { step: "study_material", stage: "Material", why: "Syllabus and books for the same subjects." },
-      { step: "tasks", stage: "Plan", why: "Break submissions into tasks." },
+      { step: "study_material", stage: "Material", why: "Syllabus and books for the same subjects.", fit: 0.8, after: ["assignments"] },
+      { step: "tasks", stage: "Plan", why: "Break submissions into tasks.", fit: 0.6, after: ["assignments"] },
     ],
     examples: ["Which assignments are pending?", "Submit my assignments", "Overdue coursework"],
   },
@@ -142,7 +144,7 @@ export const intents: Record<IntentId, IntentMeta> = {
     label: "Campus", verb: "Catch up on campus", summary: "Notices and your classes this week.",
     workflow: [
       { step: "notices", stage: "Notices", why: "Current announcements." },
-      { step: "next_classes", stage: "Your week", why: "Where and when your classes are." },
+      { step: "next_classes", stage: "Your week", why: "Where and when your classes are.", fit: 0.8 },
     ],
     examples: ["Any new notices?", "What’s happening on campus?"],
   },
@@ -150,10 +152,10 @@ export const intents: Record<IntentId, IntentMeta> = {
     label: "Subject focus", verb: "Focus on a subject", summary: "Everything about one subject: attendance, exams, coursework and material.",
     workflow: [
       { step: "subject_overview", stage: "At a glance", why: "Faculty, credits, attendance and next exam." },
-      { step: "standing", stage: "Attendance", why: "Recorded attendance for this subject." },
-      { step: "exam_countdown", stage: "Exam", why: "When this subject is examined." },
-      { step: "assignments", stage: "Coursework", why: "Assignments for this subject." },
-      { step: "study_material", stage: "Material", why: "Syllabus, books and papers." },
+      { step: "standing", stage: "Attendance", why: "Recorded attendance for this subject.", fit: 0.9, after: ["subject_overview"] },
+      { step: "exam_countdown", stage: "Exam", why: "When this subject is examined.", fit: 0.9, after: ["subject_overview"] },
+      { step: "assignments", stage: "Coursework", why: "Assignments for this subject.", fit: 0.9, after: ["subject_overview"] },
+      { step: "study_material", stage: "Material", why: "Syllabus, books and papers.", fit: 0.9, after: ["subject_overview"] },
     ],
     examples: ["Everything about CS2101", "Show me Computer Organization"],
   },

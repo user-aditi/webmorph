@@ -1,6 +1,7 @@
 import { reserveAiQuota } from "../../services/ai-quota";
 import { createHash } from "node:crypto";
 import { withRedis } from "../../services/redis";
+import { recordResolution } from "./ops";
 import { IntentProviderError, studentLlmConfig } from "../../services/student-llm";
 import { defaultSlots, type IntentId, type Slots } from "../catalog";
 import { detect, type Detection } from "../detect";
@@ -48,9 +49,17 @@ export function fromModel(model: ModelSlots, prior: Slots | null): Slots {
   });
 }
 
-async function modelAllowed(userId: string) {
+/**
+ * Per-student burst limit. It fails closed: when Redis cannot be reached the limit cannot be counted, so the model
+ * is not called and the rules answer ("unavailable"). Pages still render without Redis.
+ */
+export async function modelAllowed(userId: string): Promise<"ok" | "limited" | "unavailable"> {
   const bucket = `cm:rl:model:${createHash("sha256").update(userId).digest("hex").slice(0, 24)}:${Math.floor(Date.now() / 60000)}`;
-  return withRedis(async (r) => { const n = await r.incr(bucket); if (n === 1) await r.expire(bucket, 70); return n <= MODEL_PER_MINUTE; }, true);
+  return withRedis<"ok" | "limited" | "unavailable">(async (r) => {
+    const n = await r.incr(bucket);
+    if (n === 1) await r.expire(bucket, 70);
+    return n <= MODEL_PER_MINUTE ? "ok" : "limited";
+  }, "unavailable");
 }
 
 export async function resolveIntent(input: { query: string; prior: Slots | null; userId: string; clientIp?: string | null; enrolled: { code: string; title: string }[]; signal?: AbortSignal }): Promise<Resolution> {
@@ -59,7 +68,13 @@ export async function resolveIntent(input: { query: string; prior: Slots | null;
   const notes: string[] = [];
   let slots = detection.slots, source: Resolution["source"] = detection.followUp ? "follow-up" : "rules", confidence = detection.confidence, message = "";
   let choices: IntentId[] = [];
-  const done = (status: Resolution["status"]): Resolution => ({ status, slots, source, confidence, ms: Math.round(performance.now() - started), message, notes, detection, choices, providerError });
+  const done = (status: Resolution["status"]): Resolution => {
+    const ms = Math.round(performance.now() - started);
+    // Counts only (F3): the model was wanted and ready but the rules answered = a fallback.
+    const fellBack = source === "rules" && detection.needsModel && studentLlmConfig().ready && status !== "unsupported";
+    void recordResolution(fellBack ? "fallback" : source, ms).catch(() => undefined);
+    return { status, slots, source, confidence, ms, message, notes, detection, choices, providerError };
+  };
   const candidates = candidatesFrom(detection);
   let modelDecided = false, modelClarify = "", providerError: string | undefined;
 
@@ -78,9 +93,11 @@ export async function resolveIntent(input: { query: string; prior: Slots | null;
     const cached = await withRedis((r) => r.get(key), null);
     let model: ModelSlots | null = null;
     if (cached) { try { model = JSON.parse(cached) as ModelSlots; source = "cache"; } catch { model = null; } }
-    if (!model && await aiStatus() === "offline") notes.push("AI offline — local rules answered.");
+    const allowed = model ? "ok" : await aiStatus() === "offline" ? "offline" : await modelAllowed(input.userId);
+    if (allowed === "offline") notes.push("AI offline — local rules answered.");
+    else if (allowed === "unavailable") notes.push("AI paused while its usage limit can’t be checked — local rules answered.");
     // Per-student burst limit (Redis), then the per-visitor caps in PostgreSQL (services/ai-quota).
-    else if (!model && await modelAllowed(input.userId) && await reserveAiQuota(input.userId, input.clientIp ?? null).catch(() => false)) {
+    else if (!model && allowed === "ok" && await reserveAiQuota(input.userId, input.clientIp ?? null).catch(() => false)) {
       try {
         model = await interpretWithModel(input.query, input.prior, input.signal);
         source = "model";

@@ -12,7 +12,15 @@ function apply(d: Display) {
   const current = document.cookie.split("; ").find((c) => c.startsWith(DISPLAY_COOKIE + "="))?.slice(DISPLAY_COOKIE.length + 1) ?? "";
   if (current !== value) document.cookie = `${DISPLAY_COOKIE}=${value}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
 }
-const fromHtml = (): Display => { const d = document.documentElement.dataset; return { large: d.text === "large", contrast: d.contrast === "high", calm: d.motion === "reduce" }; };
+const fromHtml = (): Display => { const d = document.documentElement.dataset; return { large: d.text === "large", contrast: d.contrast === "high", calm: d.motion === "reduce", ...(d.rearrange === "on" ? { rearrange: true } : {}) }; };
+
+/** Changes one remembered setting from anywhere (Home's rearrange switch): this page at once, then the account. */
+export function setDisplay(patch: Partial<Omit<Display, "at">>) {
+  const next = { ...fromHtml(), ...patch, at: Date.now() };
+  apply(next);
+  window.dispatchEvent(new Event("cm:display"));
+  return setDisplayAction({ ...patch, at: next.at });
+}
 
 /** True when motion should be kept to a minimum: the system setting or the student's own choice. */
 export const calmMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce";

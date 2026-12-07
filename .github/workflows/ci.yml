@@ -41,7 +41,14 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run contracts:check
+      - run: npm run claims:check
       - run: npm test
+      - name: Intent accuracy gate (rules only, no AI key)
+        run: npm run eval:check
+      - name: Learning-curve check (simulated students)
+        run: npm run adapt:check
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=high
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

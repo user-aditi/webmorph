@@ -7,6 +7,11 @@
 //
 // Each run replaces its mode in results/latest.json and is appended to results/history.json.
 //
+//   npx tsx scripts/evaluate-intent.ts --mode rules --check   (npm run eval:check; CI)
+// compares a rules-only run with fixtures/evaluation/baseline.json, writes nothing, and fails if intent or case
+// accuracy falls more than 2 points below the baseline. Cases that passed in the baseline and now fail are listed.
+// Raising the baseline is deliberate: --mode rules --write-baseline, recorded with a W- entry.
+//
 // Model calls are paced to the provider budget (LLM_REQUESTS_PER_MINUTE) and the plan cache is bypassed,
 // so latency is real. Only the authored request text and typed prior intents are sent; no records.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -18,11 +23,18 @@ type Got = { status: string; intents: IntentId[]; slots: Record<string, unknown>
 
 const mode = (process.argv[process.argv.indexOf("--mode") + 1] ?? "rules") as "rules" | "combined" | "model";
 if (!["rules", "combined", "model"].includes(mode)) throw new Error("--mode rules | combined | model");
+// --set messy runs fixtures/evaluation/messy.json (document 32 B2) and writes results/messy-latest.json instead.
+const setArg = process.argv.indexOf("--set");
+const setName = (setArg > 0 ? process.argv[setArg + 1] : "held-out") as "held-out" | "messy";
+if (!["held-out", "messy"].includes(setName)) throw new Error("--set held-out | messy");
+const check = process.argv.includes("--check"), writeBaseline = process.argv.includes("--write-baseline");
+if ((check || writeBaseline) && (mode !== "rules" || setName !== "held-out")) throw new Error("--check and --write-baseline compare rules-only runs on the held-out set; add --mode rules");
+const BASELINE = "fixtures/evaluation/baseline.json", TOLERANCE = 2;
 const limitArg = process.argv.indexOf("--limit");
 const limit = limitArg > 0 ? Number(process.argv[limitArg + 1]) : Infinity;
 if (mode === "rules") process.env.LLM_ENABLED = "false";
-
-const set = JSON.parse(readFileSync("fixtures/evaluation/held-out.json", "utf8")) as { frozen: string; enrolled: { code: string; title: string }[]; cases: Case[] };
+process.env.MORPH_OPS = "off"; // evaluation requests are not counted in the live operations panel (F3)
+const set = JSON.parse(readFileSync(`fixtures/evaluation/${setName}.json`, "utf8")) as { frozen: string; enrolled: { code: string; title: string }[]; cases: Case[] };
 
 function intentOk(e: Expect, g: Got): boolean {
   if (e.status !== g.status) return e.alsoAccept ? intentOk(e.alsoAccept, g) : false;
@@ -153,13 +165,33 @@ async function main() {
     failures: rows.filter((r) => !r.ok).map((r) => ({ id: r.id, category: r.category, query: r.query, expected: r.expect, got: { status: r.got.status, source: r.got.source, intents: r.got.intents, href: r.got.href, found: r.got.found, choices: r.got.choices, slotMisses: r.slotMisses } })),
   };
 
+  if (check || writeBaseline) {
+    const passing = rows.filter((r) => r.ok).map((r) => r.id);
+    const current = { set: summary.set, intentAccuracy: summary.intentAccuracy, caseAccuracy: summary.caseAccuracy, slotAccuracy: summary.slotAccuracy, passing };
+    if (writeBaseline) {
+      writeFileSync(BASELINE, JSON.stringify({ schemaVersion: 1, recordedAt: summary.ranAt, tolerancePoints: TOLERANCE, ...current }, null, 2) + "\n");
+      console.log(`Baseline written: intent ${current.intentAccuracy}% · cases ${current.caseAccuracy}% · ${passing.length} passing cases`);
+      process.exit(0);
+    }
+    const base = JSON.parse(readFileSync(BASELINE, "utf8")) as typeof current;
+    const regressed = base.passing.filter((id) => !passing.includes(id));
+    const fixed = passing.filter((id) => !base.passing.includes(id));
+    const drops = (["intentAccuracy", "caseAccuracy"] as const).filter((k) => (current[k] ?? 0) < (base[k] ?? 0) - TOLERANCE);
+    console.log(`Rules-only accuracy: intent ${current.intentAccuracy}% (baseline ${base.intentAccuracy}%) · cases ${current.caseAccuracy}% (baseline ${base.caseAccuracy}%)`);
+    if (fixed.length) console.log(`  now passing: ${fixed.join(", ")}`);
+    for (const id of regressed) { const f = summary.failures.find((x) => x.id === id); console.log(`  ✗ regressed ${id} ${JSON.stringify(f?.query)} → ${f?.got.status} ${f?.got.intents.join("+") ?? ""}`); }
+    if (drops.length) { console.error(`Accuracy fell more than ${TOLERANCE} points below the baseline (${drops.join(", ")}).`); process.exit(1); }
+    console.log("Accuracy gate passed.");
+    process.exit(0);
+  }
+
   mkdirSync("fixtures/evaluation/results", { recursive: true });
-  const latestPath = "fixtures/evaluation/results/latest.json";
+  const latestPath = setName === "messy" ? "fixtures/evaluation/results/messy-latest.json" : "fixtures/evaluation/results/latest.json";
   const latest = existsSync(latestPath) ? JSON.parse(readFileSync(latestPath, "utf8")) : { schemaVersion: 1, modes: {} };
   latest.modes[mode] = summary;
   writeFileSync(latestPath, JSON.stringify(latest, null, 2) + "\n");
   // Every run is kept (without its failure list), so run-to-run variation of the model stays visible.
-  const historyPath = "fixtures/evaluation/results/history.json";
+  const historyPath = setName === "messy" ? "fixtures/evaluation/results/messy-history.json" : "fixtures/evaluation/results/history.json";
   const history = existsSync(historyPath) ? JSON.parse(readFileSync(historyPath, "utf8")) : { schemaVersion: 1, runs: [] };
   const brief = Object.fromEntries(Object.entries(summary).filter(([k]) => k !== "failures"));
   history.runs.push(brief);

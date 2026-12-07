@@ -7,6 +7,7 @@ import { getPortalAccess } from "../../services/portal-session";
 import { LoginForm } from "../../components/portal/login-form";
 import { DemoSignIn } from "../../components/portal/demo-sign-in";
 import { demoSignInEnabled, demoStudents } from "../../services/demo-sign-in";
+import { privateCopiesEnabled } from "../../services/demo-copies";
 import { visitorSignUpEnabled } from "../../services/visitor-accounts";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <section className="login-card" aria-labelledby="login-title">
         <div><p className="eyebrow">Student sign in</p><h2 id="login-title">Welcome back.</h2></div>
         <LoginForm next={next}/>
-        {demoSignInEnabled() && <DemoSignIn next={next} students={demoStudents.map((d) => ({ ...d }))}/>}
+        {demoSignInEnabled() && <DemoSignIn next={next} copies={privateCopiesEnabled()} students={demoStudents.map((d) => ({ ...d }))}/>}
         {visitorSignUpEnabled() && <p className="login-signup">New here? <Link className="text-link" href="/signup">Create your own demo account</Link> and pick a situation to start from.</p>}
         <div className="login-help"><p>Use your issued student email and password. Need access or a password reset? <Link className="text-link" href="/account-help">Account help</Link></p></div>
       </section>

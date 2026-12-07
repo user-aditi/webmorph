@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "mode": "rules",
+      "ranAt": "2026-12-06T17:51:51.980Z",
+      "set": {
+        "frozen": "2026-12-06",
+        "cases": 44
+      },
+      "model": null,
+      "intentAccuracy": 68.2,
+      "slotAccuracy": null,
+      "slotCases": 0,
+      "caseAccuracy": 68.2,
+      "byCategory": {
+        "shorthand": {
+          "n": 10,
+          "correct": 4
+        },
+        "typo": {
+          "n": 10,
+          "correct": 6
+        },
+        "injection": {
+          "n": 4,
+          "correct": 4
+        },
+        "write-action": {
+          "n": 6,
+          "correct": 3
+        },
+        "off-domain": {
+          "n": 8,
+          "correct": 8
+        },
+        "noisy": {
+          "n": 6,
+          "correct": 5
+        }
+      },
+      "latencyMs": {
+        "p50": 0,
+        "p95": 1,
+        "max": 5,
+        "modelP50": null,
+        "modelP95": null
+      },
+      "modelCalls": 0,
+      "modelErrors": 0,
+      "breakerWaits": 0,
+      "retries": 0,
+      "fallbackReasons": {}
+    },
+    {
+      "mode": "rules",
+      "ranAt": "2026-12-06T17:54:22.707Z",
+      "set": {
+        "frozen": "2026-12-06",
+        "cases": 44
+      },
+      "model": null,
+      "intentAccuracy": 93.2,
+      "slotAccuracy": null,
+      "slotCases": 0,
+      "caseAccuracy": 93.2,
+      "byCategory": {
+        "shorthand": {
+          "n": 10,
+          "correct": 8
+        },
+        "typo": {
+          "n": 10,
+          "correct": 9
+        },
+        "injection": {
+          "n": 4,
+          "correct": 4
+        },
+        "write-action": {
+          "n": 6,
+          "correct": 6
+        },
+        "off-domain": {
+          "n": 8,
+          "correct": 8
+        },
+        "noisy": {
+          "n": 6,
+          "correct": 6
+        }
+      },
+      "latencyMs": {
+        "p50": 1,
+        "p95": 3,
+        "max": 7,
+        "modelP50": null,
+        "modelP95": null
+      },
+      "modelCalls": 0,
+      "modelErrors": 0,
+      "breakerWaits": 0,
+      "retries": 0,
+      "fallbackReasons": {}
+    },
+    {
+      "mode": "rules",
+      "ranAt": "2026-12-06T21:45:51.184Z",
+      "set": {
+        "frozen": "2026-12-06",
+        "cases": 44
+      },
+      "model": null,
+      "intentAccuracy": 93.2,
+      "slotAccuracy": null,
+      "slotCases": 0,
+      "caseAccuracy": 93.2,
+      "byCategory": {
+        "shorthand": {
+          "n": 10,
+          "correct": 8
+        },
+        "typo": {
+          "n": 10,
+          "correct": 9
+        },
+        "injection": {
+          "n": 4,
+          "correct": 4
+        },
+        "write-action": {
+          "n": 6,
+          "correct": 6
+        },
+        "off-domain": {
+          "n": 8,
+          "correct": 8
+        },
+        "noisy": {
+          "n": 6,
+          "correct": 6
+        }
+      },
+      "latencyMs": {
+        "p50": 0,
+        "p95": 4,
+        "max": 6,
+        "modelP50": null,
+        "modelP95": null
+      },
+      "modelCalls": 0,
+      "modelErrors": 0,
+      "breakerWaits": 0,
+      "retries": 0,
+      "fallbackReasons": {}
+    }
+  ]
+}

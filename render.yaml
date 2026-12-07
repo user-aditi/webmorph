@@ -28,6 +28,8 @@ services:
         value: "true"
       - key: DEMO_SIGN_IN
         value: "true"
+      - key: DEMO_PRIVATE_COPIES # each one-click student opens a private copy for the visitor (document 32 G2)
+        value: "true"
       - key: DEMO_DATE
         value: "2026-12-06"
       - key: AUTH_TRUSTED_IP_HEADER

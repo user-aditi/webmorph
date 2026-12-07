@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "modes": {
+    "rules": {
+      "mode": "rules",
+      "ranAt": "2026-12-06T21:45:51.184Z",
+      "set": {
+        "frozen": "2026-12-06",
+        "cases": 44
+      },
+      "model": null,
+      "intentAccuracy": 93.2,
+      "slotAccuracy": null,
+      "slotCases": 0,
+      "caseAccuracy": 93.2,
+      "byCategory": {
+        "shorthand": {
+          "n": 10,
+          "correct": 8
+        },
+        "typo": {
+          "n": 10,
+          "correct": 9
+        },
+        "injection": {
+          "n": 4,
+          "correct": 4
+        },
+        "write-action": {
+          "n": 6,
+          "correct": 6
+        },
+        "off-domain": {
+          "n": 8,
+          "correct": 8
+        },
+        "noisy": {
+          "n": 6,
+          "correct": 6
+        }
+      },
+      "latencyMs": {
+        "p50": 0,
+        "p95": 4,
+        "max": 6,
+        "modelP50": null,
+        "modelP95": null
+      },
+      "modelCalls": 0,
+      "modelErrors": 0,
+      "breakerWaits": 0,
+      "retries": 0,
+      "fallbackReasons": {},
+      "failures": [
+        {
+          "id": "M005",
+          "category": "shorthand",
+          "query": "pyqs for coa",
+          "expected": {
+            "status": "compose",
+            "primary": "exam_prep"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "exam_prep",
+              "week_plan",
+              "attendance_recovery",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "M007",
+          "category": "shorthand",
+          "query": "tmrw classes",
+          "expected": {
+            "status": "compose",
+            "primary": "today"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "attendance_recovery",
+              "week_plan",
+              "exam_prep",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        },
+        {
+          "id": "M013",
+          "category": "typo",
+          "query": "show my resulst",
+          "expected": {
+            "status": "compose",
+            "primary": "performance"
+          },
+          "got": {
+            "status": "clarify",
+            "source": "rules",
+            "intents": [],
+            "choices": [
+              "week_plan",
+              "exam_prep",
+              "attendance_recovery",
+              "fees"
+            ],
+            "slotMisses": []
+          }
+        }
+      ]
+    }
+  }
+}

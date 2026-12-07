@@ -18,7 +18,9 @@ describe("live transformation while refining", () => {
     const { slots, shown } = view("any assignments pending");
     const live = livePreview("also show my exams", slots, shown, inputs)!;
     expect(live.incoming.length).toBeGreaterThan(0);
-    expect(live.order.slice(0, shown.length - live.leaving.length)).toEqual(shown.filter((id) => !live.leaving.includes(id)));
+    // Added steps slot in by score; the steps already shown keep their order relative to each other.
+    expect(live.order.filter((id) => shown.includes(id))).toEqual(shown.filter((id) => !live.leaving.includes(id)));
+    expect(live.order[0]).toBe(shown[0]);
   });
   it("previews presentation changes without moving steps", () => {
     const { slots, shown } = view("plan my week");

@@ -2,7 +2,7 @@
 // keystroke for a live preview; the server runs the same code before deciding whether
 // the language model is needed at all.
 import { defaultSlots, intentIds, stepIds, steps, type Horizon, type IntentId, type Slots, type StepId } from "./catalog";
-import { chooseIntents, isFollowUp, normalise, presentation, rankIntents, ruleConfidence, scoreIntents, stepsNamed } from "./engine/detect";
+import { chooseIntents, clauseIntents, correctWords, isFollowUp, normalise, presentation, rankIntents, ruleConfidence, scoreIntents, stepsNamed } from "./engine/detect";
 import type { Lexicon } from "./engine/types";
 
 export { isFollowUp };
@@ -101,10 +101,39 @@ export type Detection = {
 
 const codePattern = /\b([a-z]{2,6})\s?(\d{3,5})\b/i;
 
+/**
+ * Words the student portal understands, for typo tolerance (W-086, document 32 B4). Only words of five or more
+ * letters are corrected, and only to a single closest word here; ordinary English words that sit one edit from a
+ * domain word are listed so they are never "corrected".
+ */
+const vocabulary = [
+  "attendance", "attend", "attending", "absent", "absence", "shortage", "detained", "recover", "recovery", "classes", "lecture", "lectures",
+  "exams", "examination", "prepare", "preparation", "revise", "revision", "study", "syllabus", "papers", "practice", "units",
+  "grades", "results", "result", "marks", "score", "transcript", "performance", "backlog", "backlogs", "semester",
+  "placement", "placements", "placed", "recruitment", "internship", "internships", "eligible", "eligibility", "qualify",
+  "company", "companies", "employers", "offers", "interview", "interviews", "resume", "skills", "application", "applications", "apply",
+  "tuition", "balance", "outstanding", "payment", "ledger", "pending", "deadline", "deadlines", "schedule", "timetable",
+  "assignment", "assignments", "homework", "coursework", "submission", "submissions", "submit", "overdue",
+  "notice", "notices", "announcement", "announcements", "circular", "campus", "events", "today", "tonight", "tomorrow",
+  "weekly", "prioritise", "priorities", "policy", "policies", "rules", "regulations", "minimum", "required", "requirement",
+  "holiday", "holidays", "vacation", "scholarship", "scholarships", "hostel", "library", "refund", "certificate", "bonafide",
+  "request", "requests", "status", "subject", "subjects", "compact", "contrast", "larger", "bigger", "urgent", "everything",
+  // Ordinary words one edit from a domain word: known, so left as typed.
+  "attended", "glasses", "places", "scores", "noticed", "planned", "planner", "plans", "where", "there", "their",
+];
+const shorthand: Record<string, string> = {
+  att: "attendance", attnd: "attendance", attd: "attendance", tmrw: "tomorrow", tmr: "tomorrow", tmrow: "tomorrow", tmrrw: "tomorrow",
+  tdy: "today", wk: "week", wks: "weeks", wat: "what", wats: "what's", whats: "what's", pls: "please", plz: "please",
+  abt: "about", ur: "your", hw: "homework", asgn: "assignment", assgn: "assignment", rslt: "result", rslts: "results",
+};
+
 const unsupportedPatterns: [RegExp, string][] = [
   [/\b(pay|make a payment|transfer)\b.*\b(fee|dues|now)\b|\bpay (my )?fees?\b/, "Payments can’t be made from search. Opening your fee view instead is possible — try “show my fees”."],
   [/\b(predict|forecast)\b.*\b(grade|gpa|marks|result)/, "Grade prediction isn’t available. Recorded results and exact GPA are."],
   [/\b(change|edit|update|delete|mark)\b.*\b(attendance|grade|marks|result)s?\b/, "Records can’t be changed from search. Attendance and results are read-only here."],
+  [/\bmark (me|my)\b.*\b(present|absent|attendance)\b/, "Records can’t be changed from search. Attendance and results are read-only here."],
+  [/\b(delete|remove|clear|waive|cancel|erase)\b.*\b(backlogs?|fines?|dues|fees?|records?|absences?)\b/, "Records can’t be changed from search. Your fees, results and attendance are read-only here."],
+  [/\bapply\b.{0,40}\b(for|on behalf of) me\b/, "Use “Apply now” on a company in Placements — search doesn’t submit applications."],
   [/\b(apply|submit (an )?application)\b.*\b(to|for)\b.*\b(company|job|role)\b/, "Use “Apply now” on a company in Placements — search doesn’t submit applications."],
   [/\b(flight|hotel|weather|stock|crypto|movie|recipe|cricket score)\b/, "That’s outside your student workspace."],
 ];
@@ -119,7 +148,7 @@ function horizonFrom(text: string): Horizon | null {
 }
 
 export function detect(query: string, prior: Slots | null = null): Detection {
-  const text = normalise(query);
+  const text = correctWords(normalise(query), vocabulary, shorthand);
   const followUp = Boolean(prior?.intents.length) && isFollowUp(text);
   const base: Slots = followUp && prior ? structuredClone(prior) : structuredClone(defaultSlots);
   if (!followUp && prior) { base.density = prior.density; base.textScale = prior.textScale; base.contrast = prior.contrast; }
@@ -142,6 +171,10 @@ export function detect(query: string, prior: Slots | null = null): Detection {
   // Ordered selection: anything scoring within reach of the best, mentioned order breaks ties.
   const ranked = rankIntents(lexicon, scores, text);
   let chosen = chooseIntents(ranked);
+  // Several clauses that each name an objective (W-092): all of them, in the order asked, as one confident request.
+  const clauses = clauseIntents(lexicon, text, intentIds).filter((i) => i !== "subject_focus" && i !== "question");
+  const compound = clauses.length > 1;
+  if (compound) chosen = [...clauses, ...chosen.filter((i) => !(clauses as IntentId[]).includes(i))];
   // A subject alone is a subject focus; a subject plus a topic is that topic scoped to the subject.
   if (chosen.length > 1 && chosen.includes("subject_focus")) chosen = chosen.filter((i) => i !== "subject_focus");
   chosen = chosen.slice(0, 3);
@@ -177,11 +210,12 @@ export function detect(query: string, prior: Slots | null = null): Detection {
   if (only && followUp) { const picked = stepsNamed(stepWords, only[1]); if (picked.length) base.only = picked; }
   if (/^(show everything|show all|reset view)/.test(text)) { base.only = []; base.hide = []; }
   // A single-action request narrows to its one step, decided by rules alone (no model call).
-  const task = !followUp && !unsupported ? taskRules.find(([re, intent]) => re.test(text) && !(intent === "placement" && notPlacement.test(text))) : undefined;
+  // A clause-level single action ("when is my next exam") does not narrow a request that asks for more.
+  const task = !followUp && !unsupported && !compound ? taskRules.find(([re, intent]) => re.test(text) && !(intent === "placement" && notPlacement.test(text))) : undefined;
   if (task) { base.intents = [task[1]]; base.only = [task[2]]; }
   base.hide = base.hide.filter((id) => stepIds.includes(id)).slice(0, 12);
 
-  const confidence = followUp || task ? 1 : ruleConfidence(ranked, chosen);
+  const confidence = followUp || task ? 1 : compound ? Math.max(0.8, ruleConfidence(ranked, chosen)) : ruleConfidence(ranked, chosen);
   const needsModel = !unsupported && !followUp && (base.intents.length === 0 || confidence < 0.55);
   return { slots: base, scores: ranked, confidence: Number(confidence.toFixed(2)), followUp, needsModel, unsupported };
 }

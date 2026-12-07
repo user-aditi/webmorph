@@ -11,7 +11,8 @@ import { hashed, hourWindow, limitFromEnv, reserveWindows } from "./rate-windows
  * example students' situations; the new student joins that student's class groups and gets a private copy of that
  * student's own records (attendance marks, marks, results, fees, seeded tasks and placement entries). Nothing is
  * shared back: the example students and other visitors never see it. `npm run demo:reset` removes every visitor.
- * Never on a hosted demo: the public link offers only the three example students (W-075).
+ * The sign-up form is never on a hosted demo: the public link offers only the three example students (W-075). There,
+ * with DEMO_PRIVATE_COPIES=true, the one-click students become private copies made by this same code (services/demo-copies).
  */
 export const VISITOR_ACTOR = "demo-sign-up";
 export type StoryKey = (typeof demoStudents)[number]["key"];
@@ -34,7 +35,7 @@ const seededFile = /^[A-Z]{2}\d{4}-assignment-[12]\.pdf$/;
 const perAddressHour = () => limitFromEnv("DEMO_SIGNUP_PER_IP_HOUR", 3, 100);
 const maxVisitors = () => limitFromEnv("DEMO_SIGNUP_MAX", 200, 5000);
 
-export async function createVisitor(input: { name: string; email: string; password: string; story: StoryKey; ip: string | null; headers: Headers }) {
+export async function createVisitor(input: { name: string; email: string; password: string; story: StoryKey; ip: string | null; headers: Headers; perHour?: number; bucket?: string }) {
   const db = getDatabase();
   const source = await db.membership.findFirst({
     where: { role: "student", status: "active", user: { email: storyEmail(input.story) } },
@@ -43,7 +44,7 @@ export async function createVisitor(input: { name: string; email: string; passwo
   if (!source?.profile) throw new VisitorError("UNAVAILABLE", 503);
   if (await db.user.findUnique({ where: { email: input.email }, select: { id: true } })) throw new VisitorError("EMAIL_TAKEN", 409);
   if (await db.accessAudit.count({ where: { actorId: VISITOR_ACTOR } }) >= maxVisitors()) throw new VisitorError("FULL", 503);
-  if (input.ip && !await reserveWindows([{ key: `visitor-sign-up:${hashed("ip:" + input.ip)}`, window: hourWindow(Date.now()), limit: perAddressHour() }]))
+  if (input.ip && !await reserveWindows([{ key: `${input.bucket ?? "visitor-sign-up"}:${hashed("ip:" + input.ip)}`, window: hourWindow(Date.now()), limit: input.perHour ?? perAddressHour() }]))
     throw new VisitorError("TOO_MANY", 429);
 
   // Better Auth creates the user and password and returns the signed-in response (session cookie).

@@ -38,9 +38,14 @@ describe("learned notes", () => {
     const l = learnedNotes(prefs({ order: ["recovery", "standing"] }), changes, { helpful: 2, notHelpful: 1 }, layout(["recovery", "standing"]), label, now)!;
     expect(l.notes.map((n) => n.text)).toEqual([
       "Your order is kept: you moved Recovery planner up 2 hours ago.",
-      "You rated this layout helpful 2 times and “not quite” once, so the steps it showed rank a little higher.",
+      "You rated this layout helpful 2 times and “not quite” once, so the steps it showed rank a little higher. Older ratings count for less: half after two weeks.",
     ]);
     expect(l.notes[0].undo?.action).toBe("unorder");
+  });
+
+  it("says when a step ranks higher because the student keeps opening it", () => {
+    const l = learnedNotes(prefs({}), [], { ...none, uses: { recovery: 3, standing: 1 } }, layout(["standing", "recovery"]), label, now)!;
+    expect(l.notes.map((n) => n.text)).toEqual(["Recovery planner ranks a little higher because you opened it 3 times in the last two weeks."]);
   });
 
   it("treats preferences without a dated change as from an earlier visit", () => {

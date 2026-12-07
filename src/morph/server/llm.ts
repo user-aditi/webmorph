@@ -33,7 +33,7 @@ Return JSON only, matching the schema.
 - horizon: today | tomorrow | week (next 7 days) | month (next 30 days, default) | all.
 - skipTomorrow: true only when the user asks about skipping/missing tomorrow's classes (then horizon tomorrow and include attendance_recovery).
 - density compact for "compact/less clutter/minimal"; textScale large for "bigger text/can't read"; contrast true for "high contrast"; urgent true when the user signals urgency or stress about time.
-- hide: step IDs the user asked to remove; only: step IDs when the user asks to show only certain things. Otherwise [].
+- hide: step IDs the user asked to remove; only: step IDs when the user asks to show only certain things. Otherwise []. A request for one action (upload or update a resume, add a task, submit an assignment, when is my next exam or class, what is my CGPA, track an application) sets only to that single step (resume, tasks, assignments, exam_countdown, next_classes, gpa, applications).
 - Follow-ups: when a prior slot object is supplied and the request refines it ("make it compact", "also fees", "hide notices"), return the full updated slots, preserving everything not mentioned.
 - status clarify when the objective is genuinely ambiguous (message: one short question). status unsupported for payments, changing records, grade prediction, external applications or anything outside a student portal (message: one short sentence). Otherwise supported with message "".
 Objective catalogue: ${JSON.stringify(catalogue)}

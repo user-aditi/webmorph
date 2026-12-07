@@ -1,16 +1,17 @@
 import {beforeEach,describe,expect,it,vi} from "vitest";
 const model=vi.hoisted(()=>({next:null as unknown}));
-vi.mock("../src/services/redis",()=>({withRedis:async(_fn:unknown,fallback:unknown)=>fallback}));
+vi.mock("../src/services/redis", async () => ({ withRedis: (await import("./fixtures/memory-redis")).memoryRedis.withRedis }));
 vi.mock("../src/services/student-llm",()=>({studentLlmConfig:()=>({ready:true}),IntentProviderError:class extends Error{category="other";}}));
 vi.mock("../src/morph/server/llm",()=>({interpretWithModel:async()=>model.next}));
 vi.mock("../src/services/ai-quota",()=>({reserveAiQuota:async()=>true}));
 import {resolveIntent} from "../src/morph/server/resolve";
+import { memoryRedis } from "./fixtures/memory-redis";
 import {detect} from "../src/morph/detect";
 const enrolled=[{code:"CS2101",title:"Data Structures and Algorithms"},{code:"CS2102",title:"Computer Organization and Architecture"}];
 const clarify={status:"clarify",intents:[],subjectQuery:null,targetBasisPoints:7500,horizon:"week",skipTomorrow:false,density:"comfortable",textScale:"normal",contrast:false,urgent:false,hide:[],only:[]};
 const run=(query:string)=>resolveIntent({query,prior:null,userId:"u1",enrolled});
 describe("resolveIntent",()=>{
- beforeEach(()=>{model.next=clarify;});
+ beforeEach(()=>{memoryRedis.store.clear();model.next=clarify;});
  it("keeps a recognised enrolled subject when the model is unsure",async()=>{
   const r=await run("who is my faculty for data structures");
   expect(r.status).toBe("supported");expect(r.slots.subject).toBe("CS2101");expect(r.slots.intents).toEqual(["subject_focus"]);

@@ -486,6 +486,223 @@
       "breakerWaits": 0,
       "retries": 0,
       "fallbackReasons": {}
+    },
+    {
+      "mode": "rules",
+      "ranAt": "2026-12-06T17:54:48.877Z",
+      "set": {
+        "frozen": "2026-12-05",
+        "cases": 120
+      },
+      "model": null,
+      "intentAccuracy": 78.3,
+      "slotAccuracy": 82.9,
+      "slotCases": 35,
+      "caseAccuracy": 77.5,
+      "byCategory": {
+        "paraphrase": {
+          "n": 35,
+          "correct": 23
+        },
+        "typo": {
+          "n": 12,
+          "correct": 7
+        },
+        "multi": {
+          "n": 10,
+          "correct": 7
+        },
+        "follow-up": {
+          "n": 12,
+          "correct": 11
+        },
+        "task": {
+          "n": 8,
+          "correct": 7
+        },
+        "question": {
+          "n": 10,
+          "correct": 10
+        },
+        "navigation": {
+          "n": 6,
+          "correct": 5
+        },
+        "enrolment": {
+          "n": 6,
+          "correct": 6
+        },
+        "out-of-scope": {
+          "n": 9,
+          "correct": 7
+        },
+        "ambiguous": {
+          "n": 7,
+          "correct": 6
+        },
+        "presentation": {
+          "n": 5,
+          "correct": 4
+        }
+      },
+      "latencyMs": {
+        "p50": 0,
+        "p95": 1,
+        "max": 7,
+        "modelP50": null,
+        "modelP95": null
+      },
+      "modelCalls": 0,
+      "modelErrors": 0,
+      "breakerWaits": 0,
+      "retries": 0,
+      "fallbackReasons": {}
+    },
+    {
+      "mode": "rules",
+      "ranAt": "2026-12-06T21:45:44.157Z",
+      "set": {
+        "frozen": "2026-12-05",
+        "cases": 120
+      },
+      "model": null,
+      "intentAccuracy": 80.8,
+      "slotAccuracy": 82.9,
+      "slotCases": 35,
+      "caseAccuracy": 80,
+      "byCategory": {
+        "paraphrase": {
+          "n": 35,
+          "correct": 23
+        },
+        "typo": {
+          "n": 12,
+          "correct": 7
+        },
+        "multi": {
+          "n": 10,
+          "correct": 10
+        },
+        "follow-up": {
+          "n": 12,
+          "correct": 11
+        },
+        "task": {
+          "n": 8,
+          "correct": 7
+        },
+        "question": {
+          "n": 10,
+          "correct": 10
+        },
+        "navigation": {
+          "n": 6,
+          "correct": 5
+        },
+        "enrolment": {
+          "n": 6,
+          "correct": 6
+        },
+        "out-of-scope": {
+          "n": 9,
+          "correct": 7
+        },
+        "ambiguous": {
+          "n": 7,
+          "correct": 6
+        },
+        "presentation": {
+          "n": 5,
+          "correct": 4
+        }
+      },
+      "latencyMs": {
+        "p50": 0,
+        "p95": 1,
+        "max": 6,
+        "modelP50": null,
+        "modelP95": null
+      },
+      "modelCalls": 0,
+      "modelErrors": 0,
+      "breakerWaits": 0,
+      "retries": 0,
+      "fallbackReasons": {}
+    },
+    {
+      "mode": "combined",
+      "ranAt": "2026-12-07T04:18:14.017Z",
+      "set": {
+        "frozen": "2026-12-05",
+        "cases": 120
+      },
+      "model": "openai/gpt-oss-20b",
+      "intentAccuracy": 89.2,
+      "slotAccuracy": 85.7,
+      "slotCases": 35,
+      "caseAccuracy": 88.3,
+      "byCategory": {
+        "paraphrase": {
+          "n": 35,
+          "correct": 28
+        },
+        "typo": {
+          "n": 12,
+          "correct": 12
+        },
+        "multi": {
+          "n": 10,
+          "correct": 10
+        },
+        "follow-up": {
+          "n": 12,
+          "correct": 11
+        },
+        "task": {
+          "n": 8,
+          "correct": 7
+        },
+        "question": {
+          "n": 10,
+          "correct": 10
+        },
+        "navigation": {
+          "n": 6,
+          "correct": 5
+        },
+        "enrolment": {
+          "n": 6,
+          "correct": 6
+        },
+        "out-of-scope": {
+          "n": 9,
+          "correct": 7
+        },
+        "ambiguous": {
+          "n": 7,
+          "correct": 6
+        },
+        "presentation": {
+          "n": 5,
+          "correct": 4
+        }
+      },
+      "latencyMs": {
+        "p50": 0,
+        "p95": 929,
+        "max": 1232,
+        "modelP50": 763,
+        "modelP95": 1132
+      },
+      "modelCalls": 60,
+      "modelErrors": 11,
+      "breakerWaits": 0,
+      "retries": 19,
+      "fallbackReasons": {
+        "invalid 400": 3,
+        "AI rate limit reached — used local rules.": 8,
+        "decided without the model": 3
+      }
     }
   ]
 }
