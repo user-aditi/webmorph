@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
+import { askBox, enterAs } from "./shell";
 // Document 32 phase 5: a demo that holds up (P-099, P-100, F3, G2).
 const origin = "http://127.0.0.1:3100";
 const account = (key: string) => JSON.parse(fs.readFileSync(".local/e2e-personas.json", "utf8")).accounts[key];
 const signIn = async (page: Page, key: string) =>
   expect((await page.request.post("/api/auth/sign-in/email", { headers: { Origin: origin }, data: account(key) })).status()).toBe(200);
-const morph = (q: string) => "/portal/student/morph?q=" + encodeURIComponent(q);
+const morph = (q: string) => "/portal/student?q=" + encodeURIComponent(q);
 
 test("a phone's first visit is served as the deck, before anything is measured", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "the phone's own user agent");
@@ -17,20 +18,23 @@ test("a phone's first visit is served as the deck, before anything is measured",
   expect(html).not.toContain('data-mode="grid"');
 });
 
-test("a view that becomes the task keeps the header strip's space from the first paint", async ({ page }) => {
+test("a view that becomes the task never moves: the task pill floats over it", async ({ page }) => {
   await signIn(page, "ananya");
   await page.goto(morph("plan my week"));
-  const slot = page.locator(".task-slot");
-  await expect(page.locator(".task-strip")).toBeVisible();
-  const strip = await page.locator(".task-strip").boundingBox();
-  const reserved = await slot.evaluate((el) => parseFloat(getComputedStyle(el).minHeight));
-  expect(Math.abs(reserved - strip!.height)).toBeLessThan(2); // the reservation matches the strip, so nothing moves
+  const main = page.locator("main#main");
+  const top = (await main.boundingBox())!.y;
+  await expect(page.locator(".task-pill")).toBeVisible();
+  expect(await page.locator(".task-dock").evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
+  expect((await main.boundingBox())!.y).toBe(top); // nothing in the flow makes room for the pill (docs/34, E-119)
 });
 
 test("the evaluation page shows the AI layer's live counts, and nothing about who asked what", async ({ page }) => {
   await signIn(page, "ananya");
   await page.goto(morph("which exams are coming up"));
   await page.goto("/portal/student/morph/evaluation");
+  // Phones show one part of the report at a time (docs/34 phase 3).
+  const show = (part: string) => expect(async () => { const tab = page.getByRole("group", { name: "Show on this page" }).getByRole("button", { name: part }); if (await tab.isVisible()) await tab.click(); await expect(page.locator(`[data-panel="${part.toLowerCase()}"]`).first()).toBeVisible({ timeout: 1000 }); }).toPass();
+  await show("Live");
   const panel = page.locator("[data-ops]");
   await expect(panel.getByRole("heading", { name: /The AI layer on this server/ })).toBeVisible();
   const requests = Number(await panel.locator("dt", { hasText: "Requests interpreted" }).locator("xpath=following-sibling::dd").textContent());
@@ -38,6 +42,7 @@ test("the evaluation page shows the AI layer's live counts, and nothing about wh
   await expect(panel.locator(".ops-breaker")).toContainText("Off: no AI key"); // the browser tests run with the AI off
   await expect(panel).not.toContainText("which exams are coming up");
   // The learning chart (document 32 A3): both simulated scenarios, three lines each, labelled as simulated.
+  await show("Learning");
   const learning = page.locator("[data-learning]");
   await expect(learning).toContainText("simulated students");
   await expect(learning.locator("figure.learning-chart")).toHaveCount(2);
@@ -47,11 +52,12 @@ test("the evaluation page shows the AI layer's live counts, and nothing about wh
 
 test("two judges who click the same example student each get a private copy", async ({ browser }, info) => {
   test.skip(info.project.name !== "desktop", "one pair of copies is enough");
+  test.setTimeout(60_000); // several sign-ins; the full run shares the server with six workers
   const judge = async () => {
     const context = await browser.newContext(), page = await context.newPage();
     await page.goto("/login");
-    await expect(page.getByText("Each click opens your own copy of that student.")).toBeVisible();
-    await page.getByRole("button", { name: /Sign in as Aarav/ }).click();
+    await expect(page.getByText("Each student opens your own private copy.")).toBeVisible();
+    await enterAs(page, "Aarav");
     await expect(page).toHaveURL(/\/portal\/student/);
     const session = await (await page.request.get("/api/auth/get-session")).json();
     return { context, page, user: session.user as { id: string; name: string; email: string } };
@@ -81,9 +87,10 @@ test("two judges who click the same example student each get a private copy", as
 
 test("a saved view opens at the step reached, from Home and from the search box on any page", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one account's saved views");
+  test.setTimeout(60_000); // several sign-ins; the full run shares the server with six workers
   // A private copy of Kabir: other tests sign in as Kabir and open the same view, which would move this account's step reached.
   await page.goto("/login");
-  await page.getByRole("button", { name: /Sign in as Kabir/ }).click();
+  await enterAs(page, "Kabir");
   await expect(page).toHaveURL(/\/portal\/student/);
   await page.goto(morph("plan my week"));
   await page.getByRole("button", { name: "Save view" }).click();
@@ -111,7 +118,7 @@ test("a saved view opens at the step reached, from Home and from the search box 
   await expect(other.getByRole("navigation", { name: "Current task" }).locator(".task-step b")).toHaveText(reached);
   // The search box lists it on any page.
   await other.goto("/portal/student/attendance");
-  const box = other.getByRole("combobox", { name: "Tell CampusMorph what you want to do" });
+  const box = await askBox(other);
   await expect(async () => { await box.click(); await expect(other.locator(".command-pop")).toContainText("Kabir's week", { timeout: 1000 }); }).toPass();
   await expect(other.getByRole("option", { name: /Kabir's week/ })).toContainText("where you left it");
   // Clean up (the copy is removed with the other visitor copies).

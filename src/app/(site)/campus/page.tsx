@@ -17,9 +17,9 @@ export default async function CampusPage() {
     <PageIntro kicker={overview?.campus ? `${overview.campus.name} · ${overview.campus.city}, ${overview.campus.state}` : undefined} title="Campus and facilities">
       <p>Where things are, when they are open and who runs them. Information only: bookings, loans and registrations happen at the office named for each service.</p>
     </PageIntro>
-    <nav className="filter-bar" aria-label="On this page">
-      {kinds.map((g) => <a key={g.kind} className="text-link" href={`#k-${g.kind}`}>{facilityKindLabels[g.kind]}</a>)}
-      <Link className="text-link" href="/contact">Office directory</Link>
+    <nav className="group-chips" aria-label="On this page">
+      {kinds.map((g) => <a key={g.kind} href={`#k-${g.kind}`}>{facilityKindLabels[g.kind]}<span>{g.list.length}</span></a>)}
+      <Link href="/contact">Office directory</Link>
     </nav>
     {facilities.length === 0 && <div className="site-card" role="status"><p>No facilities are published yet.</p></div>}
     {kinds.map((g) => <section key={g.kind} id={`k-${g.kind}`} className="site-section" aria-labelledby={`h-${g.kind}`}>

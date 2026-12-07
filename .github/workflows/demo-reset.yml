@@ -15,7 +15,7 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
       REDIS_URL: ${{ secrets.DEMO_REDIS_URL }}
-      DEMO_DATE: ${{ vars.DEMO_DATE || '2026-12-06' }}
+      DEMO_DATE: ${{ vars.DEMO_DATE || '2026-12-08' }}
       DEMO_SEED_REMOTE: "true"
       LLM_ENABLED: "false"
     steps:

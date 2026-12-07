@@ -26,7 +26,7 @@ export type SavedView = { id: string; name: string; query: string; href: string 
 /** The link that opens a saved view, or null when its slots no longer match the catalog (the view says so). */
 export const savedViewHref = (query: string, slots: string) => {
   const valid = decodeSlots(slots);
-  return valid ? `/portal/student/morph?${new URLSearchParams({ q: query, s: encodeSlots(valid) })}` : null;
+  return valid ? `/portal/student?${new URLSearchParams({ q: query, s: encodeSlots(valid) })}` : null;
 };
 
 export async function listSavedViews(member: WorkMember): Promise<SavedView[]> {

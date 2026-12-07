@@ -25,7 +25,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" } },
   ],
   webServer: {
-    env: { DATABASE_URL:isolated.databaseUrl, WEBMORPH_E2E:"1", LLM_ENABLED:"false", DEMO_SIGN_IN:"true", DEMO_PRIVATE_COPIES:"true", DEMO_DATE:"2026-12-05", AUTH_BASE_URL: "http://127.0.0.1:3100", AUTH_SECRET: "webmorph-local-e2e-secret-not-for-deployment-2026", AUTH_CREDENTIAL_LIMIT_PER_MINUTE: "80" },
+    env: { DATABASE_URL:isolated.databaseUrl, WEBMORPH_E2E:"1", LLM_ENABLED:"false", DEMO_SIGN_IN:"true", DEMO_PRIVATE_COPIES:"true", DEMO_DATE:"2026-12-05", AUTH_BASE_URL: "http://127.0.0.1:3100", AUTH_SECRET: "webmorph-local-e2e-secret-not-for-deployment-2026", AUTH_CREDENTIAL_LIMIT_PER_MINUTE: "160" },
     command: "npm run start -- --hostname 127.0.0.1 --port 3100",
     url: "http://127.0.0.1:3100/api/health",
     reuseExistingServer: false,

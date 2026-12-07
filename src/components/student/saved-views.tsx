@@ -25,7 +25,7 @@ export function SavedViews({ views }: { views: View[] }) {
         </form>
         : <>
           {v.href ? <Link className="saved-view-open" href={v.href}><Icon name="spark" width={14} height={14}/><b>{v.name}</b><small>“{v.query}”</small></Link>
-            : <span className="saved-view-open"><b>{v.name}</b><small>No longer matches the portal. <Link href={`/portal/student/morph?q=${encodeURIComponent(v.query)}`}>Ask again</Link></small></span>}
+            : <span className="saved-view-open"><b>{v.name}</b><small>No longer matches the portal. <Link href={`/portal/student?q=${encodeURIComponent(v.query)}`}>Ask again</Link></small></span>}
           <button type="button" className="text-link saved-view-rename" aria-label={`Rename ${v.name}`} onClick={() => { setEditing(v.id); setDraft(v.name); setError(null); }}>Rename</button>
           <button type="button" className="icon-button" aria-label={`Delete ${v.name}`} disabled={pending} onClick={() => run(() => deleteViewAction({ id: v.id }))}><Icon name="trash" width={14} height={14}/></button>
         </>}

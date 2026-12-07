@@ -19,7 +19,7 @@ export function AttentionCard({ item, stages }: { item: { key: string; q: string
       {stages.length > 0 && <p className="attention-plan">Opens a {stages.length}-step plan: {stages.join(" · ")}</p>}
     </div>
     <div className="attention-actions">
-      <Link className="primary-button" href={`/portal/student/morph?q=${encodeURIComponent(item.q)}`}>{item.action}<Icon name="arrow" width={16} height={16}/></Link>
+      <Link className="primary-button" href={`/portal/student?q=${encodeURIComponent(item.q)}`}>{item.action}<Icon name="arrow" width={16} height={16}/></Link>
       <button type="button" className="ghost-button" disabled={pending} onClick={() => { setGone(true); start(async () => { await dismissAttentionAction({ key: item.key }); }); }}>Not now</button>
     </div>
   </section>;

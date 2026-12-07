@@ -6,12 +6,14 @@ import { Icon } from "../ui/icon";
 import { detect } from "../../morph/detect";
 import { horizonLabels, intents, steps, suggestions, type IntentId } from "../../morph/catalog";
 import { morphHref } from "../../morph/slots";
-import { pageFor, pagesMatching } from "../../morph/navigate";
+import { helpTopics, pageFor, pagesMatching, wantsHelp } from "../../morph/navigate";
 import { classDayQuestion } from "../../morph/day-question";
 import { enrolmentQuestion, asTitle } from "../../morph/enrolment";
 import type { AiStatus } from "../../morph/server/ai-status";
 import { useCurrentView } from "../../morph/current-view";
 import { announceRequest } from "./active-task";
+import { setComposing } from "./logo";
+import { calmMotion } from "./display-settings";
 
 type Recent = { q: string; intent: IntentId };
 
@@ -36,7 +38,11 @@ const contextual: { prefix: string; q: string[] }[] = [
 ];
 const general = ["Plan my week", "Can I skip tomorrow?", "Prepare me for my next exam"];
 
-export function CommandBar({ recent, predicted = [], today, ai, saved = [] }: { recent: Recent[]; predicted?: { q: string; intent: IntentId; reason: string }[]; today: string; ai: AiStatus; saved?: { name: string; href: string }[] }) {
+/**
+ * The Ask pill (docs/34 phase 1): in the bar on tablets and desktops, a full-screen sheet on phones (`sheetOpen`,
+ * opened from the island). Ctrl K or "/" opens it anywhere. Every request opens the workspace; page names jump there.
+ */
+export function CommandBar({ recent, predicted = [], today, ai, saved = [], sheetOpen = false, onOpen, onClose }: { recent: Recent[]; predicted?: { q: string; intent: IntentId; reason: string }[]; today: string; ai: AiStatus; saved?: { name: string; href: string }[]; sheetOpen?: boolean; onOpen?: () => void; onClose?: () => void }) {
   const aiReady = ai === "on";
   const router = useRouter(), path = usePathname(), listId = useId();
   const [query, setQuery] = useState(""), [open, setOpen] = useState(false), [cursor, setCursor] = useState(-1);
@@ -47,10 +53,15 @@ export function CommandBar({ recent, predicted = [], today, ai, saved = [] }: { 
   const onHome = path === "/portal/student";
   const tries = contextual.find((c) => path.startsWith(c.prefix))?.q ?? general;
   // A finished request leaves the bar; moving to another page never carries old text along.
-  // The page identity includes the composed view on screen, so leaving /portal/student?q=… for plain Home also clears it.
-  const page = path + "|" + (useCurrentView() ?? "");
-  const [lastPage, setLastPage] = useState(page);
-  if (lastPage !== page) { setLastPage(page); setQuery(""); setOpen(false); }
+  // The page identity includes the composed view on screen, so moving from one composed view to another clears it. The
+  // view reports itself only after it mounts, which can be after this bar hydrates and the student starts typing; that
+  // first report (no view yet, then this page's view) is not a page change, so it keeps the text.
+  const view = useCurrentView();
+  const [last, setLast] = useState({ path, view });
+  if (last.path !== path || last.view !== view) {
+    setLast({ path, view });
+    if (last.path !== path || last.view !== null) { setQuery(""); setOpen(false); }
+  }
   const target = useMemo(() => pageFor(query), [query]);
 
   // Real-time intent detection: the same deterministic detector the server uses, per keystroke.
@@ -78,6 +89,9 @@ export function CommandBar({ recent, predicted = [], today, ai, saved = [] }: { 
     const seen = new Set<string>(); const list: Item[] = [];
     const needle = query.trim().toLowerCase();
     const add = (item: Item) => { if (!seen.has(item.q.toLowerCase())) { seen.add(item.q.toLowerCase()); list.push(item); } };
+    // "help", "support", "I'm stuck": every kind of help at once (W-100); Enter still asks which one is meant.
+    const helping = wantsHelp(query);
+    if (helping) for (const h of helpTopics) add({ q: h.label, note: h.note, kind: "page", href: h.href });
     for (const p of pagesMatching(query)) add({ q: p.label, note: "Go to page", kind: "page", href: p.href });
     // Saved views (D1) open where the student left them; at most three while nothing is typed.
     for (const v of saved.filter((v) => !needle || v.name.toLowerCase().includes(needle)).slice(0, needle ? 2 : 3))
@@ -88,48 +102,78 @@ export function CommandBar({ recent, predicted = [], today, ai, saved = [] }: { 
     // Suggestions that fit this page come before the general ones.
     for (const t of tries) if (!needle || t.toLowerCase().includes(needle)) add({ q: t, note: "Suggested here", kind: "suggested" });
     for (const s of suggestions) if (!needle || s.q.toLowerCase().includes(needle) || intents[s.intent].label.toLowerCase().includes(needle)) add({ q: s.q, note: intents[s.intent].label, kind: "suggested" });
-    return list.slice(0, needle ? 5 : 7);
+    return list.slice(0, helping ? helpTopics.length + 1 : needle ? 5 : 7);
   }, [query, recent, tries, predicted, saved]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement)?.closest("input,textarea,select,[contenteditable=true]");
-      if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) { e.preventDefault(); input.current?.focus(); setOpen(true); }
+      if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) { e.preventDefault(); onOpen?.(); requestAnimationFrame(() => input.current?.focus()); setOpen(true); }
     };
     const away = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
     window.addEventListener("keydown", key); document.addEventListener("pointerdown", away);
     return () => { window.removeEventListener("keydown", key); document.removeEventListener("pointerdown", away); };
-  }, []);
+  }, [onOpen]);
+  // The main character (W-098): while the box is empty and not focused, example requests type themselves out in it
+  // and erase again. Written straight into one hidden-from-AT span, so it never re-renders the bar. It pauses in a
+  // hidden tab or when the box isn't on screen, and Reduce motion leaves the ordinary placeholder.
+  const ghost = useRef<HTMLSpanElement>(null);
+  const examples = useMemo(() => [...new Set([...tries, ...predicted.map((p) => p.q), ...general, "How much fee is pending?", "Am I eligible for placements?"])], [tries, predicted]);
+  useEffect(() => {
+    const el = ghost.current, form = el?.closest("form");
+    if (!el || !form || calmMotion()) return;
+    let stopped = false, timer: ReturnType<typeof setTimeout> | undefined;
+    const wait = (ms: number) => new Promise<void>((r) => { timer = setTimeout(r, ms); });
+    const idle = () => document.hidden || !el.offsetParent || form.matches(":focus-within") || !!input.current?.value;
+    form.dataset.ghost = "on";
+    (async () => {
+      await wait(900);
+      for (let i = 0; !stopped; i++) {
+        while (!stopped && idle()) await wait(600);
+        const text = examples[i % examples.length];
+        for (let n = 1; n <= text.length && !stopped; n++) { el.textContent = text.slice(0, n); await wait(45 + Math.random() * 40); }
+        await wait(2200);
+        for (let n = text.length; n >= 0 && !stopped; n--) { el.textContent = text.slice(0, n); await wait(18); }
+        await wait(500);
+      }
+    })();
+    return () => { stopped = true; clearTimeout(timer); delete form.dataset.ghost; };
+  }, [examples]);
+  // The phone sheet opens with the keyboard up.
+  useEffect(() => { if (sheetOpen) input.current?.focus(); }, [sheetOpen]); // focus opens the popover
 
   function go(text: string) {
     const q = text.trim(); if (!q) return;
-    setOpen(false); input.current?.blur(); setQuery("");
+    setOpen(false); input.current?.blur(); setQuery(""); onClose?.();
     const page = pageFor(q), href = page ? page.href : morphHref(q);
+    if (!page) setComposing(true); // the logo dot breathes until the composed view arrives
     announceRequest(href);
     startTransition(() => router.push(href));
   }
   function choose(item: { q: string; href?: string }) {
-    if (item.href) { setOpen(false); setQuery(""); startTransition(() => router.push(item.href!)); return; }
+    if (item.href) { setOpen(false); setQuery(""); onClose?.(); startTransition(() => router.push(item.href!)); return; }
     go(item.q);
   }
   function onKey(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setCursor((c) => Math.min(items.length - 1, c + 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setCursor((c) => Math.max(-1, c - 1)); }
-    else if (e.key === "Escape") { setOpen(false); setCursor(-1); setQuery(""); }
+    else if (e.key === "Escape") { setOpen(false); setCursor(-1); setQuery(""); onClose?.(); }
     else if (e.key === "Enter" && cursor >= 0 && items[cursor]) { e.preventDefault(); choose(items[cursor]); }
   }
 
   const primary = preview?.slots.intents[0];
   return <div className="command" ref={root}>
-    <form role="search" action="/portal/student/morph" method="get" onSubmit={(e) => { e.preventDefault(); go(query); }}>
+    <form role="search" action="/portal/student" method="get" onSubmit={(e) => { e.preventDefault(); go(query); }}>
       <Icon name="spark" className="command-glyph"/>
-      <span className="ai-corner" data-ai={ai} role="img" aria-label={aiLabel[ai]} title={aiLabel[ai]}/>
       <label className="sr-only" htmlFor="morph-input">Tell CampusMorph what you want to do</label>
+      <span className="command-field">
       <input id="morph-input" name="q" ref={input} value={query} maxLength={300} autoComplete="off" spellCheck={false}
         placeholder={onHome ? "What are you trying to do?" : "What do you want to get done?"}
         role="combobox" aria-expanded={open} aria-controls={listId} aria-autocomplete="list"
         aria-activedescendant={cursor >= 0 ? `${listId}-${cursor}` : undefined}
         onChange={(e) => { setQuery(e.target.value); setOpen(true); setCursor(-1); }} onFocus={() => setOpen(true)} onKeyDown={onKey}/>
+      <span className="command-ghost" aria-hidden="true"><span className="command-ghost-try">Try</span> <span ref={ghost}/><i/></span>
+      </span>
       <kbd aria-hidden="true">Ctrl K</kbd>
       <button className="command-go" data-busy={pending} disabled={!query.trim() || pending} aria-label={pending ? "Composing your view" : "Morph the interface"}>
         {pending ? "Composing…" : <>Morph <Icon name="arrow" width={14} height={14}/></>}

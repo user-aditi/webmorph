@@ -1,4 +1,4 @@
-export default function Loading() {
+export function MorphLoading() {
   return <div className="morph" aria-busy="true" aria-label="Composing your workspace">
     <header className="morph-hero">
       <div className="skeleton" style={{ height: 14, width: 220 }}/>

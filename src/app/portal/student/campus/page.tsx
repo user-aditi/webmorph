@@ -2,6 +2,7 @@ import Link from "next/link";
 import {requirePortalRole} from "../../../../services/portal-session";
 import {getPublicCalendar,calendarCategoryLabels,todayInIndia} from "../../../../domain/university/public-queries";
 import {Icon,type IconName} from "../../../../components/ui/icon";
+import {TabBoard} from "../../../../components/ui/tab-board";
 export const metadata={title:"Campus"};
 const d=(v:Date,o:Intl.DateTimeFormatOptions)=>v.toLocaleDateString("en-IN",{...o,timeZone:"UTC"});
 const span=(a:Date,b:Date)=>{const n=Math.round((b.getTime()-a.getTime())/86400000)+1;return a.getTime()===b.getTime()?d(a,{weekday:"long",day:"numeric",month:"long"}):`${d(a,{day:"numeric",month:"short"})} – ${d(b,{day:"numeric",month:"short"})} · ${n} days`;};
@@ -40,7 +41,8 @@ export default async function Campus({searchParams}:{searchParams:Promise<{month
  return <>
   <header className="page-heading"><div><h1>Campus</h1></div></header>
 
-  <section className="cal-panel" id="calendar" aria-labelledby="cal-panel-title">
+  <TabBoard className="hub-board" label="Show on this page" tabs={[["calendar","Calendar"],["resources","Resources"]]}>
+  <section className="cal-panel" id="calendar" data-panel="calendar" aria-labelledby="cal-panel-title">
    <header className="cal-panel-head">
     <div><h2 id="cal-panel-title">Academic calendar</h2><p>{term?.name??"Current term"} · {events.length} dates · {ahead.length} still ahead</p></div>
     <Link className="text-link" href="/calendar">Other terms and filters</Link>
@@ -72,12 +74,13 @@ export default async function Campus({searchParams}:{searchParams:Promise<{month
    </div>:<p className="empty-state">No published calendar for this term.</p>}
   </section>
 
-  <section id="resources" aria-labelledby="resources-title">
+  <section id="resources" className="hub-resources" data-panel="resources" aria-labelledby="resources-title">
    <h2 id="resources-title" className="section-title">Resources</h2>
    {resources.map(g=><div key={g.title} className="res-group"><h3 className="mini-title">{g.title}</h3>
     <div className="place-grid">{g.items.map(p=>p.soon?<div key={p.title} className="place-card soon" aria-disabled="true"><span className="service-icon"><Icon name={p.icon}/></span><b>{p.title}<span className="tag">Coming soon</span></b><small>{p.blurb}</small></div>
      :<Link key={p.title} href={p.href} className="place-card"><span className="service-icon"><Icon name={p.icon}/></span><b>{p.title}<Icon name="arrow" width={16} height={16}/></b><small>{p.blurb}</small></Link>)}</div>
    </div>)}
   </section>
+  </TabBoard>
  </>;
 }

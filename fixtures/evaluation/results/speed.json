@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ranAt": "2026-12-07T03:32:57.963Z",
+  "ranAt": "2026-12-07T13:19:49.083Z",
   "runsPerPage": 8,
   "server": "production build (next start) on the local machine, browser-test data, AI off (rules)",
   "settings": {
@@ -13,68 +13,68 @@
       "url": "/portal/student",
       "runs": 8,
       "ttfbMs": {
-        "p50": 69,
-        "p95": 108
+        "p50": 151,
+        "p95": 277
       },
       "lcpMs": {
-        "p50": 164,
-        "p95": 236
+        "p50": 304,
+        "p95": 436
       },
       "clsMax": 0,
       "stepsReadyMs": null
     },
     {
       "page": "“can I skip tomorrow” (rules)",
-      "url": "/portal/student/morph?q=can%20I%20skip%20tomorrow",
+      "url": "/portal/student?q=can%20I%20skip%20tomorrow",
       "runs": 8,
       "ttfbMs": {
-        "p50": 64,
-        "p95": 90
+        "p50": 96,
+        "p95": 125
       },
       "lcpMs": {
-        "p50": 224,
-        "p95": 576
+        "p50": 644,
+        "p95": 712
       },
-      "clsMax": 0.024,
+      "clsMax": 0.001,
       "stepsReadyMs": {
-        "p50": 607,
-        "p95": 641
+        "p50": 677,
+        "p95": 809
       }
     },
     {
       "page": "“plan my week” (rules)",
-      "url": "/portal/student/morph?q=plan%20my%20week",
+      "url": "/portal/student?q=plan%20my%20week",
       "runs": 8,
       "ttfbMs": {
-        "p50": 60,
-        "p95": 67
+        "p50": 80,
+        "p95": 135
       },
       "lcpMs": {
-        "p50": 512,
-        "p95": 564
+        "p50": 616,
+        "p95": 676
       },
-      "clsMax": 0.024,
+      "clsMax": 0.001,
       "stepsReadyMs": {
-        "p50": 574,
-        "p95": 641
+        "p50": 625,
+        "p95": 733
       }
     },
     {
       "page": "“what is the attendance policy” (answer)",
-      "url": "/portal/student/morph?q=what%20is%20the%20attendance%20policy",
+      "url": "/portal/student?q=what%20is%20the%20attendance%20policy",
       "runs": 8,
       "ttfbMs": {
-        "p50": 68,
-        "p95": 96
+        "p50": 87,
+        "p95": 144
       },
       "lcpMs": {
-        "p50": 184,
-        "p95": 248
+        "p50": 228,
+        "p95": 264
       },
-      "clsMax": 0.024,
+      "clsMax": 0.001,
       "stepsReadyMs": {
-        "p50": 310,
-        "p95": 420
+        "p50": 401,
+        "p95": 461
       }
     },
     {
@@ -82,14 +82,14 @@
       "url": "/portal/student/attendance",
       "runs": 8,
       "ttfbMs": {
-        "p50": 52,
-        "p95": 64
+        "p50": 68,
+        "p95": 132
       },
       "lcpMs": {
-        "p50": 116,
-        "p95": 180
+        "p50": 204,
+        "p95": 296
       },
-      "clsMax": 0.024,
+      "clsMax": 0.001,
       "stepsReadyMs": null
     }
   ],
@@ -100,67 +100,67 @@
       "runs": 8,
       "ttfbMs": {
         "p50": 150,
-        "p95": 150
+        "p95": 263
       },
       "lcpMs": {
-        "p50": 368,
-        "p95": 568
+        "p50": 544,
+        "p95": 856
       },
       "clsMax": 0,
       "stepsReadyMs": null
     },
     {
       "page": "“can I skip tomorrow” (rules)",
-      "url": "/portal/student/morph?q=can%20I%20skip%20tomorrow",
+      "url": "/portal/student?q=can%20I%20skip%20tomorrow",
       "runs": 8,
       "ttfbMs": {
         "p50": 150,
         "p95": 150
       },
       "lcpMs": {
-        "p50": 1260,
-        "p95": 1320
+        "p50": 1124,
+        "p95": 1412
       },
       "clsMax": 0,
       "stepsReadyMs": {
-        "p50": 1381,
-        "p95": 1514
+        "p50": 1789,
+        "p95": 2093
       }
     },
     {
       "page": "“plan my week” (rules)",
-      "url": "/portal/student/morph?q=plan%20my%20week",
+      "url": "/portal/student?q=plan%20my%20week",
       "runs": 8,
       "ttfbMs": {
         "p50": 150,
-        "p95": 150
+        "p95": 275
       },
       "lcpMs": {
-        "p50": 1232,
-        "p95": 1456
+        "p50": 1396,
+        "p95": 1512
       },
       "clsMax": 0,
       "stepsReadyMs": {
-        "p50": 1402,
-        "p95": 1642
+        "p50": 1734,
+        "p95": 1917
       }
     },
     {
       "page": "“what is the attendance policy” (answer)",
-      "url": "/portal/student/morph?q=what%20is%20the%20attendance%20policy",
+      "url": "/portal/student?q=what%20is%20the%20attendance%20policy",
       "runs": 8,
       "ttfbMs": {
         "p50": 150,
         "p95": 150
       },
       "lcpMs": {
-        "p50": 864,
-        "p95": 1304
+        "p50": 1168,
+        "p95": 1708
       },
-      "clsMax": 0.045,
+      "clsMax": 0.014,
       "stepsReadyMs": {
-        "p50": 1111,
-        "p95": 1544
+        "p50": 1581,
+        "p95": 1835
       }
     },
     {
@@ -169,25 +169,25 @@
       "runs": 8,
       "ttfbMs": {
         "p50": 150,
-        "p95": 150
+        "p95": 316
       },
       "lcpMs": {
-        "p50": 336,
-        "p95": 484
+        "p50": 952,
+        "p95": 1276
       },
-      "clsMax": 0.045,
+      "clsMax": 0,
       "stepsReadyMs": null
     }
   ],
   "responsiveness": {
     "desktop": {
-      "typingWorstMs": 56,
-      "whyThisLayoutMs": 64,
+      "typingWorstMs": 96,
+      "whyThisLayoutMs": 88,
       "runs": 3
     },
     "phone": {
-      "typingWorstMs": 104,
-      "whyThisLayoutMs": 128,
+      "typingWorstMs": 112,
+      "whyThisLayoutMs": 144,
       "runs": 3
     }
   }

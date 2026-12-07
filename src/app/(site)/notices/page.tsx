@@ -2,7 +2,7 @@ import { requirePortalRole } from "../../../services/portal-session";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageIntro } from "../../../components/site/page-parts";
-import { formatDate, listPublicNotices, noticeCategoryLabels } from "../../../domain/university/public-queries";
+import { listPublicNotices, noticeCategoryLabels } from "../../../domain/university/public-queries";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Notices" };
@@ -18,6 +18,9 @@ export default async function NoticesPage({ searchParams }: Props) {
     const query = new URLSearchParams(Object.entries({ view: result.archive ? "archive" : null, category: result.category, ...changes }).filter((e): e is [string, string] => Boolean(e[1])));
     return "/notices" + (query.size ? `?${query}` : "");
   };
+  // One plain list by month, newest first (W-100 removed the featured card above it).
+  const months = new Map<string, typeof result.items>();
+  for (const n of result.items) { const m = n.publishAt.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }); months.set(m, [...(months.get(m) ?? []), n]); }
   return <>
     <PageIntro title="Notices"/>
     <nav className="segmented" aria-label="Notice view">
@@ -30,14 +33,14 @@ export default async function NoticesPage({ searchParams }: Props) {
     </nav>
     <p role="status" className="muted">{result.total === 0 ? (result.archive ? "No archived notices in this category." : "No current notices in this category.") : `${result.total} ${result.archive ? "archived" : "current"} ${result.total === 1 ? "notice" : "notices"}`}</p>
     {result.total === 0 && <p><Link className="text-link" href={result.archive ? href({ view: null, page: null }) : href({ view: "archive", page: null })}>{result.archive ? "See current notices" : "Look in the archive"}</Link></p>}
-    <ol className="notice-cards">
-      {result.items.map((n) => <li key={n.slug} className={`notice-card cat-${n.category}`}>
-        <div className="notice-card-top"><span className="notice-cat">{noticeCategoryLabels[n.category] ?? n.category}</span><time dateTime={n.publishAt.toISOString()}>{formatDate(n.publishAt)}</time></div>
-        <h2><Link href={`/notices/${n.slug}`}>{n.title}</Link></h2>
-        <p>{n.summary}</p>
-        <div className="notice-card-foot"><small>{n.office.name} · {n.reference}{result.archive && n.expiresAt ? ` · expired ${formatDate(n.expiresAt)}` : ""}</small><Link className="text-link" href={`/notices/${n.slug}`} aria-label={`Read ${n.title}`}>Read</Link></div>
-      </li>)}
-    </ol>
+    {[...months].map(([month, list]) => <section key={month} className="notice-month" aria-label={month}>
+      <h2>{month}</h2>
+      <ol className="notice-rows">{list.map((n) => <li key={n.slug} className={`cat-${n.category}`}>
+        <time dateTime={n.publishAt.toISOString()}>{n.publishAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })}</time>
+        <span className="notice-dot" aria-hidden="true"/>
+        <div><Link href={`/notices/${n.slug}`}>{n.title}</Link><small>{noticeCategoryLabels[n.category] ?? n.category} · {n.office.name}</small></div>
+      </li>)}</ol>
+    </section>)}
     {result.pages > 1 && <nav className="pager" aria-label="Pages">
       {result.page > 1 && <Link className="text-link" href={href({ page: String(result.page - 1) })}>Newer notices</Link>}
       {result.page < result.pages && <Link className="text-link" href={href({ page: String(result.page + 1) })}>Older notices</Link>}

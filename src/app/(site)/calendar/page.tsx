@@ -42,6 +42,12 @@ export default async function CalendarPage({ searchParams }: Props) {
       <button className="primary-button" type="submit">Show</button>
       {calendar.category && <Link className="text-link" href={href({ category: null })}>Show all types</Link>}
     </form>
+    {months.size > 1 && <nav className="year-strip" aria-label="Months">{[...months].map(([month, events]) => {
+      const has = events.some((e) => e.startsOn <= today && e.endsOn >= today) || (events[0].startsOn.getUTCMonth() === today.getUTCMonth() && events[0].startsOn.getUTCFullYear() === today.getUTCFullYear());
+      return <a key={month} href={`#m-${month.replace(/\s/g, "-")}`} aria-current={has ? "true" : undefined}>
+        {month.split(" ")[0].slice(0, 3)}<span className="dots" aria-hidden="true">{events.slice(0, 8).map((e) => <i key={e.id} className={`cat-${e.category}`}/>)}</span><span className="sr-only">, {events.length} dates</span>
+      </a>;
+    })}</nav>}
     {term?.status === "archived" && <p className="notice" role="status">This is an archived term, kept for reference.</p>}
     {calendar.events.length === 0 && <div className="site-card" role="status"><p>No published dates{calendar.category ? ` of type “${calendarCategoryLabels[calendar.category]}”` : ""} for this term yet.</p></div>}
     {[...months].map(([month, events]) => <section key={month} className="site-section calendar-month" aria-labelledby={`m-${month.replace(/\s/g, "-")}`}>

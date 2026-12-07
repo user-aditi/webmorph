@@ -16,9 +16,10 @@ export default async function Attendance() {
   // Classes that can still be missed while staying at 75%: largest m with attended / (held + m) ≥ 0.75.
   const margin = (s: typeof subjects[number]) => s.currentPercent === null ? null : Math.max(0, Math.floor(s.attended * 4 / 3 - s.held));
 
+  // One table, lowest first (W-098 removed the risk chart above it). On phones each row stacks into a card.
   const table = <div className="subject-table-wrap"><table className="subject-table attendance-table">
     <thead><tr><th>Subject</th><th className="num">Attended</th><th className="num">Absent</th><th className="num">Total classes</th><th>Percentage</th><th className="num">Classes left</th><th>To stay at 75%</th></tr></thead>
-    <tbody>{subjects.map((s) => {
+    <tbody>{[...subjects].sort((a, b) => (a.currentPercent ?? 101) - (b.currentPercent ?? 101)).map((s) => {
       const p = s.currentPercent, tone = p === null ? "info" : p < 75 ? "risk" : p < 80 ? "warn" : "good", m = margin(s);
       return <tr key={s.offeringId}>
         <td><span className="course-code">{s.courseCode}</span><Link className="subject-name" href={`/portal/student/courses/${s.offeringId}`}>{s.courseTitle}</Link></td>

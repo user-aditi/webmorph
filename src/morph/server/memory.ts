@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { normalizeHomeLayout, type HomeLayout } from "../home-layout";
 import { withRedis, type Client } from "../../services/redis";
 import { intentIds, stepIds, type IntentId, type StepId } from "../catalog";
 import type { Preferences } from "../compose";
@@ -171,7 +172,7 @@ export async function clearHistory(userId: string) {
 
 /** The last multi-step task the student worked through, so Home can offer to continue it on a later visit. */
 export type LastTask = { href: string; title: string; steps: { id: StepId; stage: string; source: string }[]; at: number; when: number };
-const taskHref = /^\/portal\/student\/morph\?[^#\s]{1,400}$/;
+const taskHref = /^\/portal\/student(?:\/morph)?\?[^#\s]{1,400}$/; // W-098: Home; old workspace links still accepted
 
 export async function saveLastTask(userId: string, task: Omit<LastTask, "when">) {
   if (!taskHref.test(task.href) || !task.steps.length || task.steps.length > 12 || task.steps.some((s) => !isStep(s.id))) return false;
@@ -220,6 +221,17 @@ export async function readDisplay(userId: string): Promise<Display | null> {
 }
 export async function saveDisplay(userId: string, display: Display) {
   return withRedis(async (r) => { await r.set(`${ns(userId)}:display`, JSON.stringify(display), { EX: TTL * 12 }); return true; }, false, 600);
+}
+
+/** The student's own Home arrangement (W-098), kept with the account like display settings. */
+export async function readHomeLayout(userId: string): Promise<HomeLayout> {
+  return withRedis(async (r) => {
+    const raw = await r.get(`${ns(userId)}:home`);
+    try { return normalizeHomeLayout(raw ? JSON.parse(raw) : null); } catch { return normalizeHomeLayout(null); }
+  }, normalizeHomeLayout(null));
+}
+export async function saveHomeLayout(userId: string, layout: HomeLayout) {
+  return withRedis(async (r) => { await r.set(`${ns(userId)}:home`, JSON.stringify(normalizeHomeLayout(layout)), { EX: TTL * 12 }); return true; }, false, 600);
 }
 
 /** Home's attention card can be dismissed for three days; a key names one situation (e.g. "attendance:CS2101"). */

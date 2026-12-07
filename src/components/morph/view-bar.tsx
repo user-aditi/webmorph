@@ -85,14 +85,14 @@ export function ViewBar({ view, shown = noSteps, inputs }: { view: string; shown
     <Link className="viewbar-back" href="/portal/student" aria-label="Back to my dashboard"><Icon name="undo" width={15} height={15}/><span>Dashboard</span></Link>
     <div className="viewbar-refine" ref={root}>
       {/* Before the page is interactive, Enter still sends the same request as a plain form. */}
-      <form action="/portal/student/morph" method="get" onSubmit={(e) => { e.preventDefault(); go(text); }}>
+      <form action="/portal/student" method="get" onSubmit={(e) => { e.preventDefault(); go(text); }}>
         <input type="hidden" name="v" value={view ?? ""}/>
         <Icon name="spark" className="viewbar-glyph" width={15} height={15}/>
         <label className="sr-only" htmlFor="refine-input">Refine this view</label>
         <input id="refine-input" name="q" value={text} maxLength={300} autoComplete="off" spellCheck={false}
           onChange={(e) => { setText(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
           onKeyDown={(e) => { if (e.key === "Escape") { setOpen(false); setText(""); } }}
-          placeholder="Refine this view: “hide notices”, “also show my fees”"/>
+          placeholder="Refine: “also show my fees”"/>
         <button className="viewbar-go" disabled={!text.trim() || pending}>{pending ? "Updating…" : "Refine"}</button>
       </form>
       {open && <div className="viewbar-pop" aria-live="polite">

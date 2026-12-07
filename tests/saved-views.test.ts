@@ -47,7 +47,7 @@ describe("saved views (D1)", () => {
       { id: "v2", name: "Old", query: "old request", slots: "eyJpbnRlbnRzIjpbImdvbmUiXX0", updatedAt: new Date() },
     ]);
     const [ok, stale] = await listSavedViews(me);
-    expect(ok.href).toBe(`/portal/student/morph?${new URLSearchParams({ q: "plan my week", s: slots })}`);
+    expect(ok.href).toBe(`/portal/student?${new URLSearchParams({ q: "plan my week", s: slots })}`);
     expect(stale.href).toBeNull();
   });
 });

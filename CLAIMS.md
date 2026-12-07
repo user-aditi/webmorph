@@ -65,7 +65,7 @@ the recorded baseline.
 **Proven.**
 - proof: `test tests/e2e/morph.spec.ts :: the view re-ranks while a follow-up is typed, before Enter`
 - proof: `test tests/live-preview.test.ts :: shows steps an added objective brings in`
-- proof: `test tests/e2e/phase4.spec.ts :: Home rearranges while typing only when the student turns it on, and Enter still opens the workspace`
+- proof: `test tests/e2e/phase4.spec.ts :: Home rearranges while typing only when the switch is on, and Enter composes on Home`
 - proof: `test tests/home-rearrange.test.ts :: puts the cards the composed request needs first, in the composed order`
 
 ## C8 · Task-specific navigation follows the student across pages
@@ -176,15 +176,15 @@ page draws these curves from the results file, labelled as simulated students.
 **Limited.** `npm run speed:measure`: production build on the local machine, AI off, 8 runs per page after a warm-up.
 The phone profile slows the CPU four times and adds 150 ms latency at 9 Mbps. Not measured on the hosted site or on real
 devices; no Lighthouse score. Responsiveness is the slowest interaction (Event Timing) while typing in the search box and
-opening "Why this layout?": at most 64 ms on the desktop and 128 ms on the phone, both under the 200 ms that counts as good. Layout shift is at most 0.024 on the desktop and 0.045 on the phone after P-099 and P-103.
-- proof: `json fixtures/evaluation/results/speed.json desktop.1.stepsReadyMs.p50 = 607`
-- proof: `json fixtures/evaluation/results/speed.json phone.1.stepsReadyMs.p50 = 1381`
-- proof: `json fixtures/evaluation/results/speed.json phone.1.lcpMs.p50 = 1260`
-- proof: `json fixtures/evaluation/results/speed.json phone.3.clsMax = 0.045`
-- proof: `json fixtures/evaluation/results/speed.json desktop.1.clsMax = 0.024`
-- proof: `json fixtures/evaluation/results/speed.json responsiveness.phone.whyThisLayoutMs = 128`
+opening "Why this layout?": at most 192 ms on the desktop and 168 ms on the phone across two runs, both under the 200 ms that counts as good. Layout shift is at most 0.001 on the desktop and 0.014 on the phone after P-099 and P-103 (re-measured after W-099, V-116; composing on Home made phone steps about 0.4 s slower).
+- proof: `json fixtures/evaluation/results/speed.json desktop.1.stepsReadyMs.p50 = 677`
+- proof: `json fixtures/evaluation/results/speed.json phone.1.stepsReadyMs.p50 = 1789`
+- proof: `json fixtures/evaluation/results/speed.json phone.1.lcpMs.p50 = 1124`
+- proof: `json fixtures/evaluation/results/speed.json phone.3.clsMax = 0.014`
+- proof: `json fixtures/evaluation/results/speed.json desktop.1.clsMax = 0.001`
+- proof: `json fixtures/evaluation/results/speed.json responsiveness.phone.whyThisLayoutMs = 144`
 - proof: `file tests/speed/speed.spec.ts`
-- proof: `readme steps are ready in 607 ms (p50) on a desktop and 1.4 s on a slowed phone`
+- proof: `readme steps are ready in 677 ms (p50) on a desktop and 1.8 s on a slowed phone`
 
 ## C22 · Messy and adversarial requests
 **Limited.** 44 requests (shorthand, typos, prompt injection, requests to change records, off-domain, noisy text).

@@ -7,6 +7,7 @@ import {listRequests,requestDetail,requestPolicies} from "../../domain/portal-wo
 import {WorkActionForm} from "./work-action-form";
 import {Breadcrumbs} from "../site/page-parts";
 import {Icon,type IconName} from "../ui/icon";
+import {RouteSheet} from "../ui/route-sheet";
 
 type Params=Record<string,string|string[]|undefined>;
 const one=(v:string|string[]|undefined)=>typeof v==="string"&&v.length<=100?v:undefined;
@@ -32,13 +33,13 @@ export async function ServiceWorkPage({role,params}:{role:"student";params:Param
   const filters:[string|undefined,string][]=[[undefined,"All"],["submitted","Submitted"],["in_review","In review"],["needs_information","Needs information"],["resolved","Resolved"]];
   return <><header className="page-heading"><div><h1>Service requests</h1></div></header>
     <section aria-labelledby="new-title"><h2 id="new-title" className="section-title">Start a new request</h2>
-      <div className="service-grid">{requestKinds.map(k=><Link key={k} href={kind===k?base:`${base}?new=${k}#new-request`} className="service-card" aria-current={kind===k?"true":undefined}>
-        <span className="service-icon"><Icon name={kindInfo[k].icon}/></span><b>{kindInfo[k].title}</b><small>{kindInfo[k].blurb}</small><span className="service-go">{kind===k?"Close":"Request"} <Icon name="arrow" width={14} height={14}/></span>
+      <div className="service-grid">{requestKinds.map(k=><Link key={k} href={`${base}?new=${k}`} scroll={false} className="service-card" aria-current={kind===k?"true":undefined}>
+        <span className="service-icon"><Icon name={kindInfo[k].icon}/></span><b>{kindInfo[k].title}</b><small>{kindInfo[k].blurb}</small><span className="service-go">Request <Icon name="arrow" width={14} height={14}/></span>
       </Link>)}</div>
-      {chosen&&<div id="new-request" className="surface new-request"><div className="surface-heading"><h2>{kindInfo[chosen.kind].title} request</h2><Link className="text-link" href={base}>Cancel</Link></div>
+      {chosen&&<RouteSheet title={`${kindInfo[chosen.kind].title} request`} close={base}><div id="new-request" className="new-request">
         {chosen.procedure?<><p className="muted">Follows <Link href={`/policies/${chosen.procedure.policy.slug}?version=${chosen.procedure.version}`}>{chosen.procedure.policy.title}</Link>. Don’t include passwords, ID documents or medical records.</p>
         <WorkActionForm action="request.create" record={{kind:chosen.kind,policyRevisionId:chosen.procedure.id}} label="Submit request"><label>Subject<input name="subject" maxLength={160} required defaultValue={requestLabels[chosen.kind]}/></label><label>Details<textarea name="details" minLength={10} maxLength={3000} rows={4} required placeholder="Purpose and anything the office should know"/></label></WorkActionForm></>
-        :<p>The procedure is unavailable. Contact the office before submitting.</p>}</div>}
+        :<p>The procedure is unavailable. Contact the office before submitting.</p>}</div></RouteSheet>}
     </section>
     <section aria-labelledby="mine-title" style={{marginTop:28}}>
       <div className="board-head"><h2 id="mine-title" className="section-title" style={{margin:0}}>Your requests</h2>
@@ -57,7 +58,7 @@ export async function RequestWorkDetail({role,id}:{role:"student";id:string}){
   const {active}=await requirePortalRole(role,`/portal/${role}/requests/${id}`);let row;
   try{row=await requestDetail(active,id);}catch(e){if(e instanceof HttpError&&e.status===404)notFound();throw e;}
   const actions=requestStatuses.filter(s=>allowedRequestTransition(row.status,s,role));
-  return <><Breadcrumbs trail={[{href:`/portal/${role}/requests`,label:"Service requests"},{label:row.subject}]}/><header className="page-heading"><div><p className="eyebrow">{requestLabels[row.kind as typeof requestKinds[number]]}</p><h1>{row.subject}</h1><p>{row.department.name}</p></div><WorkStatus status={row.status}/></header>
+  return <><Breadcrumbs trail={[{href:`/portal/${role}/requests`,label:"Service requests"},{label:row.subject}]}/><header className="page-heading"><div><p className="eyebrow">{requestLabels[row.kind as typeof requestKinds[number]]}</p><h1>{row.subject}</h1><p>{row.department.name}</p></div><WorkStatus status={row.status}/></header><div className="req-track"><Progress status={row.status}/></div>
     <div className="role-work-grid"><section className="portal-card"><h2>Request details</h2><p className="preserve-lines">{row.details}</p><p className="account-note">Submitted {time(row.createdAt)} · revision {row.revision}</p><Link className="text-link" href={`/policies/${row.policyRevision.policy.slug}?version=${row.policyRevision.version}`}>Procedure at submission · version {row.policyRevision.version}</Link><h2 className="history-title">Request history</h2><p className="account-note">Most recent 50 updates. Replies here are visible to the applicant and authorized reviewers.</p>{row.messages.length?<ol className="plain-list">{row.messages.map(m=><li key={m.id}><strong>{m.author.user.name} · {requestStatusLabels[m.status as RequestStatus]??m.status}</strong><small>{time(m.createdAt)}</small><p className="preserve-lines">{m.body}</p></li>)}</ol>:<p>No office response yet.</p>}</section>
     <section className="portal-card"><h2>Respond to the office</h2>{row.status==="needs_information"&&<WorkActionForm action="request.reply" record={{id:row.id,revision:row.revision}} label="Send reply"><label>Additional information<textarea name="message" minLength={10} maxLength={2000} required rows={5}/></label></WorkActionForm>}
     {actions.length>0?<WorkActionForm action="request.transition" record={{id:row.id,revision:row.revision}} label="Withdraw request" confirm="Withdraw this request? Its history will be retained."><label>Action<select name="status" required>{actions.map(s=><option key={s} value={s}>{requestStatusLabels[s]}</option>)}</select></label><label>Reason for withdrawal<textarea name="message" minLength={10} maxLength={2000} required rows={5}/></label></WorkActionForm>:<p>{row.status==="needs_information"?"Waiting for additional information from the applicant.":"No further action is available at this stage."}</p>}

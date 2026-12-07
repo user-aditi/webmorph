@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
+import { askBox } from "./shell";
 
 const origin = "http://127.0.0.1:3100";
 // Each audit loads many pages; one at a time per device keeps the shared test server responsive for the other suites.
@@ -12,17 +13,19 @@ const signIn = async (page: Page, key: string) =>
 const pages = [
   "/portal/student", "/portal/student/subjects", "/portal/student/timetable", "/portal/student/attendance",
   "/portal/student/exams", "/portal/student/results", "/portal/student/placements", "/portal/student/fees",
-  "/portal/student/requests", "/notices", "/portal/student/campus", "/portal/student/planner", "/portal/student/profile",
-  "/portal/student/morph?q=" + encodeURIComponent("plan my week"),
-  "/portal/student/morph?q=" + encodeURIComponent("can I skip tomorrow"),
-  "/portal/student/morph?q=" + encodeURIComponent("what is the attendance policy"),
+  "/portal/student/requests", "/notices", "/portal/student/campus", "/portal/student/planner", "/portal/student/profile", "/portal/student/pyqs", "/portal/student/requests?new=leave",
+  "/policies", "/contact", "/calendar", "/library", "/campus", "/help", "/disclosures", "/portal/student/no-such-page",
+  "/portal/student?q=" + encodeURIComponent("plan my week"),
+  "/portal/student?q=" + encodeURIComponent("can I skip tomorrow"),
+  "/portal/student?q=" + encodeURIComponent("what is the attendance policy"),
   "/portal/student/morph/evaluation",
 ];
 
 /** Serious and critical WCAG 2.2 A/AA violations on one page, as readable lines. */
 async function audit(page: Page) {
   // Views animate in (view transitions, live re-rank); contrast is audited on the settled page, not on faded colours.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+  // Endless decorative loops (the top box's halo and typing caret, W-099) never settle, so they are left out.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return result.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
     .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
@@ -34,7 +37,7 @@ test("the sign-in page has no serious accessibility violations", async ({ page }
 });
 
 test("every student page has no serious accessibility violations", async ({ page }, info) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   if (info.project.name === "desktop") await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, "aarav");
   const found: string[] = [];
@@ -47,19 +50,20 @@ test("every student page has no serious accessibility violations", async ({ page
   expect(found).toEqual([]);
 });
 
-test("open popovers, a live preview and the phone menu have no serious accessibility violations", async ({ page }, info) => {
+test("open popovers, a live preview and the phone sheets have no serious accessibility violations", async ({ page }, info) => {
   await signIn(page, "aarav");
   await page.goto("/portal/student");
-  const search = page.getByRole("combobox").first();
+  const search = await askBox(page);
   await search.fill("plan my week");
   const found = (await audit(page)).map((l) => "search popover → " + l);
-  await page.goto("/portal/student/morph?q=" + encodeURIComponent("plan my week"));
+  await page.goto("/portal/student?q=" + encodeURIComponent("plan my week"));
   await page.getByRole("textbox", { name: "Refine this view" }).fill("hide classes and make it compact");
   found.push(...(await audit(page)).map((l) => "live preview → " + l));
   if (info.project.name === "mobile") {
     await page.goto("/portal/student");
-    await page.getByRole("button", { name: "Open navigation" }).click();
-    found.push(...(await audit(page)).map((l) => "menu → " + l));
+    const more = page.getByRole("navigation", { name: "Quick navigation" }).getByRole("button", { name: "More" });
+    await expect(async () => { await more.click(); await expect(page.getByRole("dialog", { name: "More" })).toBeVisible({ timeout: 1000 }); }).toPass();
+    found.push(...(await audit(page)).map((l) => "More sheet → " + l));
   }
   expect(found).toEqual([]);
 });
@@ -87,7 +91,7 @@ test("a whole request can be done with the keyboard alone", async ({ page }, inf
   await expect(page.getByRole("combobox").first()).toBeFocused();
   await page.keyboard.type("can I skip tomorrow");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/portal\/student\/morph\?q=can/);
+  await expect(page).toHaveURL(/\/portal\/student\?q=can/);
   const strip = page.getByRole("navigation", { name: "Current task" });
   await expect(strip).toContainText("Step 1 of");
 
@@ -119,7 +123,7 @@ test("larger text, high contrast and reduced motion are remembered once asked fo
   const student = info.project.name === "desktop" ? "ananya" : "kabir";
   await signIn(page, student);
   const html = page.locator("html");
-  await page.goto("/portal/student/morph?q=" + encodeURIComponent("plan my week"));
+  await page.goto("/portal/student?q=" + encodeURIComponent("plan my week"));
   await page.getByRole("textbox", { name: "Refine this view" }).fill("larger text and high contrast");
   await page.getByRole("textbox", { name: "Refine this view" }).press("Enter");
   await expect(html).toHaveAttribute("data-text", "large");

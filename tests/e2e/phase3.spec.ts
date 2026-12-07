@@ -1,3 +1,4 @@
+import { viewSettings } from "./shell";
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 // Document 32 phase 3: announced layouts (C3), proactive Home (D2), phone glances (C1), saved views (D1), actions inside steps (D3).
@@ -5,7 +6,7 @@ const origin = "http://127.0.0.1:3100";
 const account = (key: string) => JSON.parse(fs.readFileSync(".local/e2e-personas.json", "utf8")).accounts[key];
 const signIn = async (page: Page, key: string) =>
   expect((await page.request.post("/api/auth/sign-in/email", { headers: { Origin: origin }, data: account(key) })).status()).toBe(200);
-const morph = (q: string) => "/portal/student/morph?q=" + encodeURIComponent(q);
+const morph = (q: string) => "/portal/student?q=" + encodeURIComponent(q);
 
 test("each composed layout is announced to screen readers in one sentence", async ({ page }) => {
   await signIn(page, "aarav");
@@ -29,15 +30,15 @@ test("Home leads with what needs attention, opens its plan, and Not now hides it
     if (await page.locator("[data-attention]").count()) { found = student; break; }
   }
   expect(found, "one example student has records past an attention threshold").not.toBeNull();
-  // Home's own at-a-glance row stays visible (P-101: a phone-glance style once hid it).
-  await expect(page.getByRole("navigation", { name: "At a glance" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "At a glance" }).getByRole("link")).toHaveCount(4);
+  // Home's own at-a-glance figures stay visible (P-101: a phone-glance style once hid them); W-099 made them cards.
+  await expect(page.locator("a.home-tile")).toHaveCount(4);
+  await expect(page.locator("a.home-tile").first()).toBeVisible();
   const attention = page.locator("[data-attention]");
   await expect(attention.getByRole("heading", { level: 2 })).not.toBeEmpty();
   await expect(attention).toContainText(/Opens a \d-step plan: /);
   const key = await attention.getAttribute("data-attention");
   await attention.getByRole("link").click();
-  await expect(page).toHaveURL(/\/portal\/student\/morph\?q=/);
+  await expect(page).toHaveURL(/\/portal\/student\?q=/);
   await expect(page.locator("section.step[data-step]").first()).toBeVisible();
   await page.goto("/portal/student");
   await page.locator(`[data-attention="${key}"]`).getByRole("button", { name: "Not now" }).click();
@@ -68,11 +69,13 @@ test("a phone gets a glance of each step, with the full step under More; wide sc
 });
 
 test("a saved view is kept with the account: open, rename, delete, and other students never see it", async ({ page }, info) => {
+  test.setTimeout(60_000); // three sign-ins and two composed views
   // Ananya saves; Kabir checks he can't see it (Kabir's own task card is used by another test, so he only looks).
   await signIn(page, "ananya");
   const name = `Week ${info.project.name}`, renamed = `Exam week ${info.project.name}`;
   await page.goto(morph("plan my week"));
   const title = await page.getByRole("heading", { level: 1 }).textContent();
+  await viewSettings(page);
   await page.getByRole("button", { name: "Save view" }).click();
   await page.getByLabel("Name this view").fill(name);
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -81,7 +84,7 @@ test("a saved view is kept with the account: open, rename, delete, and other stu
   await page.goto("/portal/student");
   const saved = page.getByRole("region", { name: "Your saved views" });
   await saved.getByRole("link", { name: new RegExp(name) }).click();
-  await expect(page).toHaveURL(/morph\?q=plan\+my\+week&s=/);
+  await expect(page).toHaveURL(/student?\?q=plan\+my\+week&s=/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title!);
 
   await page.goto("/portal/student");

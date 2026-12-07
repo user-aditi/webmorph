@@ -34,7 +34,7 @@ export function StepDeck({ steps, initial, className, children }: { steps: { id:
     });
   };
 
-  // Arriving with #step-… (for example from "Back to task") opens that step.
+  // Arriving with #step-… (for example from the task pill's Resume) opens that step.
   useEffect(() => {
     const i = steps.findIndex((s) => location.hash === "#step-" + s.id);
     if (i > 0) requestAnimationFrame(() => setCurrent(i));

@@ -7,6 +7,8 @@ import { intents, type IntentId } from "../../../../../morph/catalog";
 import { wilsonFromPercent } from "../../../../../morph/evaluation-stats";
 import { readOps } from "../../../../../morph/server/ops";
 import { aiStatus } from "../../../../../morph/server/ai-status";
+import { CountUp } from "../../../../../components/ui/count-up";
+import { TabBoard } from "../../../../../components/ui/tab-board";
 import { chartScenarios, frame, linePath, scales, type Adaptation } from "../../../../../morph/learning-chart";
 
 export const metadata: Metadata = { title: "How well Morph understands" };
@@ -80,76 +82,84 @@ export default async function EvaluationPage() {
   const categories = any ? Object.keys(any.byCategory) : [];
   const shown = results.combined ?? results.rules ?? results.model;
 
-  return <>
-    <header className="page-heading"><div><h1>How well Morph understands</h1></div>{any && <span className="heading-term">{any.set.cases} held-out requests · frozen {any.set.frozen}</span>}</header>
-    {!any ? <p className="empty-state">No evaluation has been run yet. Run <code>npx tsx scripts/evaluate-intent.ts --mode rules</code>.</p> : <>
-      <div className="data-table-wrap" role="region" aria-label="Accuracy by mode" tabIndex={0}><table className="plain-table eval-table">
-        <thead><tr><th>Mode</th><th className="num">Objective right</th><th className="num">Details right</th><th className="num">Fully right</th><th className="num">Median time</th><th className="num">95th percentile</th><th>Run</th></tr></thead>
-        <tbody>{modes.map((m) => { const r = results[m.id]; return <tr key={m.id}>
-          <td><strong>{m.label}</strong><small>{m.note}{r?.model ? ` Model: ${r.model}.` : ""}</small></td>
-          {r ? <>
-            <td className="num"><b className="eval-big">{percent(r.intentAccuracy)}</b><small>{range(r.intentAccuracy, r.set.cases)}</small></td>
-            <td className="num">{percent(r.slotAccuracy)}<small>{r.slotCases} with details</small></td>
-            <td className="num">{percent(r.caseAccuracy)}<small>of {r.set.cases}</small></td>
-            <td className="num">{r.latencyMs.p50} ms{r.modelCalls ? <small>model {r.latencyMs.modelP50} ms</small> : null}</td>
-            <td className="num">{r.latencyMs.p95} ms{r.modelCalls ? <small>model {r.latencyMs.modelP95} ms</small> : null}</td>
-            <td>{when(r.ranAt)}<small>{r.modelCalls} model calls{r.retries ? `, ${r.retries} retried after a provider refusal` : ""}{r.modelErrors ? `, ${r.modelErrors} fell back to rules` : ""}</small></td>
-          </> : <td colSpan={6}><span className="muted">Not run yet</span></td>}
-        </tr>; })}</tbody>
-      </table></div>
-
-      <section className="eval-section" aria-labelledby="eval-cat">
-        <h2 id="eval-cat" className="section-title">By kind of request</h2>
-        <div className="data-table-wrap" role="region" aria-label="Accuracy by kind of request" tabIndex={0}><table className="plain-table eval-table">
-          <thead><tr><th>Kind</th>{ran.map((m) => <th key={m.id} className="num">{m.label}</th>)}</tr></thead>
-          <tbody>{categories.map((c) => <tr key={c}><td>{categoryLabel[c] ?? c}</td>{ran.map((m) => { const v = results[m.id]!.byCategory[c]; return <td key={m.id} className="num">{v ? `${v.correct} / ${v.n}` : "—"}</td>; })}</tr>)}</tbody>
+  const best = shown ? wilsonFromPercent(shown.intentAccuracy, shown.set.cases) : null;
+  return <div className="eval-report">
+    <header className="eval-head">
+      <h1 className="reveal-lines"><span><span>How well Morph</span></span>{" "}<span style={{ "--i": 1 } as React.CSSProperties}><span><em>understands</em></span></span></h1>
+      {any && <p className="morph-summary">{any.set.cases} held-out requests, written after the rules and frozen on {any.set.frozen}. Run on demand; nothing here comes from student records.</p>}
+    </header>
+    {!any ? <p className="empty-state">No evaluation has been run yet. Run <code>npx tsx scripts/evaluate-intent.ts --mode rules</code>.</p> : <TabBoard className="eval-board" label="Show on this page" tabs={[["result", "Result"], ["kinds", "Kinds"], ["learning", "Learning"], ["live", "Live"], ["runs", "Runs"], ["method", "Method"]]}>
+      <section className="eval-result" data-panel="result" aria-labelledby="eval-main">
+        <div className="eval-main">
+          <h2 id="eval-main" className="eyebrow">{shown ? modes.find((m) => m.id === shown.mode)!.label : "Result"}</h2>
+          <p className="eval-figure"><CountUp value={percent(shown?.intentAccuracy ?? null)}/></p>
+          <p className="muted">of requests get the right objective{best ? `; 95 % range ${best.low}–${best.high}%` : ""}.</p>
+        </div>
+        <ul className="eval-bars" aria-label="Objective right, by mode">{modes.map((m) => { const r = results[m.id], w = r ? wilsonFromPercent(r.intentAccuracy, r.set.cases) : null; return <li key={m.id} data-mode={m.id}>
+          <span className="eval-bar-label">{m.label}</span>
+          <span className="eval-bar" aria-hidden="true">{r?.intentAccuracy != null && <><i style={{ "--v": r.intentAccuracy / 100 } as React.CSSProperties}/>{w && <s style={{ left: `${w.low}%`, width: `${w.high - w.low}%` }}/>}</>}</span>
+          <b>{r ? percent(r.intentAccuracy) : "Not run"}</b>
+        </li>; })}</ul>
+        <div className="data-table-wrap eval-modes" role="region" aria-label="Accuracy by mode" tabIndex={0}><table className="plain-table eval-table">
+          <thead><tr><th>Mode</th><th className="num">Objective right</th><th className="num">Details right</th><th className="num">Fully right</th><th className="num">Median time</th><th className="num">95th percentile</th><th>Run</th></tr></thead>
+          <tbody>{modes.map((m) => { const r = results[m.id]; return <tr key={m.id}>
+            <td><strong>{m.label}</strong><small>{m.note}{r?.model ? ` Model: ${r.model}.` : ""}</small></td>
+            {r ? <>
+              <td className="num"><b className="eval-big">{percent(r.intentAccuracy)}</b><small>{range(r.intentAccuracy, r.set.cases)}</small></td>
+              <td className="num">{percent(r.slotAccuracy)}<small>{r.slotCases} with details</small></td>
+              <td className="num">{percent(r.caseAccuracy)}<small>of {r.set.cases}</small></td>
+              <td className="num">{r.latencyMs.p50} ms{r.modelCalls ? <small>model {r.latencyMs.modelP50} ms</small> : null}</td>
+              <td className="num">{r.latencyMs.p95} ms{r.modelCalls ? <small>model {r.latencyMs.modelP95} ms</small> : null}</td>
+              <td>{when(r.ranAt)}<small>{r.modelCalls} model calls{r.retries ? `, ${r.retries} retried after a provider refusal` : ""}{r.modelErrors ? `, ${r.modelErrors} fell back to rules` : ""}</small></td>
+            </> : <td colSpan={6}><span className="muted">Not run yet</span></td>}
+          </tr>; })}</tbody>
         </table></div>
       </section>
 
-      {history.length > 1 && <section className="eval-section" aria-labelledby="eval-runs">
-        <h2 id="eval-runs" className="section-title">Every run</h2>
-        <p className="muted">The model does not answer identically each time, so runs of the same set differ by a few requests. All runs are kept.</p>
-        <div className="data-table-wrap" role="region" aria-label="Every run" tabIndex={0}><table className="plain-table eval-table">
-          <thead><tr><th>Run</th><th>Mode</th><th className="num">Objective right</th><th className="num">Details right</th><th className="num">Fully right</th><th>Model calls</th></tr></thead>
-          <tbody>{[...history].reverse().map((h) => <tr key={h.mode + h.ranAt}>
-            <td>{when(h.ranAt)}{h.note && <small>{h.note}</small>}</td>
-            <td>{modes.find((m) => m.id === h.mode)?.label ?? h.mode}</td>
-            <td className="num">{percent(h.intentAccuracy)}</td>
-            <td className="num">{percent(h.slotAccuracy)}</td>
-            <td className="num">{percent(h.caseAccuracy)}</td>
-            <td>{h.modelCalls ? `${h.modelCalls}${h.modelErrors ? `, ${h.modelErrors} fell back` : ""}${h.retries ? `, ${h.retries} retried` : ""}` : "None"}</td>
-          </tr>)}</tbody>
+      <section className="eval-section eval-kinds" data-panel="kinds" aria-labelledby="eval-cat">
+        <h2 id="eval-cat" className="section-title">By kind of request</h2>
+        <div className="data-table-wrap" role="region" aria-label="Accuracy by kind of request" tabIndex={0}><table className="plain-table eval-table dot-grid">
+          <thead><tr><th>Kind</th>{ran.map((m) => <th key={m.id} className="num">{m.label}</th>)}</tr></thead>
+          <tbody>{categories.map((c) => <tr key={c}><td>{categoryLabel[c] ?? c}</td>{ran.map((m) => { const v = results[m.id]!.byCategory[c]; const f = v && v.n ? v.correct / v.n : 0; return <td key={m.id} className="num">{v ? <><span className="kind-dot" data-level={f === 1 ? "all" : f >= 0.75 ? "most" : f >= 0.5 ? "half" : "few"} style={{ "--v": f } as React.CSSProperties} aria-hidden="true"/>{v.correct} / {v.n}</> : "—"}</td>; })}</tr>)}</tbody>
         </table></div>
-      </section>}
+      </section>
 
-      {shown && shown.failures.length > 0 && <section className="eval-section" aria-labelledby="eval-miss">
-        <h2 id="eval-miss" className="section-title">What it got wrong · {modes.find((m) => m.id === shown.mode)!.label.replace(/^./, (ch) => ch.toLowerCase())}</h2>
-        <details className="eval-misses"><summary>{shown.failures.length} of {shown.set.cases} requests</summary>
-          <div className="data-table-wrap" role="region" aria-label="Misses" tabIndex={0}><table className="plain-table">
-            <thead><tr><th>Request</th><th>Expected</th><th>Got</th></tr></thead>
-            <tbody>{shown.failures.map((f) => <tr key={f.id}><td><q>{f.query}</q><small>{f.id} · {categoryLabel[f.category] ?? f.category}</small></td><td>{describe(f.expected)}</td><td>{describeGot(f.got)}</td></tr>)}</tbody>
-          </table></div>
-        </details>
-      </section>}
-    </>}
+      {adaptation && <div className="eval-learning" data-panel="learning"><LearningChart a={adaptation}/></div>}
 
-    {adaptation && <LearningChart a={adaptation}/>}
+      <div className="eval-trio">
+        <div data-panel="live"><OpsPanel ops={ops} ai={ai}/></div>
+        {history.length > 1 && <section className="eval-section" data-panel="runs" aria-labelledby="eval-runs">
+          <h2 id="eval-runs" className="section-title">Every run</h2>
+          <p className="muted">The model does not answer identically each time, so runs of the same set differ by a few requests. All runs are kept.</p>
+          <div className="run-scroll" tabIndex={0}><ol className="run-timeline">{[...history].reverse().map((h) => <li key={h.mode + h.ranAt} data-mode={h.mode}>
+            <span className="run-when">{when(h.ranAt)}</span>
+            <span className="run-what"><b>{percent(h.intentAccuracy)}</b> {modes.find((m) => m.id === h.mode)?.label ?? h.mode}<small>details {percent(h.slotAccuracy)} · fully right {percent(h.caseAccuracy)} · {h.modelCalls ? `${h.modelCalls} model calls${h.modelErrors ? `, ${h.modelErrors} fell back` : ""}${h.retries ? `, ${h.retries} retried` : ""}` : "no model calls"}</small>{h.note && <small className="run-note">{h.note}</small>}</span>
+          </li>)}</ol></div>
+        </section>}
+        {shown && shown.failures.length > 0 && <section className="eval-section" data-panel="runs" aria-labelledby="eval-miss">
+          <h2 id="eval-miss" className="section-title">What it got wrong</h2>
+          <p className="muted">{modes.find((m) => m.id === shown.mode)!.label}: {shown.failures.length} of {shown.set.cases} requests.</p>
+          <ul className="miss-list">{shown.failures.map((f) => <li key={f.id}><details>
+            <summary><q>{f.query}</q><small>{categoryLabel[f.category] ?? f.category}</small></summary>
+            <dl><div><dt>Expected</dt><dd>{describe(f.expected)}</dd></div><div><dt>Got</dt><dd>{describeGot(f.got)}</dd></div><div><dt>Case</dt><dd>{f.id}</dd></div></dl>
+          </details></li>)}</ul>
+        </section>}
+      </div>
 
-    <OpsPanel ops={ops} ai={ai}/>
-
-    <section className="eval-section eval-method" aria-labelledby="eval-how">
-      <h2 id="eval-how" className="section-title">How this is measured</h2>
-      <ul>
-        <li>120 English requests, labelled with the expected objective and key details, in <code>fixtures/evaluation/held-out.json</code>: paraphrases, typos, several objectives at once, follow-ups, single tasks, questions, page names, enrolment questions, out-of-scope requests and ambiguous ones.</li>
-        <li>The set was written after the rules and frozen. The rules are not changed to fix its misses; misses are listed above instead. The same author wrote the rules and the set, and the ambiguous requests were written alongside the rule that asks which objective you mean, so those are not held-out for it.</li>
-        <li>With about 120 requests, one figure is uncertain by several points: the 95 % range beside each objective score is a Wilson interval. Differences smaller than that range are not evidence of a change.</li>
-        <li>Model calls are paced under both the provider budget and the per-student model limit. A call the provider turns away (rate limit, budget, outage) is retried up to twice; a bad answer is not retried. Calls that still fall back to the rules are counted in the table.</li>
-        <li>Requests go through the same routing as the search bar. Model calls skip the plan cache, so times are real. Only the request text is sent to the model, never your records.</li>
-        <li>“Objective right” checks the objective (or page, refusal, or yes/no). “Details right” checks values such as the time window, target percentage, subject, text size and hidden steps, on requests that state them.</li>
-      </ul>
-      <p className="reference-note">Rerun with <code>npx tsx scripts/evaluate-intent.ts --mode rules|combined|model</code>. <Link href="/portal/student/morph">Back to the workspace</Link></p>
-    </section>
-  </>;
+      <section className="eval-section eval-method" data-panel="method" aria-labelledby="eval-how">
+        <h2 id="eval-how" className="section-title">How this is measured</h2>
+        <ul>
+          <li>120 English requests, labelled with the expected objective and key details, in <code>fixtures/evaluation/held-out.json</code>: paraphrases, typos, several objectives at once, follow-ups, single tasks, questions, page names, enrolment questions, out-of-scope requests and ambiguous ones.</li>
+          <li>The set was written after the rules and frozen. The rules are not changed to fix its misses; misses are listed above instead. The same author wrote the rules and the set, and the ambiguous requests were written alongside the rule that asks which objective you mean, so those are not held-out for it.</li>
+          <li>With about 120 requests, one figure is uncertain by several points: the 95 % range beside each objective score is a Wilson interval, drawn as the band on each bar. Differences smaller than that range are not evidence of a change.</li>
+          <li>Model calls are paced under both the provider budget and the per-student model limit. A call the provider turns away (rate limit, budget, outage) is retried up to twice; a bad answer is not retried. Calls that still fall back to the rules are counted in the table.</li>
+          <li>Requests go through the same routing as the search bar. Model calls skip the plan cache, so times are real. Only the request text is sent to the model, never your records.</li>
+          <li>“Objective right” checks the objective (or page, refusal, or yes/no). “Details right” checks values such as the time window, target percentage, subject, text size and hidden steps, on requests that state them.</li>
+        </ul>
+        <p className="reference-note">Rerun with <code>npx tsx scripts/evaluate-intent.ts --mode rules|combined|model</code>. <Link href="/portal/student">Back to the workspace</Link></p>
+      </section>
+    </TabBoard>}
+  </div>;
 }
 
 const dailyBudget = () => { const n = Number(process.env.LLM_REQUESTS_PER_DAY || 100); return Number.isInteger(n) && n > 0 ? n : 100; };

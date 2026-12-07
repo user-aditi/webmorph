@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
+import { askBox } from "../e2e/shell";
 // The demo script (docs/29-DEMO-SCRIPT.md), step by step, as a judge would see it. Run by playwright.rehearsal.config.ts
 // against a server with the AI off and one with Redis unreachable (document 32 G3).
 const account = (key: string) => JSON.parse(fs.readFileSync(".local/e2e-personas.json", "utf8")).accounts[key];
@@ -7,12 +8,15 @@ const steps = (page: Page) => page.locator("section.step[data-step]").evaluateAl
 async function signIn(page: Page, key: string, origin: string) {
   expect((await page.request.post("/api/auth/sign-in/email", { headers: { Origin: origin }, data: account(key) })).status()).toBe(200);
 }
-const box = (page: Page) => page.getByRole("combobox", { name: "Tell CampusMorph what you want to do" });
+const box = askBox; // opens the Ask sheet first on phones
 async function ask(page: Page, q: string) {
   // Typed again until the page is interactive: text typed before hydration opens no preview.
-  await expect(async () => { await box(page).fill(""); await box(page).fill(q); await expect(page.locator(".command-pop")).toBeVisible({ timeout: 1000 }); }).toPass({ timeout: 30000 });
-  await box(page).press("Enter");
-  await page.waitForURL((url) => url.pathname === "/portal/student/morph" && url.searchParams.get("q") === q, { waitUntil: "commit" });
+  await expect(async () => { await (await box(page)).fill(""); await (await box(page)).fill(q); await expect(page.locator(".command-pop")).toBeVisible({ timeout: 1000 }); }).toPass({ timeout: 30000 });
+  await (await box(page)).press("Enter");
+  await page.waitForURL((url) => url.pathname === "/portal/student" && url.searchParams.get("q") === q, { waitUntil: "commit" });
+  // Home composes in place (W-099): wait for this request's view, not just the address.
+  await expect(page.locator(".morph-query q")).toHaveText(q);
+  await expect(page.locator("section.step[data-step]").first()).toBeVisible();
   await expect(page.locator("section.step .skeleton")).toHaveCount(0);
 }
 
@@ -26,15 +30,15 @@ test("the scripted demo runs from start to finish", async ({ page }, info) => {
   await signIn(page, "aarav", origin);
   await page.goto("/portal/student");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/Good (morning|afternoon|evening)/);
-  await expect(page.locator('.home-widget[data-widget="attendance"]')).toBeVisible();
+  await expect(page.locator('.home-card[data-card="attendance"]')).toBeVisible();
   // 0:08 Typing previews the objective before Enter; 0:20 Enter composes the workspace.
-  await expect(async () => { await box(page).fill(""); await box(page).fill("show my fees"); await expect(page.locator(".command-pop")).toContainText("Fees", { timeout: 1000 }); }).toPass({ timeout: 30000 });
-  await box(page).press("Enter");
+  await expect(async () => { await (await box(page)).fill(""); await (await box(page)).fill("show my fees"); await expect(page.locator(".command-pop")).toContainText("Fees", { timeout: 1000 }); }).toPass({ timeout: 30000 });
+  await (await box(page)).press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fees");
   await expect.poll(() => steps(page)).toEqual(["fee_summary", "fee_ledger"]);
   await page.getByText("Why this layout?").click();
   await expect(page.getByText(/0\.40 × relevance/)).toBeVisible();
-  // 0:32 A follow-up in the dock refines the same view.
+  // 0:32 A follow-up in the Refine card (top of the right column) refines the same view.
   const refine = page.getByRole("textbox", { name: "Refine this view" });
   await expect(async () => { await refine.fill("also show my exams"); await expect(page.locator(".viewbar-changes")).toContainText("Exam", { timeout: 1000 }); }).toPass();
   await refine.press("Enter");
@@ -58,7 +62,7 @@ test("the scripted demo runs from start to finish", async ({ page }, info) => {
   await ask(page, "what is the attendance policy?");
   await expect(page.locator("section.step[data-step=answer]")).toContainText(/75/);
   await expect(page.locator("section.step[data-step=answer] a").first()).toHaveAttribute("href", /\/(policies|disclosures|portal)/);
-  // 1:18 The search bar says the AI is off; the rules answered everything above.
+  // 1:18 The logo says the AI is off (the Ask popover spells it out); the rules answered everything above.
   await expect(page.locator("[data-ai]").first()).toHaveAttribute("data-ai", "off");
   // 1:25 A single job is one step; a phone gets the deck.
   await ask(page, "I want to upload my resume");

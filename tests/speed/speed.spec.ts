@@ -1,3 +1,4 @@
+import { askBox } from "../e2e/shell";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import fs from "node:fs";
 
@@ -7,7 +8,7 @@ import fs from "node:fs";
 const RUNS = 8;
 const origin = "http://127.0.0.1:3100";
 const account = (key: string) => JSON.parse(fs.readFileSync(".local/e2e-personas.json", "utf8")).accounts[key];
-const morph = (q: string) => "/portal/student/morph?q=" + encodeURIComponent(q);
+const morph = (q: string) => "/portal/student?q=" + encodeURIComponent(q);
 const pages: [string, string][] = [
   ["Home", "/portal/student"],
   ["“can I skip tomorrow” (rules)", morph("can I skip tomorrow")],
@@ -41,11 +42,11 @@ async function responsiveness(page: Page) {
   const worst = async () => { await page.waitForTimeout(300); return page.evaluate(() => Math.max(16, ...(window as unknown as { __ev: number[] }).__ev)); };
   const typing: number[] = [], opening: number[] = [];
   for (let i = 0; i < 3; i++) {
-    await page.goto("/portal/student/morph?q=" + encodeURIComponent("plan my week"), { waitUntil: "load" });
+    await page.goto("/portal/student?q=" + encodeURIComponent("plan my week"), { waitUntil: "load" });
     await expect(page.locator("section.step .skeleton")).toHaveCount(0, { timeout: 30000 });
     await page.waitForTimeout(500);
+    const box = await askBox(page); // phones: the Ask sheet opens before timing starts
     await watch();
-    const box = page.getByRole("combobox", { name: "Tell CampusMorph what you want to do" });
     await box.click();
     await box.pressSequentially("can I skip tomorrow", { delay: 40 });
     typing.push(await worst());

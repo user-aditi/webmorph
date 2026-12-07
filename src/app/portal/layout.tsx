@@ -9,6 +9,7 @@ import { savedViewsAtStep } from "../../morph/server/saved-at-step";
 import { readSnapshot } from "../../morph/server/snapshot";
 import { indiaClock, predict, predictContext } from "../../morph/predict";
 import { academicNow, academicToday, demoDate } from "../../services/clock";
+import { navAlerts, navFigures } from "../../components/shell/figures";
 
 export const metadata = { title: { template: "%s · CampusMorph", default: "CampusMorph · Student portal" } };
 
@@ -24,6 +25,6 @@ export default async function PortalLayout({ children }: { children: React.React
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <AccessWatcher fingerprint={access.fingerprint}/>
-    <AppShell name={access.user.name} userId={access.user.id} recent={history.recent} predicted={predicted} today={academicToday()} demo={demoDate()} display={display} ai={ai} saved={views.flatMap((v) => (v.href ? [{ name: v.name, href: v.href }] : []))}>{children}</AppShell>
+    <AppShell name={access.user.name} userId={access.user.id} recent={history.recent} predicted={predicted} today={academicToday()} demo={demoDate()} display={display} ai={ai} saved={views.flatMap((v) => (v.href ? [{ name: v.name, href: v.href }] : []))} figures={navFigures(snapshot)} alerts={navAlerts(snapshot)}>{children}</AppShell>
   </>;
 }

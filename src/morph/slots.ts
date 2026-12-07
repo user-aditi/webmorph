@@ -37,5 +37,5 @@ export function decodeSlots(value: unknown): Slots | null {
 export function morphHref(query: string, prior?: Slots | null) {
   const params = new URLSearchParams({ q: query.trim().slice(0, 300) });
   if (prior) params.set("v", encodeSlots(prior));
-  return `/portal/student/morph?${params.toString()}`;
+  return `/portal/student?${params.toString()}`;
 }

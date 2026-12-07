@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
+import { askBox } from "./shell";
 
 const origin = "http://127.0.0.1:3100";
 const account = (key: string) => JSON.parse(fs.readFileSync(".local/e2e-personas.json", "utf8")).accounts[key];
@@ -21,14 +22,15 @@ test("pages carry a nonce-based Content Security Policy and run without violatio
 
   await signIn(page, "aarav");
   for (const path of ["/portal/student", "/portal/student/attendance", "/portal/student/fees",
-    "/portal/student/morph?q=" + encodeURIComponent("can I skip tomorrow"), "/portal/student/morph/evaluation"]) {
+    "/portal/student?q=" + encodeURIComponent("can I skip tomorrow"), "/portal/student/morph/evaluation"]) {
     await page.goto(path);
     await page.locator("main").waitFor();
   }
   // The app still works under the policy: a client-side request composes a view.
-  await page.getByRole("combobox", { name: "Tell CampusMorph what you want to do" }).fill("plan my week");
-  await page.getByRole("combobox", { name: "Tell CampusMorph what you want to do" }).press("Enter");
-  await expect(page).toHaveURL(/morph\?q=plan/);
+  const box = await askBox(page);
+  await box.fill("plan my week");
+  await box.press("Enter");
+  await expect(page).toHaveURL(/student?\?q=plan/);
   await expect(page.locator("section.step[data-step]").first()).toBeVisible();
 
   expect(violations).toEqual([]);
@@ -56,5 +58,5 @@ test("repeated wrong passwords lock that account for a while, whatever the addre
   await page.getByLabel("University email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("not-the-password-123");
   await page.getByRole("button", { name: /^Sign in$/ }).click();
-  await expect(page.locator(".form-error")).toContainText(/Try again in 1[45] minutes/);
+  await expect(page.locator(".entry-form .err")).toContainText(/Try again in 1[45] minutes/);
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { detect } from "../src/morph/detect";
 import { compose } from "../src/morph/compose";
-import { pageFor, pagesMatching } from "../src/morph/navigate";
+import { helpTopics, pageFor, pagesMatching, typoDistance, wantsHelp } from "../src/morph/navigate";
 
 describe("single-action requests get one step", () => {
   it.each([
@@ -46,5 +46,29 @@ describe("plain page navigation", () => {
   it("suggests pages from a prefix", () => {
     expect(pagesMatching("sub").map((p) => p.label)).toContain("Subjects");
     expect(pagesMatching("a")).toEqual([]);
+  });
+});
+
+describe("search forgives misspellings and answers help (W-100)", () => {
+  it.each([
+    ["my prfile", "/portal/student/profile"], ["atendance", "/portal/student/attendance"], ["go to the timetabel page", "/portal/student/timetable"],
+    ["my teachers", "/portal/student/subjects"], ["forgot password", "/account-help"], ["my account", "/portal/student/profile"],
+    ["placemnts", "/portal/student/placements"],
+  ])("%s", (q, href) => expect(pageFor(q)?.href).toBe(href));
+  it("does not guess at short or unrelated words, and never swallows a real request", () => {
+    for (const q of ["fes", "xyzzy", "show my fees", "plan my week", "my prfile and my fees for this term please"]) expect(pageFor(q)).toBeNull();
+  });
+  it("counts a swapped pair of letters as one slip", () => {
+    expect(typoDistance("profiel", "profile", 2)).toBe(1);
+    expect(typoDistance("attendance", "atendance", 2)).toBe(1);
+  });
+  it("suggests account pages for \"my account\"", () => {
+    const labels = pagesMatching("account").map((p) => p.label);
+    expect(labels).toEqual(expect.arrayContaining(["Account help"]));
+  });
+  it("offers every help topic for a bare \"help\" and help phrases", () => {
+    for (const q of ["help", "I need help", "support", "help with my login", "who can I contact"]) expect(wantsHelp(q), q).toBe(true);
+    for (const q of ["show my fees", "plan my week"]) expect(wantsHelp(q), q).toBe(false);
+    expect(helpTopics.map((h) => h.label)).toEqual(expect.arrayContaining(["Help centre", "Account help", "Office contacts", "Your faculty"]));
   });
 });

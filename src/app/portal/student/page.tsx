@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { assignmentHref } from "../../../morph/links";
-import { ViewTransition } from "react";
+import { Suspense, ViewTransition } from "react";
 import { redirect } from "next/navigation";
 import { requirePortalRole } from "../../../services/portal-session";
 import { listTasks } from "../../../domain/tasks";
@@ -17,13 +17,17 @@ import { readDismissed, readHistory, readLastTask } from "../../../morph/server/
 import { attentionFor, indiaClock, predict, predictContext } from "../../../morph/predict";
 import { AttentionCard } from "../../../components/student/attention-card";
 import { SavedViews } from "../../../components/student/saved-views";
-import { HomeRearrange } from "../../../components/student/home-rearrange";
+import { HomeGrid, type GridCard } from "../../../components/student/home-grid";
+import { MorphView } from "./morph/view";
+import { MorphLoading } from "../../../components/morph/morph-loading";
+import { readHomeLayout } from "../../../morph/server/memory";
 import { savedViewsAtStep } from "../../../morph/server/saved-at-step";
 import { compose } from "../../../morph/compose";
 import { detect } from "../../../morph/detect";
 import { ago } from "../../../morph/learned";
-import { ContinueTask, Suggestions } from "../../../components/student/continue-task";
+import { SeedTask, Suggestions } from "../../../components/student/continue-task";
 import { academicNow } from "../../../services/clock";
+import { CountUp } from "../../../components/ui/count-up";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Home" };
@@ -32,8 +36,6 @@ type Params = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 const clock = (n: number) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
 const shortDate = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
-type WidgetId = "attendance" | "exam" | "cgpa" | "fees" | "today" | "tasks" | "calendar" | "notices" | "requests";
-const glanceWidgets: WidgetId[] = ["attendance", "exam", "cgpa", "fees"];
 
 /** The hour and weekday in India, and how long ago the saved task was touched: read once per request. */
 function clockNow(savedAt: number | null) {
@@ -48,21 +50,17 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
   // A bare page name ("subjects", "open my fees page") is plain navigation: no composition, no model call.
   const page = q ? pageFor(q) : null;
   if (page) redirect(page.href);
-  // Requests are composed in the Morph workspace. Older Home links (?q=, ?v=, ?s=) are forwarded there.
-  if (q) {
-    const forward = new URLSearchParams({ q });
-    for (const key of ["v", "s"]) { const value = one(params[key]); if (value) forward.set(key, value); }
-    redirect(`/portal/student/morph?${forward}`);
-  }
+  // Home is the workspace (W-098): a request in the address composes its view right here, from any page.
+  if (q || one(params.s)) return <Suspense key={`${q}|${one(params.s) ?? ""}|${one(params.v) ?? ""}`} fallback={<MorphLoading/>}><MorphView searchParams={Promise.resolve(params)}/></Suspense>;
   const snapshot = await readSnapshot(access.active, access.user.id);
 
   const weekday = new Date(snapshot.today + "T12:00:00Z").getUTCDay();
-  const [tasks, notices, slots, events, openRequests, history, lastTask, saved] = await Promise.all([
+  const [tasks, notices, slots, events, openRequests, history, lastTask, saved, homeLayout] = await Promise.all([
     listTasks(access.user.id), latestNotices(3),
     db.studentTimetableSlot.findMany({ where: { offering: studentOfferingScope(access.active), weekday }, include: { offering: { include: { course: true } } }, orderBy: { startMinute: "asc" } }),
     upcomingEvents(5),
     db.portalRequest.count({ where: { studentMembershipId: access.active.id, institutionId: access.active.institutionId, status: { in: ["submitted", "in_review", "needs_information"] } } }),
-    readHistory(access.user.id), readLastTask(access.user.id), savedViewsAtStep(access.active, access.user.id),
+    readHistory(access.user.id), readLastTask(access.user.id), savedViewsAtStep(access.active, access.user.id), readHomeLayout(access.user.id),
   ]);
   const clockInfo = clockNow(lastTask?.when ?? null);
   const context = predictContext(snapshot);
@@ -86,17 +84,16 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
     ...(snapshot.fees.balancePaise && snapshot.fees.nextDue ? [{ k: "fee", date: snapshot.fees.nextDue, title: `Fee balance ${formatCharge(snapshot.fees.balancePaise)}`, sub: snapshot.fees.overdue ? "Fees · overdue" : "Fees", href: "/portal/student/fees", risk: snapshot.fees.overdue }] : []),
   ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
 
-  const attention = [worst && worst.percent! < 75, snapshot.assignments.some((a) => a.overdue), snapshot.fees.overdue, exam && exam.days <= 7].filter(Boolean).length;
   const day = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-IN", { ...o, timeZone: "UTC" });
   const todayDate = new Date(snapshot.today + "T00:00:00Z");
   const daysTo = (d: Date) => Math.round((d.getTime() - todayDate.getTime()) / 86400000);
 
   // Widgets. Each keeps one view-transition name, so a request visibly moves it rather than redrawing the page.
   const glanceCard: Record<string, React.ReactNode> = {
-    attendance: <Link href="/portal/student/attendance" className={worst && worst.percent! < 75 ? "risk" : undefined}><small>Lowest attendance</small><b>{attendancePercent(worst?.percent, 0)}</b><span>{worst ? worst.code : "No subjects"}{worst && worst.percent! < 75 ? " · below 75%" : ""}</span></Link>,
-    exam: <Link href="/portal/student/exams" className={exam && exam.days <= 7 ? "risk" : undefined}><small>Next exam</small><b>{exam ? `${exam.days} days` : "—"}</b><span>{exam ? `${exam.code} · ${shortDate(exam.date)}` : "None scheduled"}</span></Link>,
-    cgpa: <Link href="/portal/student/results"><small>CGPA</small><b>{snapshot.results.gpa?.toFixed(2) ?? "—"}</b><span>{snapshot.results.credits} credits</span></Link>,
-    fees: <Link href="/portal/student/fees" className={snapshot.fees.overdue ? "risk" : undefined}><small>Fees due</small><b>{snapshot.fees.balancePaise ? formatCharge(snapshot.fees.balancePaise).replace(/\.00$/, "") : "Nil"}</b><span>{snapshot.fees.nextDue ? `By ${shortDate(snapshot.fees.nextDue)}` : "All paid"}</span></Link>,
+    attendance: <Link href="/portal/student/attendance" className={"home-tile" + (worst && worst.percent! < 75 ? " risk" : "")}><small>Lowest attendance</small><b><CountUp value={attendancePercent(worst?.percent, 0)}/></b><span>{worst ? worst.code : "No subjects"}{worst && worst.percent! < 75 ? " · below 75%" : ""}</span></Link>,
+    exam: <Link href="/portal/student/exams" className={"home-tile" + (exam && exam.days <= 7 ? " risk" : "")}><small>Next exam</small><b><CountUp value={exam ? `${exam.days} days` : "—"}/></b><span>{exam ? `${exam.code} · ${shortDate(exam.date)}` : "None scheduled"}</span></Link>,
+    cgpa: <Link href="/portal/student/results" className="home-tile"><small>CGPA</small><b><CountUp value={snapshot.results.gpa?.toFixed(2) ?? "—"}/></b><span>{snapshot.results.credits} credits</span></Link>,
+    fees: <Link href="/portal/student/fees" className={"home-tile" + (snapshot.fees.overdue ? " risk" : "")}><small>Fees due</small><b><CountUp value={snapshot.fees.balancePaise ? formatCharge(snapshot.fees.balancePaise).replace(/\.00$/, "") : "Nil"}/></b><span>{snapshot.fees.nextDue ? `By ${shortDate(snapshot.fees.nextDue)}` : "All paid"}</span></Link>,
   };
   const section: Record<string, React.ReactNode> = {
     today: <section className="surface home-today" aria-labelledby="today-title">
@@ -136,26 +133,31 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
       <span className="request-cta-go" aria-hidden="true">→</span>
     </Link>,
   };
-  const widget = (id: WidgetId, node: React.ReactNode) =>
-    <ViewTransition key={id} name={"home-" + id}><div className="home-widget" data-widget={id}>{node}</div></ViewTransition>;
+  const cards: GridCard[] = [
+    { id: "attendance", label: "Attendance", size: "tile", node: glanceCard.attendance },
+    { id: "exam", label: "Next exam", size: "tile", node: glanceCard.exam },
+    { id: "cgpa", label: "CGPA", size: "tile", node: glanceCard.cgpa },
+    { id: "fees", label: "Fees", size: "tile", node: glanceCard.fees },
+    { id: "today", label: "Today", size: "wide", node: section.today },
+    { id: "tasks", label: "Tasks", size: "wide", node: section.tasks },
+    { id: "calendar", label: "Academic calendar", size: "wide", node: section.calendar },
+    { id: "notices", label: "Notices", size: "wide", node: section.notices },
+    ...(saved.length ? [{ id: "saved" as const, label: "Saved views", size: "wide" as const, node: <div className="home-saved"><SavedViews views={saved}/></div> }] : []),
+    { id: "requests", label: "Service requests", size: "tile", node: section.requests },
+  ];
 
   return <div className="home">
-    <header className="home-head">
-      <div>
+    {/* A compact top (W-100): the greeting and what needs attention share one row, suggestions are one row of chips,
+        and the board gets the page. The task to resume is in the task ribbon. */}
+    <header className="home-top" data-pressing={pressing ? "" : undefined}>
+      <div className="home-hello">
         <p className="home-date">{academicNow().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}</p>
-        <ViewTransition name="home-title"><h1>{greeting}, {first}</h1></ViewTransition>
+        <ViewTransition name="home-title"><h1 className="reveal-lines"><span><span>{greeting}, {first}</span></span></h1></ViewTransition>
       </div>
-      <div className="home-head-tools"><HomeRearrange/>
-      <span className={"home-status" + (attention ? " warn" : "")}><span className="dot" aria-hidden="true"/>{attention ? `${attention} thing${attention === 1 ? "" : "s"} need${attention === 1 ? "s" : ""} your attention` : "You’re all caught up"}</span></div>
+      {pressing && <AttentionCard item={pressing} stages={pressingStages}/>}
     </header>
-    {pressing && <AttentionCard item={pressing} stages={pressingStages}/>}
-    <div className="home-next">
-      <ContinueTask owner={access.user.id} saved={lastTask} savedAgo={clockInfo.savedAgo}/>
-      <Suggestions items={suggested}/>
-      <SavedViews views={saved}/>
-    </div>
-    <nav className="glance" aria-label="At a glance">{glanceWidgets.map((id) => widget(id, glanceCard[id]))}</nav>
-    <div className="home-row">{widget("today", section.today)}{widget("tasks", section.tasks)}</div>
-    <div className="home-row">{widget("calendar", section.calendar)}<div className="home-side">{widget("notices", section.notices)}{widget("requests", section.requests)}</div></div>
+    <SeedTask owner={access.user.id} saved={lastTask}/>
+    <Suggestions items={suggested}/>
+    <HomeGrid cards={cards} initial={homeLayout}/>
   </div>;
 }

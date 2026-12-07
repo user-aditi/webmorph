@@ -27,7 +27,7 @@ export function TaskSync({ owner, title, steps }: { owner: string; title: string
     markTaskView(href);
     // Asked again for this same view after the task was ended: start it again from the first step.
     const offRequest = onRequest((asked) => { if (sameView(asked, href) && !readTask()) { at = 0; writeTask({ owner, href, title, steps, at }); persist(); } });
-    if (fromHash >= 0) revealStep(steps[fromHash].id); // arriving from "Back to task"
+    if (fromHash >= 0) revealStep(steps[fromHash].id); // arriving from the task pill's Resume
     const set = (i: number) => { if (i >= 0 && i !== at && readTask()?.href === href) { at = i; writeTask({ owner, href, title, steps, at }); persist(); } };
 
     // Deck and panes: the selected step is on the deck element.

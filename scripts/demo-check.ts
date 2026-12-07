@@ -82,7 +82,7 @@ async function main() {
   try { const r = await fetch(new URL("/api/ready", origin), { signal: AbortSignal.timeout(2500) }); server = r.ok ? "ready" : `responded ${r.status}`; } catch { /* not running */ }
   say(server === "ready" ? true : "warn", `App server at ${origin}: ${server}${server === "ready" ? "" : " (npm run build && npm start, or npm run dev)"}`);
 
-  const q = (text: string) => `${origin}/portal/student/morph?q=${encodeURIComponent(text)}`;
+  const q = (text: string) => `${origin}/portal/student?q=${encodeURIComponent(text)}`;
   console.log("\nCampusMorph demo check\n");
   for (const l of lines) console.log(`${l.ok === true ? "  ok  " : l.ok === "warn" ? " warn " : " FAIL "} ${l.text}`);
   console.log("\nScripted requests (sign in as each student first; see the demo script in README.md):");

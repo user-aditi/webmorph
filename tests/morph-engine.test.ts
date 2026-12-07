@@ -112,6 +112,6 @@ describe("view encoding", () => {
     expect(decodeSlots(extra)).toBeNull();
   });
   it("builds local morph URLs only", () => {
-    expect(morphHref("plan my week")).toBe("/portal/student/morph?q=plan+my+week");
+    expect(morphHref("plan my week")).toBe("/portal/student?q=plan+my+week");
   });
 });

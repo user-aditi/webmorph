@@ -2,7 +2,7 @@
 
 **A student portal that reconfigures itself around what the student is trying to do.**
 
-Type *"can I skip tomorrow?"*, *"plan my week"* or *"show my fees"* and CampusMorph composes a task-specific workspace: the right page components, in the right order, with the reasons shown. CampusMorph is the application; **WebMorph** is the reusable intent-driven interface engine underneath it.
+Type *"can I skip tomorrow?"*, *"plan my week"* or *"show my fees"* and CampusMorph rebuilds Home into a task-specific view: the right page components, in the right order, with the reasons shown. CampusMorph is the application; **WebMorph** is the reusable intent-driven interface engine underneath it.
 
 > Demonstration university · sample records · not an official institutional service. The three example students are authored data; no real student is represented.
 
@@ -12,7 +12,7 @@ Type *"can I skip tomorrow?"*, *"plan my week"* or *"show my fees"* and CampusMo
 | Challenge | *WebMorph: interfaces that reconfigure around user intent* |
 | Track | Web Development |
 | Stack | Next.js 16.5 · React 19.3 · TypeScript 5.9 · PostgreSQL 17 + Prisma 7 · Redis 7.4 · Better Auth · zod · Groq |
-| Demo date | The portal reads its records as of **6 December 2026** (`DEMO_DATE`), so the example term looks the same on every visit |
+| Demo date | The portal reads its records as of **8 December 2026** (`DEMO_DATE`), so the example term looks the same on every visit |
 
 ---
 
@@ -44,17 +44,17 @@ There are two ways to see CampusMorph. Both use the same three example students.
 | | Live demo | Your own copy (clone) |
 |---|---|---|
 | Where | <https://campusmorph.onrender.com/> | <http://127.0.0.1:3000> on your computer |
-| Sign in | One click as Aarav, Ananya or Kabir | One click as Aarav, Ananya or Kabir, **or** create your own demo account |
+| Sign in | “Enter as Aarav”, “Ananya” or “Kabir” on their card | The same cards, **or** create your own demo account |
 | Your own account | Not offered | Pick a student to start from; you get a private copy of their records to change freely |
 | AI interpreter | On (Groq), with rate limits | On if you add a Groq key; otherwise the rules answer every scripted request |
-| Shared with others | Yes: visitors share the three accounts until the nightly reset | No: your own database |
+| Shared with others | No: each click opens your own private copy of that student, deleted in the nightly reset | No: your own database |
 | Setup | None | About 10 minutes ([section 12](#12-run-it-locally)) |
 
 **The live demo, in three steps:**
 
 1. Open <https://campusmorph.onrender.com/>. The free server sleeps when idle, so the first visit can take about a minute.
 2. Choose **Aarav**, **Ananya** or **Kabir** on the sign-in page.
-3. Type a request into the search band at the top and press Enter. Good first requests:
+3. Type a request into the search box at the top and press Enter (page names work too, even misspelt: *my prfile*; *help* lists every kind of help). Good first requests:
 
 | Request | Try it as | What you see |
 |---|---|---|
@@ -64,7 +64,7 @@ There are two ways to see CampusMorph. Both use the same three example students.
 | **what is the attendance policy?** | anyone | An answer quoted from the published policy, with its source |
 | **show everything urgent in large text** | anyone | Urgent steps first, in larger text |
 
-Inside a composed view, type a follow-up in the **Refine** box (for example *also show my exams*) to change the current view; the top search band always starts a new task. *Why this layout?* at the bottom shows the score behind every step.
+Inside a composed view, type a follow-up in the **Refine** card at the top of the right column (for example *also show my exams*) to change the current view; the search box at the top always starts a new task. *Why this layout?* at the bottom shows the score behind every step.
 
 ## 2. The problem
 
@@ -94,12 +94,13 @@ Every capability is reachable through ordinary navigation with the adaptive laye
 | Intent detection | A weighted rule lexicon runs on every keystroke (~1 ms, in the browser and on the server); a Groq model fills typed slots only when rules are unsure |
 | Dynamic UI generation | Deterministic `compose()` picks and orders registered steps (real page components) into a workflow |
 | Component prioritisation | Explainable score that decides the order: relevance 0.40 · workflow 0.20 · urgency from records 0.15 · learned preference 0.20 · device fit 0.05, within each workflow's dependencies |
-| Task-specific navigation | Numbered route stepper, "Next: …" handoffs, a task strip with Back/Next that follows the student across pages |
-| Real-time transformation | Live intent preview while typing; follow-ups in the Refine dock re-rank the view before Enter; view transitions between layouts; "Rearrange Home while I type" (off by default) moves the Home cards a request needs to the top and dims the rest |
+| Task-specific navigation | Numbered route stepper, "Next: …" handoffs, a floating task pill with Back/Next that follows the student across pages; on Home it offers "Resume where you left off" and ends the task |
+| Real-time transformation | Live intent preview while typing; follow-ups in the Refine card at the top of the right column re-rank the view before Enter; view transitions between layouts; "Rearrange Home as I type" (off by default) moves the Home cards a request needs to the top and dims the rest |
 | Feedback and adaptation | Pin, hide, reorder, "Helpful?" and the pages a student opens from a step are dated evidence that fades by half every 14 days; the next view says what changed and why, with undo. A simulated learning curve measures the effect |
 | Questions | Extractive answers quoted from published policies, calendar and notices, with a source link (the model never writes facts) |
 | Device fit | Steps lay out as a swipeable deck on phones, panes on tablets, a grid on desktop. On a phone each step opens as a glance: one figure from the student's records and one action, with the full step under "More" |
 | Proactive Home | When records cross a threshold (an exam within 3 days, attendance below 75 % with a class tomorrow, an overdue fee), Home leads with it and the plan it opens, before the student asks; "Not now" hides it for three days |
+| Arrangeable Home | The student moves, pins, hides and shows Home's cards and picks one of four views (Mosaic, Two columns, Three columns, Focus); the arrangement is saved with the account and rendered by the server |
 | Saved views | "Save view" keeps a composed view by name with the account, so it opens the same way on any device, at the step last reached; listed on Home and in the search box on every page; rename and delete from Home |
 | Actions inside steps | Exams and deadlines as an `.ics` calendar file, a "what if I skip" slider in the recovery step, and a printable fee statement |
 | Screen readers | Each composed layout is announced in one sentence ("Layout changed for …: 4 steps, … first") |
@@ -111,8 +112,8 @@ Every capability is reachable through ordinary navigation with the adaptive laye
 ```mermaid
 flowchart LR
   subgraph Browser
-    SB["Search band<br/>detect() per keystroke<br/>live intent preview"]
-    DOCK["View dock · Refine<br/>live re-rank before Enter"]
+    SB["Search box<br/>detect() per keystroke<br/>live intent preview"]
+    DOCK["Refine card · view dock<br/>live re-rank before Enter"]
     DECK["StepDeck<br/>deck · panes · grid"]
     FB["Feedback<br/>pin · hide · move · helpful?"]
   end
@@ -129,12 +130,12 @@ flowchart LR
   end
 
   subgraph Data["Data and services"]
-    PG[("PostgreSQL 17<br/>Prisma 7 · 58 models")]
+    PG[("PostgreSQL 17<br/>Prisma 7 · 59 models")]
     RD[("Redis 7.4<br/>caches · limits · memory")]
     LLM["Groq API<br/>gpt-oss-20b<br/>text + typed slots only"]
   end
 
-  SB -- "GET /portal/student/morph?q=" --> AUTH
+  SB -- "GET /portal/student?q=" --> AUTH
   DOCK -- "?q=&v=prior slots" --> AUTH
   AUTH --> RES --> COMP
   SNAP --> COMP
@@ -150,7 +151,7 @@ flowchart LR
   PREF --- RD
 ```
 
-**Roles of each store.** PostgreSQL is the only source of truth for records. Redis is an accelerator (plan cache, snapshot cache, per-student model limit, preference memory, AI breaker); every read has a 300 ms fallback. The sign-in limits and the AI budget live in PostgreSQL. Measured with Redis unreachable: every page and composed view still rendered (80–180 ms locally), but learning, "Continue where you left off", the caches, the breaker and the per-student model limit pause until it returns. The model is optional: with `LLM_ENABLED=false` every scripted demo request still works on rules.
+**Roles of each store.** PostgreSQL is the only source of truth for records. Redis is an accelerator (plan cache, snapshot cache, per-student model limit, preference memory, AI breaker); every read has a 300 ms fallback. The sign-in limits and the AI budget live in PostgreSQL. Measured with Redis unreachable: every page and composed view still rendered (80–180 ms locally), but learning, resuming the last task on a new tab, the caches, the breaker and the per-student model limit pause until it returns. The model is optional: with `LLM_ENABLED=false` every scripted demo request still works on rules.
 
 ## 5. How one request flows
 
@@ -164,7 +165,7 @@ sequenceDiagram
   participant G as Groq (optional)
 
   B->>B: detect(query) on each keystroke → preview
-  B->>S: GET /portal/student/morph?q=…
+  B->>S: GET /portal/student?q=…
   S->>P: session + active student membership
   S->>R: plan cache lookup, model rate limit
   alt rules unsure and no cached plan
@@ -263,7 +264,7 @@ What stays outside the engine: permissions, ownership and calculations live in t
 
 ## 7. Data model
 
-58 Prisma models across 18 additive migrations. The student-facing core:
+59 Prisma models across 18 additive migrations. The student-facing core:
 
 ```mermaid
 erDiagram
@@ -338,7 +339,7 @@ The decisions that shape the system:
 | Policy and calendar questions are answered by extraction | No generated facts |
 | AI circuit breaker with a visible state | The demo never depends on the provider |
 | Records lead open-ended plans | "plan my week" puts real risks first |
-| The top bar starts tasks; the dock refines them | Clear difference between a new task and a follow-up |
+| The top bar starts tasks; the Refine box refines them | Clear difference between a new task and a follow-up |
 | Step layout follows page width | Deck on phones, panes on tablets, grid on desktop |
 | Ask instead of guessing | Clarify chips when rules are split and the model cannot decide |
 | Held-out evaluation through the app's own routing | Measures what ships, not a separate harness |
@@ -386,7 +387,7 @@ Re-measured without budget contention; the model-alone figure rose from 78.7 %. 
 
 **Does learning help? (simulation).** `npm run adapt:simulate` sends 276 simulated students (the evaluation page draws the curves) with a known habit through the real composition and learning code for 30 views each. With the shipped weights (learned preference 0.20), the step a student keeps using moves up for 39.5 % of them (in the first two places for 64.1 %, against 34.8 % without learning); the earlier 0.10 weight managed 17.8 %. After a change of mind, fading adapts for 30.1 % against 17.0 % without fading. A learned habit moves a step about one place; the records and the request still decide the rest. These are simulated students under a stated behaviour model, not measured people.
 
-**Page speed (measured locally).** `npm run speed:measure` loads each page 8 times from a production build with the AI off. For "can I skip tomorrow", the composed steps are ready in 607 ms (p50) on a desktop and 1.4 s on a slowed phone (CPU four times slower, 150 ms latency, 9 Mbps); largest paint 224 ms and 1.26 s. Home and the Attendance page paint in 164 ms and 116 ms on the desktop. The slowest response to an interaction (typing in the search box, opening "Why this layout?") is 64 ms on the desktop and 128 ms on the phone; under 200 ms counts as good. Runs on the same machine vary by about 10 %. Layout shift is at most 0.024 on the desktop and 0.045 on the phone (under 0.1 counts as good); the header's task strip, the answer's skeleton and the footer now keep their space while steps stream in. Results are in `fixtures/evaluation/results/speed.json`; the hosted site and real phones are not measured.
+**Page speed (measured locally).** `npm run speed:measure` loads each page 8 times from a production build with the AI off. For "can I skip tomorrow", the composed steps are ready in 677 ms (p50) on a desktop and 1.8 s on a slowed phone (CPU four times slower, 150 ms latency, 9 Mbps); largest paint 644 ms and 1.1 s. Home and the Attendance page paint in 304 ms and 204 ms on the desktop. The slowest response to an interaction (typing in the search box, opening "Why this layout?") is at most 192 ms on the desktop and 168 ms on the phone across two runs; under 200 ms counts as good. Composing on Home (W-099) made phone steps about 0.4 s slower than the separate workspace (1.4 s). Runs on the same machine vary by about 10 %. Layout shift is at most 0.001 on the desktop and 0.014 on the phone (under 0.1 counts as good); the floating task pill takes no space, and the answer's skeleton and the footer keep theirs while steps stream in. Results are in `fixtures/evaluation/results/speed.json`; the hosted site and real phones are not measured.
 
 CI (`.github/workflows/ci.yml`) runs migrate, seed, lint, typecheck, contract check, unit tests, the rules-only accuracy gate (`npm run eval:check`, which fails on a drop of more than 2 points), the learning-curve check (`npm run adapt:check`, which fails if learning stops beating no learning or fading stops helping after a change of mind), a production dependency audit, the claims check, build and Playwright against Postgres and Redis service containers on every push.
 
@@ -415,12 +416,12 @@ npm run dev
 
 Open <http://127.0.0.1:3000>. The sign-in page offers two ways in, both on by default:
 
-- **One click as an example student:** Aarav, Ananya or Kabir (`DEMO_SIGN_IN=true`).
+- **An example student’s card:** choose "Enter as Aarav", "Enter as Ananya" or "Enter as Kabir" on their cards (`DEMO_SIGN_IN=true`).
 - **Create your own demo account:** a name, an email, a password, and which of the three students to start from. You get a private copy of that student's attendance, marks, fees and tasks (`DEMO_SIGNUP=true`). `npm run demo:reset` deletes these accounts.
 
 Both work only on a loopback address. Your copy has its own database and passwords; nothing is shared with the live demo. To turn on the AI interpreter, put a Groq key in `.env` as `LLM_API_KEY` and set `LLM_ENABLED=true`; without it, the rules answer.
 
-The academic date is `DEMO_DATE=2026-12-06` in a new `.env`. If you change it, run `npm run portal:seed-work` again and restart.
+The academic date is `DEMO_DATE=2026-12-08` in a new `.env`. If you change it, run `npm run portal:seed-work` again and restart.
 
 ### Before a presentation
 
@@ -441,13 +442,13 @@ Sign in as Aarav in one browser profile and Ananya in another before you start. 
 | Time | Do | Say |
 |---|---|---|
 | 0:00 | Aarav's Home. | "A normal student dashboard: attendance, exams, CGPA, fees, today, tasks, calendar, notices." |
-| 0:08 | Click the search band and type **show my fees** slowly. Don't press Enter yet. | "As I type, the dropdown shows the detected objective and its steps. That runs in the browser, on the same deterministic code as the server." |
-| 0:20 | Press **Enter**. | "The workspace is built around the task: the fee summary, then the ledger, each linked to its source page. *Why this layout?* shows the score behind every step." |
-| 0:32 | In the Refine box under the header, type **also show my exams**. Note the "Will change" preview, then press Enter. | "The top bar always starts a new task. Follow-ups happen here and refine the current view." |
+| 0:08 | Click the search box and type **show my fees** slowly. Don't press Enter yet. | "As I type, the dropdown shows the detected objective and its steps. That runs in the browser, on the same deterministic code as the server." |
+| 0:20 | Press **Enter**. | "Home rebuilds itself around the task: the fee summary, then the ledger, each linked to its source page. *Why this layout?* shows the score behind every step." |
+| 0:32 | In the Refine card at the top of the right column, type **also show my exams**. Note the "Will change" preview, then press Enter. | "The top bar always starts a new task. Follow-ups happen here and refine the current view." |
 | 0:40 | Click **Dashboard**, then type **plan my week** and press Enter. | "Aarav's records flag CS2101 attendance below 75 %, so *Needs attention* comes first, with the reason shown." |
 | 0:55 | Switch to Ananya's window and run **plan my week**. | "Same words, different student. Her attendance is healthy, so the plan opens with her exam countdown instead." |
 | 1:08 | Type **what is the attendance policy?** and press Enter. | "Questions get an answer quoted from the published policy, with a source link. The model never writes facts." |
-| 1:18 | Point at the dot on the search band's corner. | "It shows whether the AI interpreter is on. If the provider fails, a breaker switches to local rules for two minutes and the dot turns orange." |
+| 1:18 | Point at the logo's dot (the search box's popover spells it out). | "It shows whether the AI interpreter is on. If the provider fails, a breaker switches to local rules for two minutes and the dot turns orange." |
 | 1:25 | Optional: type **I want to upload my resume**, then narrow the window to phone width. | "A single job gets a single step. On a phone the steps become a deck you swipe through." |
 
 Backup requests: **can I skip tomorrow** (Aarav), **how am I doing** (Aarav), **show everything urgent in large text** (anyone).
@@ -494,7 +495,7 @@ All settings live in `.env` (see `.env.example`). Never commit it.
 | `LLM_API_KEY`, `LLM_API_KEYS` | One key plus up to seven more for failover |
 | `LLM_REQUESTS_PER_MINUTE`, `LLM_REQUESTS_PER_DAY` | Site-wide provider budget |
 | `AI_PER_ACCOUNT_MINUTE`, `AI_PER_ACCOUNT_DAY`, `AI_PER_IP_MINUTE`, `AI_PER_IP_DAY` | Per-visitor model limits (defaults 5, 40, 10, 80; per-address ones need `AUTH_TRUSTED_IP_HEADER`) |
-| `DEMO_DATE` | The academic date (YYYY-MM-DD); `2026-12-06` in a new `.env` and on the live demo. Empty means today's real date |
+| `DEMO_DATE` | The academic date (YYYY-MM-DD); `2026-12-08` in a new `.env` and on the live demo. Empty means today's real date |
 | `DEMO_SIGN_IN` | One-click sign-in as the example students |
 | `DEMO_SIGNUP` | "Create your own demo account" at `/signup` (loopback only, never on the live demo); limits `DEMO_SIGNUP_PER_IP_HOUR`, `DEMO_SIGNUP_MAX` |
 | `DEMO_HOST` | Allow a public HTTPS origin with account creation refused |
@@ -504,7 +505,7 @@ All settings live in `.env` (see `.env.example`). Never commit it.
 
 ## 14. How the live demo is hosted
 
-<https://campusmorph.onrender.com/> runs the same code with `DEMO_HOST=true`. It offers only the three example students, signed in with one click; nobody can create an account there. With `DEMO_PRIVATE_COPIES=true` (set in `render.yaml`), each click opens the visitor's own private copy of that student, so two judges never see each other's changes. The AI interpreter is on, behind rate limits. Every night the copies are deleted and the three students go back to their seeded state.
+<https://campusmorph.onrender.com/> runs the same code with `DEMO_HOST=true`. It offers only the three example students, each entered from their card; nobody can create an account there. With `DEMO_PRIVATE_COPIES=true` (set in `render.yaml`), each click opens the visitor's own private copy of that student, so two judges never see each other's changes. The AI interpreter is on, behind rate limits. Every night the copies are deleted and the three students go back to their seeded state.
 
 | Piece | Service (free plan) | Role |
 |---|---|---|
@@ -527,7 +528,7 @@ Things to know:
 
 - The free Render service sleeps after 15 minutes without visits; the next visit takes about a minute. During judging, set the repository variable `KEEP_WARM` to `true` and `.github/workflows/keep-warm.yml` pings it every 10 minutes (best effort: GitHub can delay scheduled runs). Staying awake all month uses about 744 of Render's 750 free instance hours, so keep no other free service running on the same account. Set `KEEP_WARM` back to `false` afterwards.
 - With private copies off, or past a cap, visitors share the three accounts and can see each other's tasks, uploads and requests until the nightly reset. Uploads are limited to PDF and DOCX and are always downloaded, never opened inline.
-- If the Groq key is missing or the budget runs out, every scripted request still works on the rules; the dot on the search band shows the AI state.
+- If the Groq key is missing or the budget runs out, every scripted request still works on the rules; the logo's dot and the search box's popover show the AI state.
 - GitHub pauses scheduled workflows after 60 days without repository activity; re-enable it from the Actions tab.
 
 <details>
@@ -541,7 +542,7 @@ Things to know:
    $env:REDIS_URL="<Upstash rediss:// URL>"
    $env:AUTH_BASE_URL="https://<service-name>.onrender.com"
    $env:DEMO_HOST="true"
-   $env:DEMO_DATE="2026-12-06"
+   $env:DEMO_DATE="2026-12-08"
    $env:DEMO_SEED_REMOTE="true"
    npm run demo:hosted-setup
    ```
@@ -560,7 +561,7 @@ src/
   app/
     portal/student/        student pages: attendance, subjects, exams, results, placements,
                            fees, timetable, planner, campus, requests, resources, profile
-    portal/student/morph/  the composed workspace (page, actions, loading, evaluation)
+    portal/student/morph/  the composed view (view.tsx, rendered on Home), actions, the evaluation, and a redirect for old links
     (site)/                signed-in reference: notices, policies, calendar, library, help
     api/                   auth, tasks, task-position, student-files, student-work, health, ready
   morph/                   CampusMorph on the engine: catalog, detect, compose, predict, live-preview, knowledge/
@@ -570,7 +571,7 @@ src/
   services/                auth, session, database, redis, clock, env, student-llm
   domain/                  university domain logic
   contracts/               zod contracts
-prisma/                    schema (58 models), 18 migrations, seed
+prisma/                    schema (59 models), 18 migrations, seed
 scripts/                   env setup, provisioning, seeds, demo:check, contract checks
 tests/                     Vitest unit tests; tests/e2e Playwright suites
 fixtures/                  university reference data, synthetic records, evaluation sets

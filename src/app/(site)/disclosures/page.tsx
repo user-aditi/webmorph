@@ -1,6 +1,14 @@
+import Link from "next/link";
 import { requirePortalRole } from "../../../services/portal-session";
-export const metadata = {title: "About CampusMorph"};
+export const metadata = { title: "About CampusMorph" };
 export default async function DisclosuresPage() {
   await requirePortalRole("student", "/disclosures");
-  return <section className="portal-section"><h1>About CampusMorph</h1><p>CampusMorph is a student portal and demonstration application for the WebMorph intent-driven interface engine.</p><p>University and student records are fictional. No real institutional affiliation, approval or private identity is claimed. Source and revision information remains attached to course and policy resources.</p><p>The student portal works through ordinary navigation. The current study planner supports bounded rule-based focus changes; broader AI composition, saved workspaces and the remaining student modules are planned.</p></section>;
+  return <>
+    <header className="page-heading"><div><p className="eyebrow">About this demo</p><h1>About CampusMorph</h1></div></header>
+    <div className="statement-grid three">
+      <section className="statement"><h2>What this is</h2><p>A student portal that demonstrates WebMorph, an interface engine that composes a view around what you are trying to do.</p></section>
+      <section className="statement"><h2>Fictional records</h2><p>The university and every student record are fictional. No real institutional affiliation, approval or private identity is claimed. Course and policy pages keep their source and revision.</p></section>
+      <section className="statement"><h2>What works now</h2><p>Every page works through ordinary navigation. Requests are read by rules first and a bounded model second; deterministic code builds the view, checks permissions and does the arithmetic. Nothing is paid, sent or submitted to a real office. <Link className="text-link" href="/portal/student/morph/evaluation">How well it understands</Link></p></section>
+    </div>
+  </>;
 }

@@ -6,11 +6,14 @@ import { getAuthOrigin, isDemoHost, isLoopbackOrigin } from "./auth";
 // loopback auth origin (local), or on a restricted demo host (DEMO_HOST=true over HTTPS), where sign-up is refused.
 // Passwords never reach the browser: locally they come from the ignored credentials file written by
 // scripts/provision-local.ts; on a hosted demo from the DEMO_ACCOUNTS server variable holding that file's JSON.
+// The sign-in flashcards (docs/34 phase 2) show the same story as two facts and a request to try. Each fact is part
+// of the seeded record set for that student (fixtures), not a live figure, so the cards need no database read.
 export const demoStudents = [
-  { key: "aarav", name: "Aarav Sharma", story: "B.Tech CSE, sem 3 · attendance short in two subjects" },
-  { key: "ananya", name: "Ananya Iyer", story: "B.Tech ECE, sem 5 · top results, interviewing" },
-  { key: "kabir", name: "Kabir Mehta", story: "BBA, sem 3 · one backlog, fee overdue" },
+  { key: "aarav", name: "Aarav Sharma", story: "B.Tech CSE, sem 3 · attendance short in two subjects", programme: "B.Tech CSE · sem 3", situation: "Attendance short in two subjects.", facts: [["2", "subjects below 75%"], ["Sem 3", "CSE"]], ask: "Can I skip tomorrow?" },
+  { key: "ananya", name: "Ananya Iyer", story: "B.Tech ECE, sem 5 · top results, interviewing", programme: "B.Tech ECE · sem 5", situation: "Top results, interviewing.", facts: [["Top", "results"], ["Sem 5", "ECE"]], ask: "Am I eligible for placements?" },
+  { key: "kabir", name: "Kabir Mehta", story: "BBA, sem 3 · one backlog, fee overdue", programme: "BBA · sem 3", situation: "One backlog, fee overdue.", facts: [["1", "backlog"], ["Overdue", "fee"]], ask: "How much fee is pending?" },
 ] as const;
+export type DemoStudent = { key: string; name: string; story: string; programme: string; situation: string; facts: readonly (readonly [string, string])[]; ask: string };
 
 export function demoSignInEnabled() {
   if (process.env.DEMO_SIGN_IN !== "true") return false;
