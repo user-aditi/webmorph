@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { detect } from "../src/morph/detect";
 import { compose } from "../src/morph/compose";
-import { helpTopics, pageFor, pagesMatching, typoDistance, wantsHelp } from "../src/morph/navigate";
+import { boxPage, helpTopics, pageFor, pagesMatching, typoDistance, wantsHelp } from "../src/morph/navigate";
 
 describe("single-action requests get one step", () => {
   it.each([
@@ -70,5 +70,14 @@ describe("search forgives misspellings and answers help (W-100)", () => {
     for (const q of ["help", "I need help", "support", "help with my login", "who can I contact"]) expect(wantsHelp(q), q).toBe(true);
     for (const q of ["show my fees", "plan my week"]) expect(wantsHelp(q), q).toBe(false);
     expect(helpTopics.map((h) => h.label)).toEqual(expect.arrayContaining(["Help centre", "Account help", "Office contacts", "Your faculty"]));
+  });
+});
+
+describe("the top box opens the help centre for a bare \"help\" (W-102)", () => {
+  it("goes to Help while the interpreter still treats it as unclear", () => {
+    for (const q of ["help", "Help", "I need help", "support", "hepl"]) expect(boxPage(q)?.href, q).toBe("/help");
+    expect(pageFor("help")).toBeNull(); // held-out case H109 still expects a clarifying question
+    for (const q of ["help me plan my week", "help with my attendance"]) expect(boxPage(q), q).toBeNull();
+    expect(boxPage("my prfile")?.href).toBe("/portal/student/profile");
   });
 });

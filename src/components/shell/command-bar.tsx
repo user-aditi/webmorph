@@ -6,7 +6,7 @@ import { Icon } from "../ui/icon";
 import { detect } from "../../morph/detect";
 import { horizonLabels, intents, steps, suggestions, type IntentId } from "../../morph/catalog";
 import { morphHref } from "../../morph/slots";
-import { helpTopics, pageFor, pagesMatching, wantsHelp } from "../../morph/navigate";
+import { boxPage, helpTopics, pagesMatching, wantsHelp } from "../../morph/navigate";
 import { classDayQuestion } from "../../morph/day-question";
 import { enrolmentQuestion, asTitle } from "../../morph/enrolment";
 import type { AiStatus } from "../../morph/server/ai-status";
@@ -62,7 +62,7 @@ export function CommandBar({ recent, predicted = [], today, ai, saved = [], shee
     setLast({ path, view });
     if (last.path !== path || last.view !== null) { setQuery(""); setOpen(false); }
   }
-  const target = useMemo(() => pageFor(query), [query]);
+  const target = useMemo(() => boxPage(query), [query]);
 
   // Real-time intent detection: the same deterministic detector the server uses, per keystroke.
   // Weekday class questions and enrolment questions get a direct answer from the student's records.
@@ -145,7 +145,7 @@ export function CommandBar({ recent, predicted = [], today, ai, saved = [], shee
   function go(text: string) {
     const q = text.trim(); if (!q) return;
     setOpen(false); input.current?.blur(); setQuery(""); onClose?.();
-    const page = pageFor(q), href = page ? page.href : morphHref(q);
+    const page = boxPage(q), href = page ? page.href : morphHref(q);
     if (!page) setComposing(true); // the logo dot breathes until the composed view arrives
     announceRequest(href);
     startTransition(() => router.push(href));
@@ -216,7 +216,7 @@ export function CommandBar({ recent, predicted = [], today, ai, saved = [], shee
       {items.length > 0 && <div className="pop-section">
         <span className="pop-label" id={listId + "-label"}>{query.trim() ? "Matches" : "Jump back in"}</span>
         <div id={listId} role="listbox" aria-labelledby={listId + "-label"} className="pop-options">{items.map((item, i) => <button type="button" key={item.kind + item.q} id={`${listId}-${i}`} role="option" aria-selected={cursor === i} className="pop-item"
-          onMouseEnter={() => setCursor(i)} onClick={() => choose(item)}>
+          onPointerMove={(e) => { if (e.pointerType === "mouse" && cursor !== i) setCursor(i); }} onClick={() => choose(item)}>
           <Icon name={item.kind === "recent" ? "undo" : item.kind === "page" ? "arrow" : item.kind === "saved" ? "layers" : "spark"}/>{item.q}<small>{item.note}</small>
         </button>)}</div>
       </div>}

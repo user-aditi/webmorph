@@ -1876,8 +1876,8 @@ html[data-motion="reduce"] .count-up { --n: var(--to, 0); }
 .bg-tile .l { display: block; }
 .bg-tile i { display: block; width: 46%; height: 12px; margin-top: 8px; border-radius: 6px; background: rgba(22, 23, 27, .07); }
 .bg-tile .n { position: absolute; right: 10px; top: 8px; font: 500 .74rem var(--font-mono); color: rgba(168, 52, 10, .32); opacity: 0; transition: opacity .4s .4s; }
-.bgfx.route .bg-tile .n { opacity: 1; }
-.bgfx.route .bg-tile.first { border-color: rgba(255, 90, 31, .22); }
+.bgfx.is-route .bg-tile .n { opacity: 1; }
+.bgfx.is-route .bg-tile.first { border-color: rgba(255, 90, 31, .22); }
 .entry-head { grid-row: 2; grid-column: 1; margin: 30px 0 4px; position: relative; z-index: 1; }
 .entry-head h1 { font-size: clamp(30px, 4vw, 50px); line-height: 1.03; letter-spacing: -.03em; max-width: 14ch; text-shadow: 0 0 2px var(--surface-2), 0 0 16px var(--surface-2), 0 0 30px var(--surface-2); }
 .entry-head h1 em, .morph-empty-head h1 em { font-style: italic; color: var(--signal-ink); }
@@ -2861,3 +2861,25 @@ html:has(.task-pill.is-home) .home { padding-top: 26px; }
 @media (max-width: 1023px) { html:has(.task-pill.is-home) .home { padding-top: 0; } }
 /* W-100 (P-122): on phones the deck's own Back/Next bar rises above the floating task pill instead of hiding behind it. */
 @media (max-width: 599px) { html:has(.task-pill) .deck-controls { bottom: calc(134px + env(safe-area-inset-bottom, 0px)); } }
+/* W-102: the sign-in backdrop never grows the page, so no scrollbar comes and goes and the cards stay still. */
+.bgfx { overflow: clip; contain: layout paint; }
+/* W-102: the form card's entrance slide does not briefly add a scrollbar. */
+.entry { overflow: clip; }
+/* W-102: Home's notices are a short, compact list (up to five, one line each); Service requests is its own card below. */
+.home-notices { display: flex; flex-direction: column; }
+.home-notices ul { gap: 0; }
+.home-notices li { grid-template-columns: 54px minmax(0, 1fr); padding: 7px 0; border-bottom: 1px solid var(--line); }
+.home-notices li:last-child { border-bottom: 0; }
+.home-notices li a { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-stack { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+.home-stack > .surface { margin: 0; }
+.home-requests { flex: 1; display: flex; flex-direction: column; gap: 12px; background: linear-gradient(160deg, var(--signal-soft), var(--surface) 70%); border-color: color-mix(in oklab, var(--signal) 26%, var(--line)); }
+.home-requests h2 { display: flex; align-items: center; gap: 10px; }
+.home-requests .request-cta-icon { width: 32px; height: 32px; border-radius: 10px; }
+.home-requests .request-cta-icon svg { width: 17px; height: 17px; }
+.home-requests-state { margin: 0; color: var(--ink-2); font-size: .9rem; }
+.home-requests-new { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.home-requests-new a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); text-decoration: none; font-size: .86rem; font-weight: 550; transition: border-color var(--t-quick), transform var(--t-press) var(--ease-out); }
+.home-requests-new a:hover { border-color: var(--signal); }
+.home-requests-new a:active { transform: scale(.97); }
+.home-requests-new a span { color: var(--signal-ink); font-weight: 700; }

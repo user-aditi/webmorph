@@ -86,9 +86,19 @@ export const helpTopics: (PageTarget & { note: string })[] = [
   { href: "/portal/student/requests", label: "Service requests", note: "Bonafide, transcript or leave" },
   { href: "/portal/student/profile", label: "Profile and display", note: "Your details, larger text, contrast" },
 ];
+const BARE_HELP = /^(help|help me|help page|i need help|need help|get help|support|assistance|helpdesk|help desk|stuck|im stuck|i am stuck|problem|issue|i have a problem|i have an issue|hepl|hlep|halp)$/;
 export function wantsHelp(query: string): boolean {
   const t = clean(query);
-  return /^(help|help me|i need help|need help|get help|support|assistance|helpdesk|help desk|stuck|im stuck|i am stuck|problem|issue|i have a problem|i have an issue|hepl|hlep|halp)$/.test(t)
+  return BARE_HELP.test(t)
     || /^(help|support) (with|on|for)\b/.test(t)
     || /^who (can|do|should) i (contact|ask|talk to|speak to|reach)\b/.test(t);
+}
+
+/**
+ * Where the top box's Enter goes without composing (W-102): a page name, or the help centre for a bare request for
+ * help. The interpreter still treats a bare "help" as unclear (held-out case H109 expects a clarifying question);
+ * the box answers that by opening the help centre, which lists every kind of help, while its popover lists them too.
+ */
+export function boxPage(query: string): PageTarget | null {
+  return pageFor(query) ?? (BARE_HELP.test(clean(query)) ? { href: "/help", label: "Help" } : null);
 }

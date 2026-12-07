@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const cards = demoSignInEnabled();
   return <main className="entry" id="main">
     <div className="entry-grid" data-cards={cards || undefined}>
-      <div className="entry-top"><EntryBrand/><span className="sp"/><Link href="/disclosures">About this demo</Link></div>
+      <div className="entry-top"><EntryBrand/></div>
       <SigninBackdrop stories={stories}/>
       <header className="entry-head">
         <h1 className="reveal-lines"><span><span>A portal that</span></span>{" "}<span style={{ "--i": 1 } as React.CSSProperties}><span><em>rearranges itself</em> around you.</span></span></h1>

@@ -29,7 +29,7 @@ import { BriefCard, ViewDock } from "../../../../components/morph/view-dock";
 import { LayoutWhy } from "../../../../components/morph/layout-why";
 import { SourceLink } from "../../../../components/morph/source-link";
 import { StepDeck } from "../../../../components/morph/step-deck";
-import { pageFor } from "../../../../morph/navigate";
+import { boxPage } from "../../../../morph/navigate";
 import { redirect } from "next/navigation";
 import { ViewSync } from "../../../../components/morph/view-sync";
 import { LayoutAnnouncer } from "../../../../components/morph/layout-announcer";
@@ -65,7 +65,7 @@ export async function MorphView({ searchParams }: { searchParams: Params }) {
   const direct = decodeSlots(one(params.s));
   const prior = decodeSlots(one(params.v));
   // A bare page name is plain navigation: no composition, no model call.
-  const page = q && !direct ? pageFor(q) : null;
+  const page = q && !direct ? boxPage(q) : null;
   if (page) redirect(page.href);
   if (!q && !direct) redirect("/portal/student");
 

@@ -200,7 +200,7 @@ test("assignments list the questions to solve", async ({ page }) => {
 
 test("an ambiguous request asks with choices instead of guessing", async ({ page }) => {
   await signIn(page, "aarav");
-  await page.goto("/portal/student?q=" + encodeURIComponent("help"));
+  await page.goto("/portal/student?q=" + encodeURIComponent("schedule")); // "help" opens the Help page since W-102
   await expect(page.getByRole("heading", { name: "Did you mean" })).toBeVisible();
   const choice = page.locator(".clarify-chips a").first();
   await expect(choice).toBeVisible();

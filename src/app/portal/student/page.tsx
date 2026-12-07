@@ -12,7 +12,7 @@ import { TaskList } from "../../../components/student/task-list";
 import { readSnapshot, signalsFrom } from "../../../morph/server/snapshot";
 import { Icon } from "../../../components/ui/icon";
 import { attendancePercent } from "../../../domain/percent";
-import { pageFor } from "../../../morph/navigate";
+import { boxPage } from "../../../morph/navigate";
 import { readDismissed, readHistory, readLastTask } from "../../../morph/server/memory";
 import { attentionFor, indiaClock, predict, predictContext } from "../../../morph/predict";
 import { AttentionCard } from "../../../components/student/attention-card";
@@ -48,7 +48,7 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
   const params = await searchParams;
   const q = (one(params.q) ?? "").trim().slice(0, 300);
   // A bare page name ("subjects", "open my fees page") is plain navigation: no composition, no model call.
-  const page = q ? pageFor(q) : null;
+  const page = q ? boxPage(q) : null;
   if (page) redirect(page.href);
   // Home is the workspace (W-098): a request in the address composes its view right here, from any page.
   if (q || one(params.s)) return <Suspense key={`${q}|${one(params.s) ?? ""}|${one(params.v) ?? ""}`} fallback={<MorphLoading/>}><MorphView searchParams={Promise.resolve(params)}/></Suspense>;
@@ -56,7 +56,7 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
 
   const weekday = new Date(snapshot.today + "T12:00:00Z").getUTCDay();
   const [tasks, notices, slots, events, openRequests, history, lastTask, saved, homeLayout] = await Promise.all([
-    listTasks(access.user.id), latestNotices(3),
+    listTasks(access.user.id), latestNotices(5),
     db.studentTimetableSlot.findMany({ where: { offering: studentOfferingScope(access.active), weekday }, include: { offering: { include: { course: true } } }, orderBy: { startMinute: "asc" } }),
     upcomingEvents(5),
     db.portalRequest.count({ where: { studentMembershipId: access.active.id, institutionId: access.active.institutionId, status: { in: ["submitted", "in_review", "needs_information"] } } }),
@@ -122,16 +122,24 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
         <div><span className="cal-cat">{calendarCategoryLabels[e.category] ?? e.category}</span><strong>{e.title}</strong><small>{on ? "Happening now" : n === 1 ? "Tomorrow" : `In ${n} days`}{e.endsOn.getTime() !== e.startsOn.getTime() ? ` · until ${day(e.endsOn, { day: "numeric", month: "short" })}` : ""}</small></div>
       </li>; })}</ul> : <p className="empty-inline">No upcoming dates.</p>}
     </section>,
-    notices: <section className="surface home-notices" aria-labelledby="notices-title">
-      <div className="surface-heading"><h2 id="notices-title">Notices</h2><Link className="text-link" href="/notices">All</Link></div>
-      <ul>{notices.map((n) => <li key={n.slug}><time>{n.publishAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })}</time><Link href={`/notices/${n.slug}`}>{n.title}</Link></li>)}</ul>
-      {!notices.length && <p className="empty-inline">No current notices.</p>}
-    </section>,
-    requests: <Link className="request-cta" href="/portal/student/requests">
-      <span className="request-cta-icon" aria-hidden="true"><Icon name="inbox"/></span>
-      <span><b>Service requests</b><small>{openRequests ? `${openRequests} open · track progress` : "Bonafide, transcript or leave"}</small></span>
-      <span className="request-cta-go" aria-hidden="true">→</span>
-    </Link>,
+    // W-102: the notices card is short (up to five, one line each); Service requests is its own card in the space below.
+    notices: <div className="home-stack">
+      <section className="surface home-notices" aria-labelledby="notices-title">
+        <div className="surface-heading"><h2 id="notices-title">Notices</h2><Link className="text-link" href="/notices">All</Link></div>
+        <ul>{notices.map((n) => <li key={n.slug}><time>{n.publishAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })}</time><Link href={`/notices/${n.slug}`}>{n.title}</Link></li>)}</ul>
+        {!notices.length && <p className="empty-inline">No current notices.</p>}
+      </section>
+      <section className="surface home-requests" aria-labelledby="requests-title">
+        <div className="surface-heading">
+          <h2 id="requests-title"><span className="request-cta-icon" aria-hidden="true"><Icon name="inbox"/></span>Service requests</h2>
+          <Link className="text-link" href="/portal/student/requests">{openRequests ? "Track" : "Open"}</Link>
+        </div>
+        <p className="home-requests-state">{openRequests ? `${openRequests} open request${openRequests === 1 ? "" : "s"} · see where each one is` : "Nothing open right now."}</p>
+        <div className="home-requests-new" aria-label="Start a request" role="group">
+          {(["bonafide", "transcript", "leave"] as const).map((k) => <Link key={k} href={`/portal/student/requests?new=${k}`}>{{ bonafide: "Bonafide certificate", transcript: "Transcript", leave: "Leave" }[k]}<span aria-hidden="true">+</span></Link>)}
+        </div>
+      </section>
+    </div>,
   };
   const cards: GridCard[] = [
     { id: "attendance", label: "Attendance", size: "tile", node: glanceCard.attendance },
@@ -141,9 +149,8 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
     { id: "today", label: "Today", size: "wide", node: section.today },
     { id: "tasks", label: "Tasks", size: "wide", node: section.tasks },
     { id: "calendar", label: "Academic calendar", size: "wide", node: section.calendar },
-    { id: "notices", label: "Notices", size: "wide", node: section.notices },
+    { id: "notices", label: "Notices and requests", size: "wide", node: section.notices },
     ...(saved.length ? [{ id: "saved" as const, label: "Saved views", size: "wide" as const, node: <div className="home-saved"><SavedViews views={saved}/></div> }] : []),
-    { id: "requests", label: "Service requests", size: "tile", node: section.requests },
   ];
 
   return <div className="home">

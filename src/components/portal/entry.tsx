@@ -61,10 +61,10 @@ export function SigninBackdrop({ stories }: { stories: Story[] }) {
         let x: number, y: number;
         const label = t.querySelector<HTMLElement>(".l")!, n = t.querySelector<HTMLElement>(".n")!;
         if (mode === "grid") { x = x0 + (i % 2) * (tw + gap); y = y0 + Math.floor(i / 2) * (th + gap); label.textContent = LABELS[i]; t.classList.remove("first"); }
-        else { const k = i; x = W - tw - W * 0.04 - (3 - k) * Math.min(48, W * 0.07); y = y0 - 20 + k * (th + 8); n.textContent = "0" + (k + 1); label.textContent = cur.steps[k] ?? ""; t.classList.toggle("first", k === 0); }
+        else { const k = i; x = W - tw - W * 0.04 - (3 - k) * Math.min(48, W * 0.07); y = Math.max(0, Math.min(y0 - 20, H - tiles.length * (th + 8))) + k * (th + 8); n.textContent = "0" + (k + 1); label.textContent = cur.steps[k] ?? ""; t.classList.toggle("first", k === 0); }
         t.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
       });
-      bg.classList.toggle("route", mode === "route");
+      bg.classList.toggle("is-route", mode === "route");
     };
     const measure = () => {
       const W = bg.clientWidth, H = bg.clientHeight, tw = Math.min(210, W * 0.42), th = Math.min(64, Math.max(48, H / 6.5));

@@ -54,7 +54,7 @@ There are two ways to see CampusMorph. Both use the same three example students.
 
 1. Open <https://campusmorph.onrender.com/>. The free server sleeps when idle, so the first visit can take about a minute.
 2. Choose **Aarav**, **Ananya** or **Kabir** on the sign-in page.
-3. Type a request into the search box at the top and press Enter (page names work too, even misspelt: *my prfile*; *help* lists every kind of help). Good first requests:
+3. Type a request into the search box at the top and press Enter (page names work too, even misspelt: *my prfile*; *help* opens the Help page). Good first requests:
 
 | Request | Try it as | What you see |
 |---|---|---|
