@@ -337,7 +337,10 @@ test("the view says what it learned from feedback, keeps it on the next visit, a
   await signIn(page, "ananya");
   const url = "/portal/student?q=" + encodeURIComponent("plan my week");
   await page.goto(url);
-  await page.getByRole("button", { name: "Forget all of this" }).click({ timeout: 2000 }).catch(() => undefined); // a clean start
+  await expect(page.locator("section.step").first()).toBeVisible(); // the view has loaded, so any earlier note shows
+  // A clean start: another test (or an earlier run) may have left something learned on this student.
+  const forget = page.getByRole("button", { name: "Forget all of this" });
+  if (await forget.isVisible()) await forget.click();
   await expect(page.locator(".learned")).toHaveCount(0);
   const before = await steps(page);
   const second = page.locator("section.step").nth(1);

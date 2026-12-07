@@ -13,9 +13,10 @@ export default defineConfig({
   testDir: "./tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",
   fullyParallel: true,
-  // One production server serves every worker; above six, sign-in hashing and link prefetches saturate it and page
-  // loads time out (W-062). Six finishes as fast as eight did.
-  workers: 6,
+  // One production server serves every worker. At six, sign-in hashing and composed views saturate it and pages time
+  // out (W-107: 19 failures locally at six, none at three); the 4-core CI runner gets two and one retry.
+  workers: process.env.CI ? 2 : 3,
+  retries: process.env.CI ? 1 : 0,
   reporter: "list",
   // Composed views render several server steps; under a fully parallel run they can exceed the 5 s default.
   expect: { timeout: 15000 },
