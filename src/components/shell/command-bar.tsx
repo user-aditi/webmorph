@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { HOME_PREVIEW_EVENT } from "../../morph/home-rearrange";
+import { HOME_PREVIEW_EVENT, homeCardsFor } from "../../morph/home-rearrange";
 import { Icon } from "../ui/icon";
 import { detect } from "../../morph/detect";
 import { horizonLabels, intents, steps, suggestions, type IntentId } from "../../morph/catalog";
@@ -75,9 +75,12 @@ export function CommandBar({ recent, predicted = [], today, ai, saved = [], shee
   }, [query, target, today]);
   const preview = useMemo(() => (query.trim().length > 1 && !target && !direct ? detect(query) : null), [query, target, direct]);
   // Home can rearrange itself under the typing (an opt-in setting, C2): it hears every live interpretation.
+  // Page names count too (W-105): "fees" opens Fees on Enter, and until then Home brings its fee cards forward.
+  const homeCards = useMemo(() => (onHome ? homeCardsFor(query) : null), [onHome, query]);
+  const homeKey = homeCards?.join(",") ?? "";
   useEffect(() => {
-    if (onHome) window.dispatchEvent(new CustomEvent(HOME_PREVIEW_EVENT, { detail: preview?.slots.intents.length ? preview.slots : null }));
-  }, [onHome, preview]);
+    if (onHome) window.dispatchEvent(new CustomEvent(HOME_PREVIEW_EVENT, { detail: homeKey ? homeKey.split(",") : null }));
+  }, [onHome, homeKey]);
   // A single-action request previews its one step; anything else previews the objective's workflow.
   const flow = preview?.slots.only.length ? preview.slots.only.map((id) => steps[id].task ?? steps[id].label)
     : preview?.slots.intents.length

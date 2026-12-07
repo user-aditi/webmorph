@@ -36,6 +36,12 @@ test("Home rearranges while typing only when the switch is on, and Enter compose
   await expect(page.locator(".home-board2")).toHaveAttribute("data-live", "");
   await expect(page.getByRole("status").filter({ hasText: "Home rearranged: Fees first" })).toBeAttached();
 
+  // A bare page name rearranges Home too (W-105); Enter would still open the page.
+  await box.fill("plan my week");
+  await expect(today).toHaveAttribute("data-live", "match");
+  await box.fill("fees");
+  await expect(fees).toHaveAttribute("data-live", "match");
+  await expect(today).toHaveAttribute("data-live", "dim");
   await box.fill("plan my week");
   await expect(today).toHaveAttribute("data-live", "match");
   await expect(fees).toHaveAttribute("data-live", "dim");

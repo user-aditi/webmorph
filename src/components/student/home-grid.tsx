@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { HOME_PREVIEW_EVENT, homeOrder } from "../../morph/home-rearrange";
-import type { Slots } from "../../morph/catalog";
+import { HOME_PREVIEW_EVENT, type HomeWidget } from "../../morph/home-rearrange";
 import { arrangeHome, editHome, homeViews, previewHome, type HomeCard, type HomeEdit, type HomeLayout } from "../../morph/home-layout";
 import { saveHomeLayoutAction } from "../../app/portal/student/morph/actions";
 import { calmMotion } from "../shell/display-settings";
@@ -27,9 +26,9 @@ export function HomeGrid({ cards, initial }: { cards: GridCard[]; initial: HomeL
   // Live preview from the top search box. Only while the switch is on; clearing the box puts Home back.
   useEffect(() => {
     const onPreview = (e: Event) => {
-      const slots = (e as CustomEvent<Slots | null>).detail;
-      if (!slots || document.documentElement.dataset.rearrange !== "on") { setPreview(null); return; }
-      const wanted = homeOrder(slots).filter((c) => available.includes(c)) as HomeCard[];
+      const cards = (e as CustomEvent<HomeWidget[] | null>).detail;
+      if (!cards || document.documentElement.dataset.rearrange !== "on") { setPreview(null); return; }
+      const wanted = cards.filter((c) => available.includes(c)) as HomeCard[];
       if (!wanted.length) { setPreview(null); return; }
       setPreview({ order: previewHome(layout, available, wanted), wanted });
       setSaid(`Home rearranged: ${byId.get(wanted[0])?.label} first, ${wanted.length} related card${wanted.length === 1 ? "" : "s"} highlighted.`);
